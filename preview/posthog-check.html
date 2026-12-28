@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>TryPora · Analytics check</title>
+<style>
+body{background:#071e32;color:#f7fafc;font:17px/1.55 system-ui;margin:0;display:grid;min-height:100svh;place-items:center}
+main{max-width:26rem;padding:2rem}strong{color:#6ee7d4}h1{line-height:1.15}
+button{background:#6ee7d4;color:#071e32;font:inherit;font-weight:bold;border:none;border-radius:12px;padding:12px 20px;cursor:pointer}
+</style>
+<main>
+<strong>TryPora / Development</strong>
+<h1>Check analytics</h1>
+<p>Allow this page to load PostHog and send one verification event with basic browser and device information. No session recording or booking data.</p>
+<button>Allow and send event</button>
+<p role="status">Analytics is off.</p>
+</main>
+<script>
+const button = document.querySelector('button');
+const statusLine = document.querySelector('[role=status]');
+button.onclick = () => {
+    button.disabled = true;
+    statusLine.textContent = 'Loading PostHog…';
+    const timer = setTimeout(() => {
+        statusLine.textContent = 'PostHog did not load. Check your connection or content blocker and reload.';
+    }, 12000);
+
+    !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagResult isFeatureEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey getNextSurveyStep identify setPersonProperties group resetGroups setPersonPropertiesForFlags resetPersonPropertiesForFlags setGroupPropertiesForFlags resetGroupPropertiesForFlags reset get_distinct_id getGroups get_session_id get_session_replay_url alias set_config startSessionRecording stopSessionRecording sessionRecordingStarted captureException loadToolbar get_property getSessionProperty createPersonProfile opt_in_capturing opt_out_capturing has_opted_in_capturing has_opted_out_capturing clear_opt_in_out_capturing debug".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+    posthog.init('phc_xCMvQMzaBouVS5EsVpHmzv8c4DknThKJzed7ge8pDB3p', {
+        api_host: 'https://us.i.posthog.com',
+        defaults: '2026-08-30',
+        persistence: 'memory',
+        person_profiles: 'never',
+        autocapture: false,
+        capture_pageview: false,
+        capture_pageleave: false,
+        disable_session_recording: true,
+        disable_surveys: true,
+        property_denylist: ['$current_url', '$pathname', '$referrer', '$initial_current_url', '$initial_referrer'],
+        loaded(client) {
+            clearTimeout(timer);
+            client.capture('trypora_setup_verified', {environment: 'preview'});
+            statusLine.textContent = 'Event queued. Check PostHog Activity to confirm delivery.';
+        }
+    });
+};
+</script>
+</html>
