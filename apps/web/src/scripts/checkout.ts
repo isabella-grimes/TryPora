@@ -1,3 +1,4 @@
+import { track } from './analytics';
 /**
  * Checkout for flights and hotels GraceLink sells itself: re-check the price, collect passengers (or one guest per room) and contact,
  * then hand over to Stripe Checkout, or, when LiteAPI takes the payment, show its card form (Stripe Elements, in a
@@ -52,6 +53,7 @@ const halfYearAfter = (iso: string) => { const [y, m, d] = iso.split('-').map(Nu
 const BORN: [PassengerProblem, string][] = [['born_future', 'co.err.future'], ['priced_age', 'co.err.age'], ['infant_age', 'co.err.infant'], ['child_age', 'co.err.child'], ['adult_age', 'co.err.adult']];
 
 export function initCheckout() {
+  track('checkout_started');
   const root = $('[data-checkout]')!;
   const params = new URLSearchParams(location.search);
   const s = params.get('s') || '', o = params.get('o') || '';
@@ -417,8 +419,10 @@ export function initCheckout() {
     submit.textContent = t(quote.request ? 'co.saving' : 'co.paying');
     try {
       const payload = JSON.stringify(booking());
+      track('booking_submitted');
       const r = await human.send(api('/checkout/book'), { method: 'POST', headers: attempt(payload), body: payload });
       const j = await r.json().catch(() => ({}));
+      track(r.ok && j.ref ? 'booking_accepted' : 'booking_failed');
       if (r.ok && j.pay && j.ref && j.token) {
         rememberBooking(j.ref, j.token);
         await sendPictures(j.ref, j.token);

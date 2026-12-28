@@ -1,5 +1,5 @@
+import { track } from './analytics';
 /** Results page: run the search, then sort / filter / render client-side. */
-import { initShortlist } from './shortlist';
 import { sortOffers, type SortKey } from '@gracelink/core/merge';
 import type { NormalizedOffer, SearchResponse } from '@gracelink/core/schema';
 import { api, dateLabel, duration, esc, locale, money, searchStream, t, WA_ICON } from './common';
@@ -352,7 +352,6 @@ function summary(p: URLSearchParams) {
 }
 
 export async function initResults() {
-  initShortlist($<HTMLElement>('[data-list]'), () => listed);
   const p = new URLSearchParams(location.search);
   $('[data-summary]').textContent = summary(p);
   const meta = [p.get('depart') || p.get('checkin'), p.get('return') || p.get('checkout')].filter(Boolean).map((d) => dateLabel(d!)).join(' – ');
@@ -380,6 +379,7 @@ export async function initResults() {
     let shown = false;
     const show = (r: SearchResponse, last = false) => {
       if (current !== mine || (!last && r.offers.length < least)) return;
+      if (last) track(r.offers.length ? 'results_loaded' : 'no_results', query.category);
       newest = r;
       // this line is also what screen readers say: the list is too long to be read out each time it changes
       if (last) busy(false, r.offers.length ? t('results.done', { n: r.offers.length }) : ''); else busy(true, t('results.more'));

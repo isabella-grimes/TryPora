@@ -1,0 +1,48 @@
+type EventName = '$pageview' | 'search_submitted' | 'results_loaded' | 'no_results' | 'offer_selected' | 'checkout_started' | 'booking_submitted' | 'booking_accepted' | 'booking_failed' | 'booking_confirmed_viewed' | 'currency_changed' | 'language_changed';
+const preference = 'trypora.metrics.v1';
+const session = 'trypora.session';
+function allowed() {
+  return !/(^|\.)gracelinktravel\.com$/i.test(location.hostname)
+    && !/^\/(ar\/)?admin(\/|$)/.test(location.pathname)
+    && localStorage.getItem(preference) === 'yes';
+}
+export function track(event: EventName, category?: unknown) {
+  try {
+    if (!allowed()) return;
+    const id = sessionStorage.getItem(session) || crypto.randomUUID();
+    sessionStorage.setItem(session, id);
+    const route = location.pathname.replace(/^\/ar(\/|$)/,'/').split('/')[1] || 'home';
+    const page = ['home','search','flights','destinations','checkout','booking','tour','services','visa','terms'].includes(route) ? route : 'other';
+    const product = typeof category === 'string' && ['flights','hotels','tours','transfers','cars'].includes(category) ? category : undefined;
+    const properties = {distinct_id:id, $session_id:id, $process_person_profile:false, $geoip_disable:true,
+      $pathname:'/'+page, page, product, locale:document.documentElement.lang === 'ar'?'ar':'en',
+      app:'TryPora', environment:document.querySelector('#tp-demo')?'preview':'sandbox'};
+    void fetch('https://us.i.posthog.com/i/v0/e/', {method:'POST', keepalive:true, credentials:'omit',
+      referrerPolicy:'no-referrer', headers:{'Content-Type':'text/plain;charset=UTF-8'},
+      body:JSON.stringify({api_key:'phc_xCMvQMzaBouVS5EsVpHmzv8c4DknThKJzed7ge8pDB3p',event,properties})}).catch(()=>{});
+  } catch { /* Analytics must never block travel tasks. */ }
+}
+export function initAnalytics() {
+  const panel = document.querySelector<HTMLDialogElement>('#tp-consent')!;
+  document.querySelector('#tp-settings')?.addEventListener('click',()=>panel.showModal());
+  panel.addEventListener('close',()=>{
+    try {
+      const prior = allowed();
+      if (panel.returnValue === 'yes') {
+        localStorage.setItem(preference,'yes');
+        if (!prior) track('$pageview');
+      } else {
+        localStorage.removeItem(preference);
+        sessionStorage.removeItem(session);
+      }
+    } catch { /* keep off */ }
+  });
+  track('$pageview');
+  document.querySelector('#currency-select')?.addEventListener('change',()=>track('currency_changed'));
+  document.addEventListener('click',e=>{
+    const a = e.target instanceof Element && e.target.closest('a');
+    if (!a) return;
+    if (a.hasAttribute('data-lang-switch')) track('language_changed');
+    if (a.pathname.includes('/api/go/')) track('offer_selected');
+  },true);
+}

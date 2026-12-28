@@ -26,7 +26,7 @@ async function state(app: AppContext) {
   return {
     setup, token: (await appSecretHints(app.db, [MAIL_TOKEN]))[MAIL_TOKEN], via: route?.via ?? null, sender: route?.from ?? null, staff: await staffAddress(app),
     /** what the server was started with, used while Cloudflare is not switched on here */
-    server: !!(app.env.EMAIL && app.env.EMAIL_FROM), domain: new URL(app.env.PUBLIC_SITE_URL || 'https://trypora.example.invalid').hostname.replace(/^www\./, ''),
+    server: !!(app.env.EMAIL && app.env.EMAIL_FROM), domain: new URL(app.env.PUBLIC_SITE_URL || 'https://gracelinktravel.com').hostname.replace(/^www\./, ''),
   };
 }
 

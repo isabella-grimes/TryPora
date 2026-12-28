@@ -22,7 +22,6 @@ const t = makeT(locale, content.translations?.[locale] || {});
   <AskEarly slot="head" path="/checkout/quote" />
   <section class="block container checkout" data-checkout>
     <h1>{t('co.title')}</h1>
-    {import.meta.env.PUBLIC_TRYPORA_PREVIEW === "1" && <p class="notice warn">{locale==="ar"?"معاينة نموذج الحجز. لا تدخل أي بيانات حقيقية.":"Sample checkout only. Do not enter real traveller, passport or card details. Submission is disabled."}</p>}
     <p class="notice" data-message hidden role="status"></p>
     <div data-loading>
       <p class="muted" role="status"><span class="spinner" aria-hidden="true"></span> {t('co.loading')}</p>

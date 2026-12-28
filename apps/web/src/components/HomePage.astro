@@ -1,67 +1,42 @@
 ---
 import Base from '../layouts/Base.astro';
 import SearchForm from './SearchForm.astro';
+import Sky from './Sky.astro';
+import Coast from './Coast.astro';
 import PartnersTrain from './PartnersTrain.astro';
+import FlashTitles from './FlashTitles.astro';
+import { makeT, type Locale } from '../lib/i18n';
 import { getContent } from '../lib/build-data';
 import { DEFAULT_CONTENT } from '@gracelink/core/content-defaults';
-import { localePath, makeT, type Locale } from '../lib/i18n';
-const { locale } = Astro.props as { locale: Locale };
-const ar = locale === 'ar';
+import { firstPicture, LIGHT, lightOf } from '../lib/light';
+import { airOf } from '../scripts/sky';
+import wide from '../assets/sea-wide.avif?url';
+import tall from '../assets/sea-tall.avif?url';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
 const content = await getContent();
 const t = makeT(locale, content.translations?.[locale] || {});
 const banner = (content.banners || []).find((b: any) => b.active !== false);
-const customSubtitle = banner?.subtitle?.[locale] !== DEFAULT_CONTENT.banners[0]?.subtitle?.[locale] ? banner?.subtitle?.[locale] : content.translations?.[locale]?.['hero.subtitle'];
-const l = (en: string, arabic: string) => ar ? arabic : en;
-const url = (path: string) => localePath(locale,path);
-const destinations = [
-  ['DXB',l('Dubai','دبي'),l('United Arab Emirates','الإمارات العربية المتحدة')],
-  ['LHR',l('London','لندن'),l('United Kingdom','المملكة المتحدة')],
-  ['IST',l('Istanbul','إسطنبول'),l('Türkiye','تركيا')],
-  ['DAC',l('Dhaka','دكا'),l('Bangladesh','بنغلاديش')],
-];
-const services = [
-  ['hotel',l('Handpicked stays','إقامات مميزة'),l('Find hotels for business, holidays and family trips.','اعثر على فنادق للأعمال والعطلات والرحلات العائلية.'),l('Search hotels','ابحث عن فنادق'),url('/?category=hotels#search')],
-  ['globe',l('Visa assistance','خدمات التأشيرات'),l('Explore visa and travel documentation services.','استكشف خدمات التأشيرات ووثائق السفر.'),l('Explore visa services','استكشف خدمات التأشيرات'),url('/visa/')],
-  ['bookmark',l('Your trip board','رحلاتك المفضلة'),l('Save and compare the options you love.','احفظ وقارن خيارات السفر المفضلة لديك.'),l('Open saved trips','افتح الرحلات المحفوظة'),url('/saved/')],
-];
+// one title to a line; a banner without any gets the built-in ones
+const titles = (banner?.flash?.[locale]?.trim() || DEFAULT_CONTENT.banners[0].flash[locale]).split('\n').map((x: string) => x.trim()).filter(Boolean);
 ---
-<Base locale={locale} path="/" premiumHome solidHeader>
-  <section class="hero" id="search">
-    <div class="container">
-      <div class="hero-intro">
-        <p class="eyebrow"><span class="gl-badge gl-badge-sm">{l('GraceLink Travel & Tourism','غريس لينك للسفر والسياحة')}</span></p>
-        <h1>{l('The world is yours.','العالم بين يديك.')} <span>{l('Go further.','سافر أبعد.')}</span></h1>
-        <p>{customSubtitle || l('Discover flights, exceptional stays and experiences, all in one place. Your next journey begins with GraceLink.','اكتشف الرحلات الجوية والإقامات المميزة والتجارب في مكان واحد. رحلتك القادمة تبدأ مع غريس لينك.')}</p>
-      </div>
-      <div class="hero-search"><SearchForm locale={locale} origin="JED" /></div>
-      <div class="hero-benefits">
-        <span><i data-lucide="shield-check"></i>{l('Secure booking options','خيارات حجز آمنة')}</span>
-        <span><i data-lucide="globe"></i>{l('Global travel connections','وجهات حول العالم')}</span>
-        <span><i data-lucide="headphones"></i>{l('Human travel support','دعم سفر شخصي')}</span>
-      </div>
+<Base locale={locale} path="/" shore>
+  {/* the sky and the sea in the light of now, before the first paint (lib/light.ts) */}
+  <script is:inline slot="head" set:html={`(${firstPicture})(${JSON.stringify(LIGHT)},${JSON.stringify({ wide, tall })},${airOf},${lightOf})`} />
+  {/* the search box stands in the middle of the screen, in the sea under the visitor's own sky; pressing Search takes off into space */}
+  <Sky />
+  <div class="container home-top" id="search">
+    <div class="home-title">
+      <p class="kicker">{t('hero.kicker')}</p>
+      <FlashTitles titles={titles} />
+      <p class="lead">{banner?.subtitle?.[locale] || t('hero.subtitle')}</p>
     </div>
-  </section>
-  <section class="discover">
-    <div class="container">
-      <div class="section-title">
-        <div><span class="eyebrow">{l('Plan your next escape','خطط لرحلتك القادمة')}</span><h2>{l('Where to next?','إلى أين بعد ذلك؟')}</h2><p>{l('Start with a popular destination from Jeddah.','ابدأ بوجهة شهيرة من جدة.')}</p></div>
-        <a href={url('/saved/')} class="btn btn-ghost">{l('Saved trips','الرحلات المحفوظة')}</a>
-      </div>
-      <div class="destination-grid">
-        {destinations.map(([code,city,country]) => <a class="destination" href={url('/?category=flights&from=JED&to='+code+'#search')}><i data-lucide="plane-takeoff" class="route-icon"></i><div class="airport">{code}</div><div><p class="city">{city}</p><p>{country}</p></div></a>)}
-      </div>
-    </div>
-  </section>
-  <section class="service-band">
-    <div class="container">
-      <div class="section-title"><div><span class="eyebrow">{l('Travel made personal','سفر يناسبك')}</span><h2>{l('Everything for your journey','كل ما تحتاجه لرحلتك')}</h2></div></div>
-      <div class="service-grid">{services.map(([icon,title,body,cta,href]) => <article class="service-tile"><span class="tile-icon"><i data-lucide={icon}></i></span><div><h3>{title}</h3><p>{body}</p><a href={href}>{cta}</a></div></article>)}</div>
-    </div>
-  </section>
-  <section class="discover"><div class="container section-title"><div><h2>{l('Experience the skies','استمتع بتجربة السماء')}</h2><p>{l('Explore GraceLink’s original cinematic search experience.','استكشف تجربة البحث السينمائية الأصلية من غريس لينك.')}</p></div><a class="btn btn-ghost" href={url('/sky/')} >{l('Open cinematic view','افتح العرض السينمائي')}</a></div></section>
-  <PartnersTrain items={content.widgets || []} t={t} />
-  <script>
-    import { createIcons, PlaneTakeoff, ShieldCheck, Headphones, Globe, Hotel, Bookmark } from 'lucide';
-    createIcons({ icons: { PlaneTakeoff, ShieldCheck, Headphones, Globe, Hotel, Bookmark } });
-  </script>
+    <SearchForm locale={locale} />
+  </div>
+
+  {/* the sea; the footer is its shore */}
+  <Coast>
+    <PartnersTrain items={content.widgets || []} t={t} />
+  </Coast>
 </Base>

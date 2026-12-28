@@ -204,7 +204,7 @@ export async function alertStaff(app: AppContext, subject: string, lines: string
   try {
     const s = await getMailSetup(app.db), to = await staffAddress(app);
     if (!s.staffAlerts || !to || !(await mailRoute(app)) || !(await rateLimitAllow(app, 'mail:staff', STAFF_A_DAY, 86400))) return;
-    const url = `${(app.env.PUBLIC_SITE_URL || 'https://trypora.example.invalid').replace(/\/$/, '')}/admin/#${page}`;
+    const url = `${(app.env.PUBLIC_SITE_URL || 'https://gracelinktravel.com').replace(/\/$/, '')}/admin/#${page}`;
     await sendMail(app, { to, subject, ...(await letter(app, { lines, button: { label: 'Open in the admin panel', url } })) }, { kind: 'staff' });
   } catch (e) { report(app, 'Alert to the team by email', e); }
 }

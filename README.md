@@ -1,5 +1,3 @@
-> **TryPora isolated design branch:** see [TRYPORA.md](TRYPORA.md) for the safe preview, separate deployment configuration and test instructions. Do not deploy this fork to the original GraceLink site.
-
 # GraceLink Travel & Tourism: online travel agency and metasearch
 
 GraceLink Travel is two things on one site, run by Grace Link Travel & Tourism Company Ltd. (UK):

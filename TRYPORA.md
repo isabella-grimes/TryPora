@@ -1,15 +1,8 @@
-# TryPora — GraceLink design development
-This is an isolated copy of upstream Gracelink_ota main at cca672a712517a11bf13969a53fc905ed6deb962. All upstream integrations remain in the source (Duffel, LiteAPI, Viator, Stripe, visa services, CRM, accounting, protection, email, backups, etc.). Existing credentials, databases and configuration were not copied. The preview is static and uses browser-local sample inventory; every external booking, supplier, payment, contact and form submission is disabled.
+# TryPora isolated development copy
+Imported from isabella-grimes/Gracelink_ota at cca672a712517a11bf13969a53fc905ed6deb962. The original README and deployment guides describe GraceLink infrastructure. Do not run those deployment instructions against GraceLink. The original workflow is stored disabled. No databases, credentials or production bindings were imported.
 
-## Design and added features
-- Modern Astro homepage with self-hosted photography, native responsive styles, Tailwind 4, scoped selected daisyUI components, Open Props easing/shadows and Lucide icons.
-- Reskinned results, booking forms and existing Preact administration console; English and Arabic layouts preserved.
-- A locally stored trip board, save/remove controls, and compare up to three offers. Snapshots are never guarantees of availability and re-searches go through the existing engine.
-- Original cinematic homepage remains available at /sky/ and /ar/sky/.
-- For an interactive hosted preview use `npm run build:preview`. Never deploy this output as the production booking platform.
-- To run with an isolated real backend locally, use the existing `npm run dev:api` and `npm run dev:web` (see original README). Use only separate sandbox keys and fresh storage; no live payments or test bookings were made.
-- The Cloudflare project/Worker names are trypora-web/trypora-api. The default site domain is trypora.example.invalid, deliberately non-routable. Set fresh credentials, different domain and dedicated DB before any real deployment. Upstream README refers to original production for historical context only. Do not follow original production deployment instructions against the live site.
+## Static preview
+Use Node 22 and npm ci. Build with SITE_NOINDEX=1 PUBLIC_TRYPORA_DEMO=1 npm run build:web and serve apps/web/dist as a static site. Leave API_BUILD_URL and PUBLIC_API_BASE unset. The demo uses local airport suggestions and three synthetic offers. No backend or real checkout is available in this build.
 
-## Verification
-- Original test suite: 691 tests in 46 files passed after correcting a non-interactive restore prompt. Type checking and the static preview build passed.
-- Preview showcases fictional search results, save/compare, checkout and a read-only dashboard. Other admin areas and all mutating integrations need a separately configured backend. All bookings, payments and supplier requests remain disabled in the hosted preview.
+## Analytics
+Analytics → Allow analytics enables explicit PostHog events in project 852652. Analytics → Turn off revokes consent. The project token is a public ingestion key. A tab-scoped random ID connects page views, language and currency changes, searches, results and offer selections. Checkout and booking events require an isolated backend. A confirmation view represents a displayed status, not unique revenue. No replay, form fields, full URLs, or user profiles. Validate in PostHog Activity with environment preview or sandbox. The legacy standalone check is independent of the app.

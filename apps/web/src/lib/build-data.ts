@@ -5,7 +5,7 @@
 import { DEFAULT_CONTENT, type ContentKey } from '@gracelink/core/content-defaults';
 import { FALLBACK_PLACES } from '@gracelink/core/places';
 
-const API = process.env.PUBLIC_TRYPORA_PREVIEW === "1" ? "" : (import.meta.env.API_BUILD_URL || process.env.API_BUILD_URL || '').replace(/\/$/, '');
+const API = (import.meta.env.API_BUILD_URL || process.env.API_BUILD_URL || '').replace(/\/$/, '');
 
 let contentPromise: Promise<Record<ContentKey, any>> | null = null;
 
@@ -54,4 +54,4 @@ export async function allRoutes(): Promise<{ origin: string; destination: string
 /** True for test-site builds: every page gets noindex and robots.txt disallows everything. */
 export const NOINDEX_SITE = (process.env.SITE_NOINDEX || '') === '1';
 
-export const SITE = (import.meta.env.SITE || process.env.SITE_URL || 'https://trypora.example.invalid').replace(/\/$/, '');
+export const SITE = (import.meta.env.SITE || process.env.SITE_URL || 'https://gracelinktravel.com').replace(/\/$/, '');

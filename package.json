@@ -13,8 +13,7 @@
     "typecheck": "tsc -p packages/core && tsc -p apps/api && npm run typecheck --workspace apps/web",
     "dev:api": "npm run dev --workspace apps/api",
     "dev:web": "npm run dev --workspace apps/web",
-    "build:web": "npm run build --workspace apps/web",
-    "build:preview": "PUBLIC_TRYPORA_PREVIEW=1 SITE_NOINDEX=1 npm run build:web"
+    "build:web": "npm run build --workspace apps/web"
   },
   "devDependencies": {
     "typescript": "^5.7.0",

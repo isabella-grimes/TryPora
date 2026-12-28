@@ -40,10 +40,8 @@ const waiting: ((line: string | null) => void)[] = [], typed: string[] = [];
 rl.on('line', (l) => { const w = waiting.shift(); if (w) w(l); else typed.push(l); });
 rl.on('close', () => { over = true; waiting.splice(0).forEach((w) => w(null)); });
 async function ask(question: string, o: { secret?: boolean } = {}): Promise<string> {
-  // A piped recovery session can have already delivered its answers and closed readline.
-  // Print the prompt without touching a closed interface; consume the buffered lines below.
-  if (!terminal || over) process.stdout.write(question);
-  else { rl.setPrompt(question); rl.prompt(); }
+  rl.setPrompt(question);
+  rl.prompt();
   quiet = !!o.secret;
   const line = typed.length ? typed.shift()! : over ? null : await new Promise<string | null>((r) => waiting.push(r));
   quiet = false;

@@ -279,7 +279,7 @@ function summaryOf(o: Omit<NormalizedOffer, '_supplier'>, passengers: number): s
 }
 
 export function siteUrl(app: AppContext): string {
-  return (app.env.PUBLIC_SITE_URL || 'https://trypora.example.invalid').replace(/\/$/, '');
+  return (app.env.PUBLIC_SITE_URL || 'https://gracelinktravel.com').replace(/\/$/, '');
 }
 
 /** Problems with the travellers for this offer, as messages for the customer (empty = fine). */

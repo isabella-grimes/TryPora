@@ -62,7 +62,7 @@ export async function siteKeyFor(app: AppContext, part: HumanPart): Promise<stri
 /** The addresses this site is reached at: a token made on any other page is not accepted. */
 function ourHosts(app: AppContext): Set<string> {
   const hosts = new Set<string>();
-  for (const url of [app.env.PUBLIC_SITE_URL || 'https://trypora.example.invalid', ...(app.env.ALLOWED_ORIGINS || '').split(',')]) {
+  for (const url of [app.env.PUBLIC_SITE_URL || 'https://gracelinktravel.com', ...(app.env.ALLOWED_ORIGINS || '').split(',')]) {
     try { const h = new URL(url.trim()).hostname; hosts.add(h); if (h.startsWith('www.')) hosts.add(h.slice(4)); else hosts.add('www.' + h); } catch { /* empty */ }
   }
   return hosts;

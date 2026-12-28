@@ -140,7 +140,7 @@ export const CompanySchema = z.object({
   vatNumber: z.string().max(40).default(''),
   email: z.string().max(200).default(''),
   phone: z.string().max(60).default('+44 7350 490078'),
-  website: z.string().max(200).default('https://trypora.example.invalid'),
+  website: z.string().max(200).default('https://gracelinktravel.com'),
   /** ATOL / ABTA / IATA numbers or other licences, printed on invoices */
   licences: z.string().max(300).default(''),
 });

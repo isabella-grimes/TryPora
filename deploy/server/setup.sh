@@ -12,7 +12,6 @@ DOMAIN="${1:-}"
 if [[ -z "$DOMAIN" || "$DOMAIN" == -* ]]; then
   echo "Usage: ./setup.sh <domain> [--behind-proxy [port]] [--test]"; exit 1
 fi
-case "${DOMAIN,,}" in gracelinktravel.com|www.gracelinktravel.com|gracelinktravel.com.|www.gracelinktravel.com.) echo "TryPora must use a separate preview domain, not GraceLink production."; exit 1;; esac
 shift
 MODE=standalone; PORT=8080; TEST=
 while [[ $# -gt 0 ]]; do

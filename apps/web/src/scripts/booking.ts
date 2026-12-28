@@ -1,3 +1,4 @@
+import { track } from './analytics';
 /** The customer's booking page: status (updates while the ticket is issued), tickets, and the confirmation and invoice as PDF. */
 import type { SearchResponse } from '@gracelink/core/schema';
 import { api, esc, t, WA_ICON } from './common';
@@ -23,6 +24,7 @@ function storedToken(ref: string): string | null {
 }
 
 export function initBooking() {
+  let observed = false;
   const root = document.querySelector<HTMLElement>('[data-booking]')!;
   const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const params = new URLSearchParams(location.search);
@@ -34,6 +36,7 @@ export function initBooking() {
   let timer: number | undefined;
 
   const render = (b: PublicBooking) => {
+    if (!observed && b.status === 'confirmed') { track('booking_confirmed_viewed', b.category); observed = true; }
     const pending = PENDING.has(b.status), open = b.status === 'requested';
     const tone = b.status === 'confirmed' ? 'ok' : b.status === 'failed' || b.status === 'expired' ? 'err' : 'warn';
     const c = b.category;
