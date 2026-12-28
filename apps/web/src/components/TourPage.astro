@@ -1,0 +1,98 @@
+---
+/**
+ * A tour booked on this site: its details, then date and travellers, a time, the operator's questions and
+ * the tour partner's card form. Everything is filled in by scripts/tour.ts from /api/checkout/tour.
+ */
+import Base from '../layouts/Base.astro';
+import '../styles/booking.css';
+import '../styles/form.css';
+import { makeT, type Locale } from '../lib/i18n';
+import { getContent } from '../lib/build-data';
+import AskEarly from './AskEarly.astro';
+import Lock from './Lock.astro';
+import StepDot from './StepDot.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const content = await getContent();
+const t = makeT(locale, content.translations?.[locale] || {});
+const home = locale === 'ar' ? '/ar/' : '/';
+---
+<Base locale={locale} path="/tour/" title={t('tp.title')} noindex solidHeader>
+  <AskEarly slot="head" path="/checkout/tour" />
+  <section class="block container checkout tour" data-tour>
+    <div data-loading>
+      <p class="muted" role="status"><span class="spinner" aria-hidden="true"></span> {t('tp.loading')}</p>
+      <div class="skeleton mt-6 mb-0 h-[26rem]" aria-hidden="true"></div>
+    </div>
+    <div class="notice err" data-gone hidden>
+      <p data-gone-text>{t('tp.gone')}</p>
+      <a class="btn btn-ghost" href={home}>{t('co.backToSearch')}</a>
+    </div>
+    <div data-view hidden>
+      <p class="notice warn" data-test hidden>{t('co.testMode.t')}</p>
+      <header data-head></header>
+      <div class="co-layout">
+        <div class="bf grid gap-9 [--steps:2.25rem]">
+          <div data-about></div>
+
+          <form class="bf-step" data-when novalidate>
+            <h2 id="tp-when" tabindex="-1"><StepDot n={1} />{t('tp.when')}</h2>
+            <div class="co-card grid gap-4">
+              <div class="bf-grid"><div data-date></div><div data-bands></div></div>
+              <p class="form-error" role="alert" data-when-error hidden></p>
+              <button class="btn btn-navy sm:justify-self-start" type="submit">{t('tp.check')}</button>
+              <p class="notice m-0" data-message hidden role="status"></p>
+            </div>
+          </form>
+
+          <section class="bf-step" data-slots hidden aria-live="polite">
+            <h2><StepDot n={2} />{t('tp.choose')}</h2>
+            <div class="grid gap-3.5" data-times></div>
+          </section>
+
+          <form class="bf-step" data-form hidden novalidate autocomplete="on">
+            <h2><StepDot n={3} />{t('tp.booker')}</h2>
+            <p class="m-0 text-muted">{t('tp.bookerHint')} {t('tp.contactHint')}</p>
+            <div class="co-card"><div class="bf-grid" data-booker></div></div>
+            <div class="grid gap-3.5 empty:hidden" data-questions></div>
+            <div class="co-card grid gap-4">
+              <label class="consent"><input type="checkbox" name="accept_terms" required /> <span>{t('tp.terms')} <a data-terms-link href={locale === 'ar' ? '/ar/terms/' : '/terms/'} target="_blank" rel="noopener">{t('co.termsLink')}</a></span></label>
+              <p class="form-error" role="alert" data-error hidden></p>
+              <button class="btn btn-gold wide min-h-13 text-lg" type="submit" data-submit>{t('tp.continue')}</button>
+              <p class="m-0 flex items-start gap-1.5 text-sm text-muted"><Lock />{t('tp.cardNote')}</p>
+            </div>
+          </form>
+
+          <form class="bf-step" data-pay hidden novalidate>
+            <h2><StepDot n={4} />{t('tp.card')}</h2>
+            <p class="m-0 text-muted" data-held></p>
+            <div class="co-card grid gap-4">
+              <p class="m-0 text-muted" data-card-loading role="status"><span class="spinner" aria-hidden="true"></span> {t('tp.cardLoading')}</p>
+              <div id="tour-card" class="min-h-15"></div>
+              <div class="bf-grid" data-payer></div>
+              <p class="form-error" role="alert" data-card-error hidden></p>
+              <button class="btn btn-gold wide min-h-13 text-lg" type="submit" data-pay-button disabled>{t('tp.card')}</button>
+              <button class="btn btn-ghost wide" type="button" data-again hidden>{t('tp.again')}</button>
+              <p class="m-0 flex items-start gap-1.5 text-sm text-muted"><Lock />{t('tp.cardNote')}</p>
+            </div>
+          </form>
+        </div>
+        <aside class="co-side" aria-label={t('co.trip.t')}>
+          <div class="co-card">
+            <h2>{t('co.trip.t')}</h2>
+            <div data-trip></div>
+            <div class="co-total"><span><b data-total-label></b><small data-all-in hidden>{t('tp.allIn')}</small></span><strong data-total></strong></div>
+            <button class="btn btn-gold wide" type="button" data-jump>{t('tp.pickDate')}</button>
+            <p class="muted small" data-extras hidden></p>
+            <p class="muted small"><span data-charged></span> <span data-confirmation></span></p>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+  <script>
+    import { initTour } from '../scripts/tour';
+    initTour();
+  </script>
+</Base>

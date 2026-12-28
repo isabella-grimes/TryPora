@@ -1,0 +1,111 @@
+/* What the booking forms are made of. `bf` is the form; `f` one box of it, with its label above and its message below. */
+.bf { --f-edge: color-mix(in srgb, var(--ink) 48%, var(--card)); --hole: .5625rem; min-width: 0;
+  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a8296' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E"); }
+.bf-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 1.1rem; align-items: start; }
+@media (min-width: 640px) { .bf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .f-wide { grid-column: 1 / -1; } }
+
+/* ---------- a box ---------- */
+.f { display: grid; grid-template-columns: minmax(0, 1fr); gap: .3rem; min-width: 0; }
+.f-h { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 1.4rem; }
+.f-l { font-size: .92rem; font-weight: 600; line-height: 1.3; }
+/* the row below is there from the start: a message does not push the boxes around */
+.f-m { min-height: 1.6rem; padding-bottom: .15rem; font-size: .84rem; line-height: 1.35; }
+.f-m small { display: block; font-size: inherit; overflow-wrap: anywhere; }
+.f-note { color: var(--muted); }
+.f-err { color: var(--err-ink); font-weight: 600; }
+.f-ok { flex: none; width: 1.2rem; height: 1.2rem; fill: none; stroke: var(--ok); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; opacity: 0; scale: .4; transition: opacity .15s, scale .22s cubic-bezier(.3, 1.5, .6, 1); }
+.f.ok > .f-h .f-ok, .pax.done .f-ok { opacity: 1; scale: 1; }
+
+.f-i { width: 100%; min-width: 0; height: 3rem; margin: 0; padding: 0 .85rem; border: 1px solid var(--f-edge); border-radius: 10px; outline: 2px solid transparent; background: var(--card); color: var(--ink);
+  font: 500 1rem/1.3 var(--font-sans); appearance: none; transition: border-color .12s, box-shadow .12s; }
+.f-i::placeholder { color: var(--muted); opacity: 1; font-weight: 400; }
+select.f-i { padding-inline-end: 2.3rem; background: var(--card) var(--chev) no-repeat right .75rem center / 1.1rem; text-overflow: ellipsis; cursor: pointer; }
+[dir="rtl"] select.f-i { background-position: left .75rem center; }
+.f :is(select, option) { color: var(--ink); background-color: var(--card); }
+select.f-i:has(option[value=""]:checked) { color: var(--muted); font-weight: 400; }
+.f-i:autofill { box-shadow: inset 0 0 0 5rem var(--card); -webkit-text-fill-color: var(--ink); caret-color: var(--ink); }
+.f-i:hover, .f-tel:hover { border-color: var(--ink); }
+.f-i:focus, .f-tel:focus-within { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px var(--focus-ring); }
+.f-i:autofill:focus { box-shadow: inset 0 0 0 5rem var(--card), 0 0 0 1px var(--accent), 0 0 0 4px var(--focus-ring); }
+.f.bad :is(.f-i, .f-tel, .pick span) { border-color: var(--err-ink); }
+.f.bad :is(.f-i:not(:focus), .f-tel:not(:focus-within)) { box-shadow: 0 0 0 1px var(--err-ink); }
+
+.f-date { display: grid; grid-template-columns: 4.1rem minmax(0, 1fr) 5.4rem; gap: .5rem; }
+.f-date input { padding: 0 .3rem; text-align: center; }
+
+/* the phone number: the country's code (a list, drawn as "+44") and the number, as one box */
+.f-tel { display: flex; border: 1px solid var(--f-edge); border-radius: 10px; background: var(--card); transition: border-color .12s, box-shadow .12s; }
+.f-tel .f-i, .f-tel .f-i:is(:focus, :autofill:focus) { height: calc(3rem - 2px); border: 0; border-radius: 0 9px 9px 0; box-shadow: none; }
+.f-tel .f-i:autofill { box-shadow: inset 0 0 0 5rem var(--card); }
+.f-dial { position: relative; flex: none; display: flex; align-items: center; padding: 0 1.75rem 0 .85rem; border-right: 1px solid var(--line); border-radius: 9px 0 0 9px; background: var(--chev) no-repeat right .5rem center / 1rem; font-variant-numeric: tabular-nums; }
+.f-dial b { font-weight: 600; }
+.f-dial select { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; font-size: 1rem; cursor: pointer; }
+.f-dial:has(select:focus-visible) { box-shadow: inset 0 0 0 2px var(--accent); }
+
+/* one of a few: Mr, Ms, Mrs … */
+.pick { display: flex; flex-wrap: wrap; gap: .45rem; max-width: 34rem; }
+.pick label { position: relative; flex: 1 1 auto; }
+.pick input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.pick span { display: grid; place-items: center; min-width: 3.4rem; min-height: 3rem; padding: .3rem .7rem; border: 1px solid var(--f-edge); border-radius: 10px; outline: 2px solid transparent; font-weight: 600; line-height: 1.2; text-align: center; transition: background-color .12s, border-color .12s; }
+.pick input:hover + span { border-color: var(--ink); }
+.pick input:checked + span { background: var(--sel); border-color: var(--sel); color: var(--sel-ink); }
+.pick input:focus-visible + span { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 0 4px var(--focus-ring); }
+.pick input:checked:focus-visible + span { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
+.pick.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); max-width: none; }
+.pick.tiles span { align-content: center; gap: .1rem; height: 100%; min-height: 4.9rem; padding-block: .6rem; }
+.pick input:disabled { cursor: default; }
+.pick input:disabled + span { border-color: var(--line); color: var(--muted); }
+
+/* fills the box above in one tap: "Same as passenger 1: KHAN" */
+.f-m:has(> .f-note > .f-use) { padding-bottom: .55rem; }
+.f-use { max-width: 100%; height: 1.5rem; padding: 0 .7rem; border: 1px solid var(--f-edge); border-radius: 999px; background: none; color: var(--ink); font: 600 .84rem/1.2 var(--font-sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; }
+.f-use:hover { background: var(--hover-bg); border-color: var(--ink); }
+.f-use:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- the steps: a stop for each, joined by a dotted line like a route ---------- */
+.bf-step { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; scroll-margin-top: 5.5rem; }
+.bf-step > h2 { display: flex; align-items: center; gap: .7rem; margin: 0; font: 500 1.4rem/1.2 var(--font-display); }
+.bf-dot { flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border: 1.5px solid var(--ink); border-radius: 50%; background: var(--paper); font: 700 .95rem/1 var(--font-sans); transition: background-color .2s, border-color .2s; }
+.bf-dot svg { display: none; width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.bf-step.done .bf-dot { background: var(--ok); border-color: var(--ok); color: var(--card); }
+.bf-step.done .bf-dot svg { display: block; }
+.bf-step.done .bf-dot b { display: none; }
+@media (min-width: 720px) {
+  .bf-step { padding-inline-start: 3.1rem; }
+  .bf-step > h2 .bf-dot { position: absolute; inset-inline-start: 0; }
+  .bf-step:has(~ .bf-step:not([hidden]))::before { content: ''; position: absolute; inset-inline-start: calc(1rem - 1px); top: 2.6rem; bottom: calc(var(--steps, 2.25rem) * -1 + .55rem); border-inline-start: 2px dotted var(--f-edge); opacity: .6; }
+}
+
+/* ---------- a passenger: the coupon that fills in while typing ---------- */
+.pax { position: relative; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); scroll-margin-top: 5.5rem; }
+.pax h3 { margin: 0; font: inherit; }
+.pax h4 { margin: 0 0 .7rem; font-size: 1.05rem; }
+.pax-strip, .pax h3.pax-strip { display: flex; align-items: center; gap: .8rem; width: calc(100% + 2px); min-height: 3.75rem; margin: -1px -1px 0; padding-block: .5rem; padding-inline: 2rem 1.1rem; border: 0; border-radius: var(--radius) var(--radius) 0 0;
+  background: linear-gradient(var(--lean, 105deg), var(--air2, var(--gold)) 1.1rem, var(--air, #0e1735) calc(1.1rem + .5px)); color: var(--air-ink, #fff); font: 400 .84rem/1.3 var(--font-sans); text-align: start; }
+[data-theme="dark"] .pax-strip { --air: #24306a; }
+[data-theme="dark"] [style*="--air"] .pax-strip { --air: inherit; }
+[dir="rtl"] .pax { --lean: 255deg; }
+button.pax-strip { cursor: pointer; }
+button.pax-strip:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.pax:not(.done) .pax-strip[aria-expanded="false"] { border-radius: var(--radius); }
+.pax-strip b { display: block; font-size: 1.05rem; font-weight: 700; }
+.pax-strip small { display: block; font-size: inherit; }
+.pax-who { flex: none; max-width: 55%; }
+.pax-name { min-width: 0; margin-inline-start: auto; text-align: end; }
+.pax-name b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.pax-strip .f-ok { stroke: currentColor; width: 1.4rem; height: 1.4rem; }
+.pax:not(.done) .pax-strip .f-ok { display: none; }
+.pax-chev { flex: none; width: 1.4rem; height: 1.4rem; margin-inline-end: -.3rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: rotate .2s; }
+[aria-expanded="true"] > .pax-chev { rotate: 180deg; }
+.pax-body { padding: 1.1rem 1.1rem 1.2rem; }
+.pax-body.bf-grid, .co-card:has(> .bf-grid:last-child) { padding-bottom: .3rem; }
+.pax-next { margin-top: 1.1rem; }
+@media (max-width: 639px) { .pax-next { width: 100%; } }
+/* torn off here: the passport */
+.pax-tear { position: relative; margin: .5rem calc(var(--hole) + .2rem - 1.1rem) 1.1rem; border-top: 2px dashed var(--muted); border-top-color: color-mix(in srgb, var(--muted) 60%, transparent); }
+.pax-tear::before, .pax-tear::after { content: ''; position: absolute; top: calc(var(--hole) * -1 - 1px); width: calc(var(--hole) * 2); height: calc(var(--hole) * 2); border: 1px solid var(--line); border-radius: 50%; background: var(--paper); }
+.pax-tear::before { left: calc(var(--hole) * -2 - .2rem - 1px); clip-path: inset(0 0 0 50%); }
+.pax-tear::after { right: calc(var(--hole) * -2 - .2rem - 1px); clip-path: inset(0 50% 0 0); }
+
+@media (prefers-reduced-motion: reduce) { .f-ok, .f-i, .f-tel, .pick span, .bf-dot, .pax-chev { transition: none; } }
+@media (forced-colors: active) { .pick input:checked + span { outline: 3px solid Highlight; } .f-dial select { opacity: 1; position: static; width: 5rem; } .f-dial b { display: none; } }

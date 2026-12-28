@@ -1,0 +1,26 @@
+{
+  "name": "@gracelink/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "deploy": "astro build && wrangler pages deploy dist --project-name trypora-web",
+    "typecheck": "astro sync && tsc --noEmit -p . && tsc -p functions"
+  },
+  "dependencies": {
+    "@fontsource-variable/hanken-grotesk": "^6.0.1",
+    "@gracelink/core": "*",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.2",
+    "daisyui": "^5.8.3",
+    "lucide": "^1.96.0",
+    "open-props": "^1.7.23",
+    "preact": "^11.3.0",
+    "tailwindcss": "^4.3.5",
+    "uqr": "0.1.3",
+    "vite": "^8.4.2"
+  }
+}

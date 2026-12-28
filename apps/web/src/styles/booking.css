@@ -1,0 +1,87 @@
+/* The checkout, a tour's own page and the booking page: the trip with its price, and what else they share.
+   The forms on these pages: form.css. */
+.checkout { min-height: 100vh; min-height: 100svh; } /* the footer stays out of sight until the page is filled in */
+.checkout h1, .booking h1 { margin: 0 0 .75rem; font-family: var(--font-display); font-weight: 500; }
+.booking h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
+.co-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.co-card { min-width: 0; padding: 1.1rem 1.2rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); }
+.checkout .notice > :last-child, .checkout .notice p { margin: 0; }
+.checkout .notice p + * { margin-top: .75rem; }
+.consent { display: flex; align-items: flex-start; gap: .7rem; font-size: .95rem; cursor: pointer; }
+.consent input { flex: none; width: 1.35rem; height: 1.35rem; margin: .05rem 0 0; accent-color: var(--accent); cursor: pointer; }
+.checkout .form-error, .booking .form-error { margin: 0; padding: .7rem .9rem; border-radius: 10px; background: var(--err-bg); color: var(--err-ink); font-weight: 600; }
+
+/* ---------- the trip ---------- */
+.co-side { order: -1; } /* phones: one line with the trip and its price before the form; it opens */
+.co-side .co-card { box-shadow: var(--shadow); }
+.co-side h2 { margin: 0 0 .6rem; font: 500 1.35rem/1.25 var(--font-display); }
+.peek { display: flex; align-items: center; gap: .8rem; width: 100%; min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.peek b { display: block; font-size: 1.05rem; overflow-wrap: anywhere; }
+.peek small { display: block; font-size: .86rem; color: var(--muted); }
+.peek svg { flex: none; width: 1.4rem; height: 1.4rem; fill: none; stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: rotate .2s; }
+.peek[aria-expanded="true"] svg { rotate: 180deg; }
+.peek:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 6px; }
+.co-side:not([data-open]) .peeked { display: none; }
+.co-side[data-open] .peeked { margin-top: .9rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.co-leg { padding: .6rem 0; border-top: 1px dashed var(--line); }
+.co-leg:first-of-type, .pass-air + .co-leg { border-top: 0; }
+.co-leg-h { display: flex; justify-content: space-between; gap: .75rem; font-size: .88rem; color: var(--muted); }
+.co-leg-h b { color: var(--ink); }
+.co-leg-h bdi { flex: none; }
+.co-stay { display: flex; flex-wrap: wrap; gap: .75rem 1.75rem; }
+.co-stay-p { margin: .35rem 0; overflow-wrap: anywhere; }
+.co-hotel-img { width: 100%; height: 9.375rem; margin-bottom: .6rem; border-radius: 12px; object-fit: cover; }
+.co-total { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+.co-total span { display: grid; font-weight: 600; }
+.co-total small { font-size: .82rem; font-weight: 400; color: var(--muted); }
+.co-total strong { font-size: 1.65rem; line-height: 1.15; }
+.co-total .tp-from { font-size: 1.1rem; }
+.co-cond h3 { margin: 0 0 .3rem; font-size: 1rem; }
+.co-cond ul, .bk-cond ul { display: grid; gap: .2rem; margin: 0; padding-inline: 1.1rem; font-size: .92rem; color: var(--muted); }
+
+/* ---------- the booking page ---------- */
+.booking { max-width: 47.5rem; }
+.bk-view { display: grid; gap: 1rem; }
+.bk-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.bk-label { font-size: .88rem; color: var(--muted); }
+.bk-ref { font-size: 1.7rem; font-weight: 700; line-height: 1.2; letter-spacing: .04em; }
+.bk-status { display: inline-flex; align-items: center; padding: .45rem .85rem; border-radius: 999px; background: var(--warn-bg); font-weight: 700; }
+.bk-status.ok { background: var(--ok-bg); color: var(--ok); }
+.bk-status.err { background: var(--err-bg); color: var(--err-ink); }
+.bk-explain { margin: 0; }
+.bk-send { padding: .95rem 1.2rem; font-size: 1.1rem; }
+.bk-kv { display: flex; justify-content: space-between; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--line); }
+.bk-kv strong { font-size: 1.1rem; }
+.bk-pax ul { display: grid; gap: .55rem; margin: 0; padding: 0; list-style: none; }
+.bk-invoice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+
+/* ---------- a tour's own page ---------- */
+.tour h1 { margin-bottom: .35rem; overflow-wrap: anywhere; }
+.tour h2:focus { outline: none; }
+.tour h4 { margin: .7rem 0 .2rem; }
+.tour .co-side .btn { margin-top: .8rem; }
+.tp-facts { display: flex; flex-wrap: wrap; gap: .35rem .9rem; margin: 0 0 .9rem; font-size: .92rem; color: var(--muted); }
+.tp-facts strong { color: var(--ink); }
+.tp-gallery { margin-bottom: 1.2rem; }
+.tp-photo { display: block; width: 100%; height: auto; max-height: 28.75rem; aspect-ratio: 16 / 9; border-radius: var(--radius); object-fit: cover; background: var(--card); }
+.tp-thumbs { display: flex; gap: .45rem; overflow-x: auto; padding: .5rem 3px 3px; scrollbar-width: thin; }
+.tp-thumbs button { flex: none; padding: 0; border: 2px solid transparent; border-radius: 10px; background: none; line-height: 0; cursor: pointer; }
+.tp-thumbs button[aria-current] { border-color: var(--accent); }
+.tp-thumbs img { width: 6rem; height: 4rem; border-radius: 8px; object-fit: cover; }
+.tp-text { white-space: pre-line; overflow-wrap: anywhere; }
+.tp-about h2 { margin: 0; font: 500 1.4rem/1.25 var(--font-display); }
+.tp-about > p { margin: .5rem 0; }
+.tp-more { padding: .55rem 0; border-top: 1px solid var(--line); }
+.tp-more summary { padding: .2rem 0; font-weight: 700; cursor: pointer; }
+.tp-more :is(ul, ol) { display: grid; gap: .35rem; margin: .4rem 0; padding-inline-start: 1.2rem; }
+.tp-more p { margin: .4rem 0; }
+.tp-more small { color: var(--muted); }
+
+@media (min-width: 980px) {
+  .co-layout { grid-template-columns: minmax(0, 1fr) 22.5rem; gap: 2rem; }
+  .co-side { order: 0; position: sticky; top: 5.5rem; }
+  .peek { display: none; }
+  .co-side:not([data-open]) .peeked { display: block; }
+  .co-side[data-open] .peeked { margin-top: 0; padding-top: 0; border-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .peek svg { transition: none; } }

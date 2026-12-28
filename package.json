@@ -1,0 +1,28 @@
+{
+  "name": "gracelink-ota",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "sandbox:check": "node --experimental-sqlite --import tsx apps/api/dev/sandbox-check.ts",
+    "typecheck": "tsc -p packages/core && tsc -p apps/api && npm run typecheck --workspace apps/web",
+    "dev:api": "npm run dev --workspace apps/api",
+    "dev:web": "npm run dev --workspace apps/web",
+    "build:web": "npm run build --workspace apps/web",
+    "build:preview": "PUBLIC_TRYPORA_PREVIEW=1 SITE_NOINDEX=1 npm run build:web"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2"
+  }
+}

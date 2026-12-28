@@ -1,0 +1,103 @@
+---
+/**
+ * Checkout for flights and hotels GraceLink sells itself: passengers, contact details, check and book, with the trip at
+ * the side. Everything is filled in by scripts/checkout.ts from /api/checkout/quote.
+ */
+import Base from '../layouts/Base.astro';
+import '../styles/pass.css';
+import '../styles/booking.css';
+import '../styles/form.css';
+import { makeT, type Locale } from '../lib/i18n';
+import { getContent } from '../lib/build-data';
+import AskEarly from './AskEarly.astro';
+import Lock from './Lock.astro';
+import StepDot from './StepDot.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const content = await getContent();
+const t = makeT(locale, content.translations?.[locale] || {});
+---
+<Base locale={locale} path="/checkout/" title={t('co.title')} noindex solidHeader>
+  <AskEarly slot="head" path="/checkout/quote" />
+  <section class="block container checkout" data-checkout>
+    <h1>{t('co.title')}</h1>
+    {import.meta.env.PUBLIC_TRYPORA_PREVIEW === "1" && <p class="notice warn">{locale==="ar"?"معاينة نموذج الحجز. لا تدخل أي بيانات حقيقية.":"Sample checkout only. Do not enter real traveller, passport or card details. Submission is disabled."}</p>}
+    <p class="notice" data-message hidden role="status"></p>
+    <div data-loading>
+      <p class="muted" role="status"><span class="spinner" aria-hidden="true"></span> {t('co.loading')}</p>
+      <div class="co-layout mt-6" aria-hidden="true">
+        <div class="grid gap-4"><div class="skeleton mb-0 h-[26rem]"></div><div class="skeleton mb-0 h-40"></div></div>
+        <div class="co-side"><div class="skeleton mb-0 h-16 lg:h-80"></div></div>
+      </div>
+    </div>
+    <div class="notice err" data-gone hidden>
+      <p data-tc="co.gone">{t('co.gone')}</p>
+      <a class="btn btn-ghost" href={locale === 'ar' ? '/ar/' : '/'}>{t('co.backToSearch')}</a>
+    </div>
+    <div class="co-layout">
+      <form class="bf grid gap-9 [--steps:2.25rem]" data-form hidden novalidate autocomplete="on">
+        <p class="notice warn -mb-4" data-test data-tc="co.testMode" hidden>{t('co.testMode')}</p>
+        <section class="bf-step" data-step="who">
+          <h2><StepDot n={1} /><span data-tc="co.passengers">{t('co.passengers')}</span></h2>
+          <div class="grid gap-1 text-muted">
+            <p class="m-0" data-tc="co.nameHint">{t('co.nameHint')}</p>
+            <p class="m-0 flex items-start gap-1.5 text-sm" data-private><Lock />{t('co.private')}</p>
+          </div>
+          <div class="grid gap-3.5" data-pax-list></div>
+        </section>
+        <section class="bf-step" data-step="contact">
+          <h2><StepDot n={2} />{t('co.contact')}</h2>
+          <p class="m-0 text-muted" data-tc="co.contactHint" data-contact-hint>{t('co.contactHint')}</p>
+          <div class="co-card">
+            <div class="bf-grid" data-contact></div>
+          </div>
+        </section>
+        <section class="bf-step" data-step="check">
+          <h2><StepDot n={3} />{t('co.check')}</h2>
+          <div class="co-card grid gap-4">
+            <div data-conditions class="co-cond"></div>
+            <p class="m-0 flex flex-wrap items-baseline justify-between gap-x-4 lg:hidden"><span class="font-semibold">{t('co.total')}</span><strong class="text-2xl" data-total></strong></p>
+            <label class="consent"><input type="checkbox" name="accept_terms" required /> <span><span data-tc="co.terms">{t('co.terms')}</span> <a data-terms-link href={locale === 'ar' ? '/ar/terms/' : '/terms/'} target="_blank" rel="noopener">{t('co.termsLink')}</a></span></label>
+            <p class="form-error" role="alert" data-error hidden></p>
+            <button class="btn btn-gold wide min-h-13 text-lg" type="submit" data-submit>{t('co.pay')}</button>
+            <p class="m-0 flex items-start gap-1.5 text-sm text-muted"><span class="contents" data-lock><Lock /></span><span data-pay-note data-tc="co.payNote">{t('co.payNote')}</span></p>
+          </div>
+        </section>
+      </form>
+      <div class="notice warn" data-pic-failed role="alert" hidden>
+        <p></p>
+        <div class="flex flex-wrap gap-3"><button class="btn btn-gold" type="button">{t('co.pictureAgain')}</button><button class="btn btn-ghost" type="button">{t('co.pictureSkip')}</button></div>
+      </div>
+      <form class="grid gap-4" data-hosted hidden novalidate>
+        <h2 class="m-0 font-serif text-xl font-medium">{t('co.card.s')}</h2>
+        <div class="co-card" data-card></div>
+        <p class="form-error" role="alert" data-card-error hidden></p>
+        <button class="btn btn-gold wide min-h-13 text-lg" type="submit">{t('co.pay')}</button>
+        <p class="m-0 flex items-start gap-1.5 text-sm text-muted"><Lock />{t('co.payNote.s')}</p>
+      </form>
+      <aside class="co-side" data-summary hidden aria-label={t('co.trip')}>
+        <div class="co-card group" data-trip-card>
+          <button class="peek" type="button" data-peek aria-expanded="false" aria-controls="co-trip">
+            <span class="min-w-0"><b data-peek-title></b><small data-peek-dates></small></span>
+            <strong class="ms-auto text-lg" data-total></strong>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9.5 6 6 6-6" /></svg>
+          </button>
+          <div id="co-trip" class="peeked">
+            <h2 data-tc="co.trip">{t('co.trip')}</h2>
+            <div data-trip></div>
+            <div class="co-total">
+              <span>{t('co.total')}<small data-tc="co.allIn">{t('co.allIn')}</small></span>
+              <strong data-total></strong>
+            </div>
+            <p class="muted small"><span data-charged></span> <span data-expires hidden></span></p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+  <script>
+    import { initCheckout } from '../scripts/checkout';
+    initCheckout();
+  </script>
+</Base>

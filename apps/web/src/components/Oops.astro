@@ -1,0 +1,29 @@
+---
+/**
+ * Errors in our own scripts, for Admin → Dashboard (the server's side: POST /oops in routes-public.ts). At most three for
+ * each page view; never those of extensions, other sites or a lost connection. No personal data: the page without its
+ * query string, the message and the place in the script. Stands before all other scripts, to hear them.
+ */
+const apiBase = import.meta.env.PUBLIC_API_BASE || '/api';
+---
+<script is:inline define:vars={{ apiBase }}>
+  (function () {
+    var sent = {}, n = 0;
+    function tell(message, at) {
+      message = String(message || '').slice(0, 300);
+      if (!message || sent[message] || n >= 3 || /^Script error|ResizeObserver loop|Failed to fetch|NetworkError|Load failed|dynamically imported module|Importing a module script failed/i.test(message)) return;
+      sent[message] = 1; n++;
+      fetch(apiBase + '/oops', { method: 'POST', keepalive: true, credentials: 'omit', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ page: location.pathname.slice(0, 200), message: message, at: at }) }).catch(function () {});
+    }
+    function place(url, line, column) {
+      if (url.indexOf(location.origin + '/') !== 0) return '';
+      var path = url.slice(location.origin.length).split(/[?#]/)[0];
+      return (/^\/[\w.\/@-]*\.js$/.test(path) ? path.slice(0, 130) : 'page') + ':' + (line || 0) + ':' + (column || 0);
+    }
+    addEventListener('error', function (e) { var at = place(e.filename || '', e.lineno, e.colno); if (at) tell(e.message, at); });
+    addEventListener('unhandledrejection', function (e) {
+      var r = e.reason, m = r instanceof Error && r.name !== 'AbortError' && /(https?:\/\/[^\s()]+?):(\d+):(\d+)/.exec(r.stack || ''), at = m && place(m[1], m[2], m[3]);
+      if (at) tell(r.name + ': ' + r.message, at);
+    });
+  })();
+</script>

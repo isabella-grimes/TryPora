@@ -1,0 +1,26 @@
+/* The booking forms (checkout and tour page): Tailwind CSS with the site's own colours. New markup uses utilities; the
+   boxes that scripts/form.ts builds, the steps and the passengers' cards are in form-parts.css. Nothing here is in a layer:
+   the site's styles (global.css) are not either, and they would win over anything that is. */
+@import 'tailwindcss/theme.css' layer(theme);
+@import './form-parts.css';
+@import 'tailwindcss/utilities.css' source(none);
+@source '../components/CheckoutPage.astro';
+@source '../components/Lock.astro';
+@source '../components/TourPage.astro';
+@source '../components/BookingPage.astro';
+@source '../scripts/checkout.ts';
+@source '../scripts/tour.ts';
+@source '../scripts/passport-picture.ts';
+@source not inline('{container,block}'); /* these names mean something else on this site (global.css) */
+
+/* Utilities know the site's colours only: text-muted, border-line … They follow the light and dark theme. */
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent; --color-current: currentcolor;
+  --color-ink: var(--ink); --color-muted: var(--muted); --color-line: var(--line); --color-card: var(--card); --color-paper: var(--paper);
+  --color-edge: var(--f-edge); --color-accent: var(--accent); --color-gold: var(--gold); --color-ok: var(--ok); --color-err: var(--err-ink);
+  --font-*: initial; --font-serif: var(--font-display);
+  --text-xs: .8rem; --text-xs--line-height: 1.4; --text-sm: .88rem; --text-sm--line-height: 1.45; --text-base: 1rem; --text-base--line-height: 1.5;
+  --text-lg: 1.12rem; --text-lg--line-height: 1.35; --text-xl: 1.35rem; --text-xl--line-height: 1.25; --text-2xl: 1.7rem; --text-2xl--line-height: 1.15;
+  --breakpoint-*: initial; --breakpoint-sm: 40rem; --breakpoint-lg: 61.25rem;
+}

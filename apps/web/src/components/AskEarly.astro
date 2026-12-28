@@ -1,0 +1,12 @@
+---
+/** Sends a booking page's first request (what is being booked) before its scripts are here; they take the answer. */
+interface Props { path: string }
+const { path } = Astro.props;
+---
+<script is:inline define:vars={{ path }}>
+  var q = new URLSearchParams(location.search), s = q.get('s') || '', o = q.get('o') || '';
+  if (/^[a-z0-9]{4,40}$/i.test(s) && /^[a-z0-9]{4,60}$/i.test(o)) {
+    window.glEarly = fetch(GL.apiBase.replace(/\/$/, '') + path + '?s=' + s + '&o=' + o);
+    window.glEarly.catch(function () {});
+  }
+</script>

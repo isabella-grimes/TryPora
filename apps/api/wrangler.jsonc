@@ -1,0 +1,28 @@
+{
+  // GraceLink API — Cloudflare Worker
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "trypora-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "d1_databases": [
+    // create with: npx wrangler d1 create gracelink   → paste the database_id here
+    { "binding": "DB", "database_name": "trypora", "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID", "migrations_dir": "migrations" }
+  ],
+  // Public endpoint rate limiting (Workers Rate Limiting binding)
+  "ratelimits": [
+    { "name": "RL_PUBLIC", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }
+  ],
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "vars": {
+    "ENVIRONMENT": "production",
+    "PUBLIC_SITE_URL": "https://trypora.example.invalid",
+    "ALLOWED_ORIGINS": "",
+    // booking confirmations are sent from this address (Cloudflare Email Service; onboard the domain first)
+    "EMAIL_FROM": "bookings@trypora.example.invalid"
+  },
+  // Cloudflare Email Service: transactional email (booking confirmations). No API key needed.
+  // Secrets (never in this file): wrangler secret put ENCRYPTION_KEY | SETUP_TOKEN | IP_HASH_SALT
+  "send_email": [{ "name": "EMAIL" }]
+}

@@ -1,0 +1,53 @@
+/* GraceLink admin panel: Tailwind CSS with our own colours, type and parts.
+   New markup uses utilities; what many pages share (cards, buttons, tables, fields …) is in styles/parts.css. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import './styles/tokens.css';
+@import './styles/base.css' layer(base);
+@import '../styles/logo-mark.css' layer(components);
+@import './styles/parts.css' layer(components);
+@import './styles/shell.css' layer(components);
+@import 'tailwindcss/utilities.css' layer(utilities) source('./');
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Utilities know our colours only, by name: bg-card, text-muted, border-line … They follow the light and dark theme. */
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent; --color-current: currentcolor;
+  --color-frame: var(--frame); --color-frame-hi: var(--frame-hi); --color-frame-ink: var(--frame-ink); --color-frame-mute: var(--frame-mute); --color-frame-line: var(--frame-line);
+  --color-bg: var(--bg); --color-card: var(--card); --color-inset: var(--inset); --color-ink: var(--ink); --color-muted: var(--muted); --color-line: var(--line); --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent); --color-primary: var(--solid); --color-primary-ink: var(--solid-ink); --color-gold: var(--gold);
+  --color-ok: var(--ok); --color-ok-bg: var(--ok-bg); --color-warn: var(--warn); --color-warn-bg: var(--warn-bg); --color-bad: var(--bad); --color-bad-bg: var(--bad-bg); --color-info: var(--info); --color-info-bg: var(--info-bg);
+  --color-lamp-ok: var(--lamp-ok); --color-lamp-warn: var(--lamp-warn); --color-lamp-bad: var(--lamp-bad); --color-lamp-off: var(--lamp-off);
+  --font-sans: var(--sans); --font-mono: var(--mono);
+  --text-xs: .8rem; --text-xs--line-height: 1.4; --text-sm: .875rem; --text-sm--line-height: 1.45; --text-base: 1rem; --text-base--line-height: 1.5;
+  --text-lg: 1.12rem; --text-lg--line-height: 1.4; --text-xl: 1.4rem; --text-xl--line-height: 1.25; --text-2xl: 1.85rem; --text-2xl--line-height: 1.15; --text-3xl: 2.35rem; --text-3xl--line-height: 1.1;
+  --radius-*: initial; --radius-sm: .4rem; --radius-md: .65rem; --radius-lg: 1rem; --radius-xl: 1.4rem; --radius-full: 999px;
+}
+
+/* max-lg:as-cards (or max-md:as-cards) on a table: from that width down each row becomes a block, with the names of its columns (data-l) */
+@utility as-cards {
+  &, & tbody { display: block; }
+  & thead { display: none; }
+  & tr { display: grid; grid-template-columns: 1fr auto; gap: .25rem .8rem; padding: .85rem 1.15rem; border-bottom: 1px solid var(--line); }
+  & tr:last-child { border-bottom: 0; }
+  .card:not(.flush) & tr { padding-inline: 0; }
+  & td, & td:is(:first-child, :last-child) { border: 0; padding: 0; min-width: 0; overflow-wrap: anywhere; }
+  & td.full { grid-column: 1 / -1; }
+  & td.end { text-align: end; }
+  & td[data-l]::before { content: attr(data-l) ' '; color: var(--muted); }
+  & td.actions { text-align: start; white-space: normal; }
+  & td.actions .b { margin: 0 .35rem 0 0; }
+}
+
+/* TryPora design system applied to the original Preact operations console. */
+:root { --frame:#0b2034;--frame-hi:#17374f;--frame-line:#294356;--bg:#edf2f6;--card:#fff;--accent:#176c75;--solid:#103c52;--solid-hi:#1f5467;--ring:#176c7528; }
+:root[data-theme=dark]{--frame:#071625;--frame-hi:#1c3549;--bg:#091725;--card:#14283b;--inset:#182e43;--ink:#eef4fa;--muted:#afc0ce;--line:#2b4359;--accent:#a4d6d0;--solid:#e4ba7d;--solid-ink:#122336;}
+.shell .page h1{letter-spacing:-.04em}
+.shell .page .card{border-radius:16px;box-shadow:0 8px 25px -24px #102c4f60}
+.shell .nav-group a{min-height:40px}
+.shell .side nav a.on{box-shadow:inset 3px 0 #e1bc80}
+.shell .b{border-radius:10px}
+@media(min-width:1024px){.shell .window{margin:.85rem .85rem .85rem 0;border-radius:20px;}.shell .page{padding-inline:clamp(1.2rem,2.4vw,2.5rem)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}

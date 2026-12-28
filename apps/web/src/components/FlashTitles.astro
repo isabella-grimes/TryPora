@@ -1,0 +1,36 @@
+---
+/**
+ * The heading of the home page: titles that flash up one after another ("Are you ready to take off?"), each lit by the
+ * double flash of an airliner's strobe lights. The words come from Admin → Content → Homepage banners (one title to a
+ * line). All of them stand in the same place, which is as large as the largest, so nothing on the page moves when they
+ * change (global.css). They rest while the pointer or a finger is on them; with reduced motion the first one stays.
+ */
+interface Props { titles: string[] }
+const { titles } = Astro.props;
+
+/** A title in two parts of about the same length, rather with the longer one last: the two lines it has on phones. */
+function lines(title: string): string[] {
+  const words = title.split(/\s+/), part = (from: number, to?: number) => words.slice(from, to).join(' ');
+  const uneven = (cut: number) => { const more = part(0, cut).length - part(cut).length; return more > 0 ? 2 * more : -more; };
+  const cuts = words.map((_, i) => i).slice(1).sort((a, b) => uneven(a) - uneven(b));
+  return cuts.length ? [part(0, cuts[0]), part(cuts[0])] : [title];
+}
+---
+<h1 class="flash-titles" data-flash data-header-until>
+  {titles.map((title, i) => <span class={i ? undefined : 'on'}>{lines(title).map((line, k) => <>{k > 0 && ' '}<span data-t={line}>{line}</span></>)}</span>)}
+</h1>
+
+<script>
+  const box = document.querySelector<HTMLElement>('[data-flash]');
+  if (box && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const titles = [...box.children];
+    let at = 0;
+    box.classList.add('live'); // the first one was there with the page: it is lit now, but does not go out for it
+    if (titles.length > 1) setInterval(() => {
+      if (document.hidden || box.matches(':hover') || document.documentElement.classList.contains('aloft')) return;
+      titles[at].classList.remove('on');
+      titles[(at = (at + 1) % titles.length)].classList.add('on');
+      box.classList.add('next');
+    }, 3400);
+  }
+</script>

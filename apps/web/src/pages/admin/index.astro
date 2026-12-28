@@ -1,0 +1,38 @@
+---
+import '../../admin/admin.css';
+import font from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
+import Oops from '../../components/Oops.astro';
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  {import.meta.env.PUBLIC_TRYPORA_PREVIEW === "1" && <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; form-action 'none'; base-uri 'self'" />}
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>GraceLink Admin</title>
+  <meta name="theme-color" content="#0b1430" />
+  <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+  {/* light or dark before the first picture (admin/theme.ts) */}
+  <script is:inline>
+    (function () {
+      var t = null; try { t = localStorage.getItem('gl_admin_theme'); } catch (e) {}
+      document.documentElement.dataset.theme = t === 'light' || t === 'dark' ? t : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    })();
+  </script>
+  <Oops />
+  {import.meta.env.PUBLIC_TRYPORA_PREVIEW === "1" && <script is:inline src="/design/preview-api.js"></script>}
+  <link rel="icon" href="/brand/favicon-32.png" type="image/png" sizes="32x32" />
+</head>
+<body>
+  {import.meta.env.PUBLIC_TRYPORA_PREVIEW === "1" && <div style="background:#f2d5a0;color:#102c43;padding:8px;text-align:center;font-weight:700">Demo dashboard · fictional data · read-only · <a href="/">Return to preview</a></div>}
+  <div id="admin"></div>
+  <script>
+    import { h, render } from 'preact';
+    import App from '../../admin/App';
+    // iPhones and iPads zoom into the page when a box with small text is tapped; zooming with two fingers still works
+    if (/iP(hone|od|ad)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)) document.querySelector<HTMLMetaElement>('meta[name="viewport"]')!.content += ', maximum-scale=1';
+    render(h(App, null), document.getElementById('admin')!);
+  </script>
+</body>
+</html>

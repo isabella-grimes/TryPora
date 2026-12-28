@@ -1,0 +1,67 @@
+---
+import Base from '../layouts/Base.astro';
+import SearchForm from './SearchForm.astro';
+import { makeT, type Locale } from '../lib/i18n';
+import { getContent } from '../lib/build-data';
+import { tabIcon } from '../lib/tab-icons';
+import '../styles/pass.css';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const content = await getContent();
+const t = makeT(locale, content.translations?.[locale] || {});
+---
+<Base locale={locale} path="/search/" title={t('results.title')} noindex solidHeader>
+  {/* The take-off on the home page ends by turning into this page (scripts/takeoff.ts). Only then: leaving here is a plain change of page. */}
+  <Fragment slot="head">
+    <style is:inline id="arrival">@view-transition { navigation: auto; }</style>
+    <script is:inline>addEventListener('pagereveal', function () { document.getElementById('arrival').remove(); }, { once: true });</script>
+  </Fragment>
+  <div class="results-top">
+    <div class="summary-bar">
+      <div class="container">
+        <div><h1 data-summary></h1><div class="meta" data-summary-meta></div></div>
+        <span class="powered on-dark">✈ <strong>{t('results.poweredBy')}</strong></span>
+      </div>
+    </div>
+    {/* its button stands in the bar above */}
+    <details class="edit-search container" data-edit-search>
+      <summary>{t('form.search')} ✎</summary>
+      <SearchForm locale={locale} compact />
+    </details>
+  </div>
+  <div class="container results-layout is-searching">
+    <aside class="filters" aria-label={t('results.filters')}>
+      <details open data-filters-box>
+        <summary><Fragment set:html={tabIcon('filters')} />{t('results.filters')}</summary>
+        <div data-filters></div>
+      </details>
+    </aside>
+    <div class="results">
+      <div class="search-state">
+        <span data-result-count></span>
+        <span role="status" data-status>{t('results.searching')}</span>
+        <div class="search-progress" aria-hidden="true"></div>
+      </div>
+      <div class="leg-tabs" data-leg-tabs></div>
+      <div class="sorts" role="group" aria-label="Sort">
+        <button type="button" data-sort="best" aria-pressed="true">{t('results.sort.best')}<small></small></button>
+        <button type="button" data-sort="cheapest" aria-pressed="false">{t('results.sort.cheapest')}<small></small></button>
+        <button type="button" data-sort="fastest" aria-pressed="false" data-sort-fastest>{t('results.sort.fastest')}<small></small></button>
+      </div>
+      <div class="trip-tools" data-trip-actions></div>
+      <div class="active-filters" data-active-filters hidden></div>
+      <div data-list tabindex="-1"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+      <div class="providers" data-providers></div>
+      <p class="powered" data-redirect-note>{t('results.redirectNote')}</p>
+    </div>
+  </div>
+  <script>
+    import { initResults } from '../scripts/results';
+    initResults();
+  </script>
+</Base>
+
+<style is:global>
+  ::view-transition-group(root) { animation-duration: .45s; }
+</style>
