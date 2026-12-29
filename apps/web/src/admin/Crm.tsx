@@ -255,11 +255,11 @@ export default function Crm({ id, user }: { id?: string; user: User }) {
   const load = () => a.run(async () => setHome(await get('/crm')));
   useEffect(() => { if (!id || board) load(); }, [id]);
   if (id && !board) return <Contact key={id} id={id} user={user} />;
-  if (!home) return <div><header class="ph"><h1>CRM</h1></header><ErrorBox error={a.error} />{a.busy && <p class="muted">Loading…</p>}</div>;
+  if (!home) return <div><header class="ph"><h1>Customers</h1></header><ErrorBox error={a.error} />{a.busy && <p class="muted">Loading…</p>}</div>;
   const s = home.stages;
   return (
     <div>
-      <header class="ph"><div><h1>CRM</h1><p class="muted">Everyone who booked or sent a request, plus the people you add.</p></div></header>
+      <header class="ph"><div><h1>Customers</h1><p class="muted">Contacts, booking requests and follow-up tasks.</p></div></header>
       <ErrorBox error={a.error} />
       <div class="kpis">
         <div class="kpi"><span>Contacts</span><strong>{home.contacts.toLocaleString()}</strong><small>{home.newContacts} new in 30 days</small></div>

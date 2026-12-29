@@ -41,6 +41,8 @@ export interface CurrencySales {
   refunded: number;
   /** the last 30 days, today last */
   days: number[]; counts: number[];
+  /** The same daily totals plus the prior 30 days, for chart comparisons by service. */
+  trend: { sales: number; count: number; margin: number; flights: number; hotels: number; tours: number }[];
 }
 
 /** Confirmed bookings, also the ones cancelled later: the same rule as in the sales reports. Never one sum of several currencies. */
@@ -48,7 +50,10 @@ async function sales(app: AppContext, mode: number, t: number): Promise<Currency
   const today = midnight(t) / DAY, from = (today - 59) * DAY;
   const SOLD = "FROM bookings WHERE test_mode=? AND status IN ('confirmed','cancelled') AND confirmed_at>=? AND confirmed_at<?";
   const [days, early, refunds] = await Promise.all([
-    app.db.all<{ d: number; currency: string; n: number; sum: number; margin: number }>(`SELECT CAST(confirmed_at/${DAY} AS INTEGER) AS d, currency, COUNT(*) AS n, SUM(sell_minor) AS sum, SUM(sell_minor-supplier_minor) AS margin ${SOLD} GROUP BY 1, 2`, mode, from, t + DAY),
+    app.db.all<{ d: number; currency: string; n: number; sum: number; margin: number; flights: number; hotels: number; tours: number }>(`SELECT CAST(confirmed_at/${DAY} AS INTEGER) AS d, currency, COUNT(*) AS n, SUM(sell_minor) AS sum, SUM(sell_minor-supplier_minor) AS margin,
+      COUNT(CASE WHEN category='flights' THEN 1 END) AS flights,
+      COUNT(CASE WHEN category='hotels' THEN 1 END) AS hotels,
+      COUNT(CASE WHEN category='tours' THEN 1 END) AS tours ${SOLD} GROUP BY 1, 2`, mode, from, t + DAY),
     app.db.all<{ currency: string; n: number; sum: number }>(`SELECT currency, COUNT(*) AS n, SUM(sell_minor) AS sum ${SOLD} GROUP BY 1`, mode, (today - 1) * DAY, t - DAY + 1),
     app.db.all<{ currency: string; sum: number }>("SELECT p.currency, SUM(p.amount_minor) AS sum FROM payments p JOIN bookings b ON b.id=p.booking_id WHERE b.test_mode=? AND p.kind='refund' AND p.status IN ('succeeded','pending') AND p.created_at>=? GROUP BY 1", mode, (today - 29) * DAY),
   ]);
@@ -60,6 +65,10 @@ async function sales(app: AppContext, mode: number, t: number): Promise<Currency
     return {
       currency, today: span(0, 0), yesterday: [y?.n ?? 0, y?.sum ?? 0] as [number, number], week: span(6, 0), weekBefore: span(13, 7), month: span(29, 0), monthBefore: span(59, 30),
       margin: mine.filter((x) => x.d >= today - 29).reduce((a, x) => a + x.margin, 0), refunded: refunds.find((x) => x.currency === currency)?.sum ?? 0,
+      trend: Array.from({ length: 60 }, (_, i) => {
+        const v = of(i - 30);
+        return { sales: v?.sum ?? 0, count: v?.n ?? 0, margin: v?.margin ?? 0, flights: v?.flights ?? 0, hotels: v?.hotels ?? 0, tours: v?.tours ?? 0 };
+      }),
       days: Array.from({ length: 30 }, (_, i) => of(i)?.sum ?? 0), counts: Array.from({ length: 30 }, (_, i) => of(i)?.n ?? 0),
     };
   }).sort((a, b) => b.month[0] - a.month[0] || b.monthBefore[0] - a.monthBefore[0]);

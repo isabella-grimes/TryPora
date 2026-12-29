@@ -13,7 +13,7 @@ export const MENU: { group?: string; items: MenuItem[] }[] = [
   { items: [
     { path: '/dashboard', label: 'Dashboard', icon: 'dashboard', words: 'home status system health working monitor' },
     { path: '/bookings', label: 'Bookings', icon: 'bookings', words: 'orders tickets pnr reservations requests' },
-    { path: '/crm', label: 'CRM', icon: 'crm', words: 'customers contacts people tasks', parts: [['/crm/deals', 'Deals', 'pipeline']] },
+    { path: '/crm', label: 'Customers', icon: 'crm', words: 'crm customers contacts people tasks', parts: [['/crm/deals', 'Deals', 'pipeline']] },
   ] },
   { group: 'Sales', items: [
     { path: '/sales', label: 'Sales overview', icon: 'sales', words: 'report margin profit' },

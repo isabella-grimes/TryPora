@@ -1,8 +1,8 @@
 *, ::before, ::after { box-sizing: border-box; border: 0 solid var(--line); } /* so a border needs its width only */
 html {
   font-family: var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); background: var(--bg); line-height: 1.5;
-  /* 15px; above Full HD it grows gently with the screen (22px at 3840 x 2160) */
-  font-size: clamp(15px, 7.5px + min(.39vw, .68vh), 23px);
+  /* 16px; above Full HD it grows gently with the screen (22px at 3840 x 2160) */
+  font-size: clamp(1rem, .47rem + min(.39vw, .68vh), 1.44rem);
   -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
 }
 body { margin: 0; }

@@ -2,11 +2,12 @@
 import type { ComponentChildren } from 'preact';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { can, req, type User } from './api';
-import { Icon } from './icons';
-import { MENU } from './menu';
+import { Glyph as Icon } from './Glyph';
+import { MENU, type MenuItem } from './menu';
 import { page } from './page';
 import { setTheme, theme, type Theme } from './theme';
-import { logoMark } from '../lib/logo-mark';
+
+const preview=import.meta.env.PUBLIC_TRYPORA_PREVIEW==='1';
 
 const Find = page(() => import('./Find').then((m) => m.default));
 
@@ -31,33 +32,71 @@ const counts = (l: Light | null) => (l?.todo ?? []).reduce<Record<string, number
 
 const THEMES: [Theme, string, string][] = [['auto', 'Like the device', 'auto'], ['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']];
 
-function Account({ user, onSignOut }: { user: User; onSignOut: () => void }) {
-  const [t, setT] = useState(theme());
-  const box = useRef<HTMLDivElement>(null);
-  const shut = () => (box.current as any)?.hidePopover?.();
-  const name = user.name || user.email;
-  return (
-    <>
-      <button type="button" class="avatar" popovertarget="account-box" aria-label={`Account of ${name}`}>{name.slice(0, 1).toUpperCase()}</button>
-      <div ref={box} id="account-box" popover="auto" class="account-box">
-        <div class="px-3 pt-2 pb-3"><div class="font-semibold break-words">{name}</div><div class="text-sm text-muted">{{ super_admin: 'Super admin', manager: 'Manager', viewer: 'Viewer' }[user.role]}</div></div>
-        <div class="mx-3 mb-2 flex rounded-md bg-inset p-1" role="group" aria-label="Colours">
-          {THEMES.map(([k, label, icon]) => <button type="button" aria-pressed={t === k} title={label} onClick={() => { setTheme(k); setT(k); }} class={'flex flex-1 items-center justify-center gap-1.5 rounded-sm py-1.5 text-sm ' + (t === k ? 'bg-card font-semibold shadow-sm' : 'text-muted')}><Icon name={icon} size={16} /> {k === 'auto' ? 'Auto' : label}</button>)}
-        </div>
-        <a href="#/account" class="account-item" onClick={shut}><Icon name="user" /> My account</a>
-        <a href="/" target="_blank" rel="noopener" class="account-item" onClick={shut}><Icon name="external" /> View site</a>
-        <button type="button" class="account-item" onClick={onSignOut}><Icon name="signout" /> Sign out</button>
+
+const roleNames={super_admin:'Super admin', manager:'Manager', viewer:'Viewer'};
+const initial = (name:string) => name.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+function Account({user,onSignOut}:{user:User;onSignOut:()=>void}){
+  const [t,setT]=useState(theme());
+  const box=useRef<HTMLDivElement>(null);
+  const name=user.name||user.email;
+  const close=()=>box.current?.hidePopover();
+  const choose=(v:Theme)=>{setTheme(v);setT(v)};
+  return <>
+    <button class="tool switch-light" type="button" aria-label="Toggle light and dark theme" title="Toggle theme"
+      onClick={()=>choose(document.documentElement.dataset.theme==='dark'?'light':'dark')}>
+      <span class="show-light"><Icon name="moon" size={20}/></span><span class="show-dark"><Icon name="sun" size={20}/></span>
+    </button>
+    <button class="profile" popovertarget="account-box" aria-label={'Account of '+name}>
+      <span class="avatar">{initial(name)}</span>
+      <span class="staff"><strong>{name}</strong><small>{roleNames[user.role]}</small></span>
+      <Icon name="down" size={16}/>
+    </button>
+    <div ref={box} id="account-box" popover="auto" class="account-box">
+      <div class="identity"><strong>{name}</strong><span>{roleNames[user.role]}</span></div>
+      <div class="theme-choice" role="group" aria-label="Appearance">
+        {THEMES.map(([k,label,icon])=><button key={k} type="button" aria-pressed={t===k} title={label} onClick={()=>choose(k)}><Icon name={icon} size={16}/>{k==='auto'?'Auto':label}</button>)}
       </div>
-    </>
-  );
+      <a href="#/account" class="account-item" onClick={close}><Icon name="user"/>My account</a>
+      <a href="/" target="_blank" rel="noopener" class="account-item" onClick={close}><Icon name="site"/>View website</a>
+      {preview?<a class="account-item" href="/"><Icon name="external"/>Exit preview</a>:
+        <button type="button" class="account-item" onClick={onSignOut}><Icon name="logout"/>Sign out</button>}
+    </div>
+  </>
 }
 
-function StatusLight({ light }: { light: Light | null }) {
-  if (!light) return <span class="status-light" aria-hidden="true"><i class="lamp off"></i></span>;
-  const n = light.parts.length, text = n ? `${n} ${n === 1 ? 'thing needs' : 'things need'} a look` : light.errors ? `${light.errors} new ${light.errors === 1 ? 'error' : 'errors'}` : 'All working';
-  return <a href="#/dashboard" class="status-light" aria-label={`System: ${text}`}><i class={`lamp ${n ? light.state : light.errors ? 'warn' : 'ok'}`}></i> <span>{text}</span></a>;
+function Inbox({light}:{light:Light|null}){
+  const ref=useRef<HTMLDivElement>(null);
+  const close=()=>ref.current?.hidePopover();
+  const todo=light?.todo||[];
+  const issues=(light?.errors||0)+(light?.parts.length||0)+todo.reduce((n,v)=>n+v.n,0);
+  return <>
+    <button type="button" popovertarget="admin-inbox" class="tool alert-open" title="Notifications" aria-label={'Notifications, '+issues+' pending'}>
+      <Icon name="bell" size={21}/>{!!issues&&<i/>}
+    </button>
+    <div ref={ref} id="admin-inbox" popover="auto" class="account-box inbox">
+      <h2>Notifications</h2>
+      {!light?<p>Checking for updates…</p>:!issues?<p>No pending actions.</p>:<>
+        {todo.map(x=><a key={x.id} class="account-item" href={'#'+(WHERE[x.id]||'/dashboard')+(x.id==='requests'?'?status=requested&mode='+light.mode:'')} onClick={close}>
+          <Icon name={x.id==='requests'?'bookings':'tasks'}/><span class="grow">{x.label}</span><span class="count">{x.n}</span></a>)}
+        {!!light.parts.length&&<a href="#/dashboard?panel=status" class="account-item" onClick={close}><Icon name="logs"/>Check system health</a>}
+        {!!light.errors&&<a href="#/logs/errors" class="account-item" onClick={close}><Icon name="info"/>{light.errors} open errors</a>}
+      </>}
+    </div>
+  </>
 }
 
+const navItems=MENU.flatMap(g=>g.items);
+const groups=[
+  {label:'Workspace',links:['/dashboard','/bookings','/crm','/analytics']},
+  {label:'Finance',links:['/sales','/invoices','/accounting','/selling']},
+];
+const folders=[
+  {label:'Connections',icon:'integrations',links:['/payments','/suppliers','/partners','/email']},
+  {label:'Website',icon:'site',links:['/own','/visa','/content']},
+  {label:'System',icon:'admin',links:['/logs','/protection','/backups','/users']},
+];
+const labels:Record<string,string>={'/crm':'Customers','/analytics':'Analytics','/selling':'Pricing & sales','/suppliers':'Suppliers'};
+const itemFor=(path:string)=>navItems.find(m=>m.path===path)!;
 export function Shell({ user, current, at, onSignOut, children }: { user: User; current: string; /** the whole place, to notice moves */ at: string; onSignOut: () => void; children: ComponentChildren }) {
   const [menu, setMenu] = useState(false);
   const [find, setFind] = useState(false);
@@ -67,7 +106,10 @@ export function Shell({ user, current, at, onSignOut, children }: { user: User; 
   useEffect(() => {
     setMenu(false);
     if (first.current) { first.current = false; return; }
-    win.current?.scrollTo(0, 0); window.scrollTo(0, 0);
+    if (at !== '/dashboard?panel=status') {
+      win.current?.scrollTo(0, 0);
+      window.scrollTo(0, 0);
+    }
     document.getElementById('page')?.focus({ preventScroll: true });
   }, [at]);
   useEffect(() => {
@@ -75,39 +117,94 @@ export function Shell({ user, current, at, onSignOut, children }: { user: User; 
     window.addEventListener('keydown', keys);
     return () => window.removeEventListener('keydown', keys);
   }, []);
-  const badge = (path: string) => (n[path] ? <span class="count">{n[path] > 99 ? '99+' : n[path]}<span class="sr"> waiting</span></span> : null);
-  const tab = (path: string, label: string, icon: string) => <a href={'#' + path} class={current === path ? 'on' : ''} aria-current={current === path ? 'page' : undefined}><span class="relative"><Icon name={icon} size={22} />{badge(path)}</span>{label}</a>;
-  const logo = <><span dangerouslySetInnerHTML={{ __html: logoMark('gold') }} /><img src="/brand/wordmark-gold.webp" width="480" height="90" alt="TryPora" /></>;
+
+  const [compact,setCompact]=useState(()=>{try{return localStorage.getItem('tp.sidebar')==='small'}catch{return false}});
+  const [folder,setFolder]=useState('');
+  const selected=folders.find(f=>f.links.includes(current))?.label;
+  useEffect(()=>{setFolder(selected||'')},[at,selected]);
+  useEffect(()=>{
+    const section=itemFor(current);
+    document.title=(section?.label || (current==='/account'?'My account':'Dashboard'))+' · TryPora Admin';
+  },[current]);
+  const shrink=(value:boolean)=>{setCompact(value);try{localStorage.setItem('tp.sidebar',value?'small':'normal')}catch{}};
+  const badge=(path:string)=>n[path]?<span class="count">{n[path]>99?'99+':n[path]}<span class="sr"> waiting</span></span>:null;
+  const visible=(p:string)=>{const m=itemFor(p);return m&&(!m.min||can(user,m.min))};
+  const navLink=({path,label,icon}:MenuItem)=>{
+    const title=labels[path]||label;
+    return <a key={path} href={'#'+path} aria-label={title} title={title} class={current===path?'on':''}
+      aria-current={current===path?'page':undefined} onClick={()=>setMenu(false)}>
+      <Icon name={icon}/><span class="nav-label">{title}</span>{badge(path)}</a>;
+  };
+  const tab=(path:string,label:string,icon:string)=><a href={'#'+path} class={current===path?'on':''}
+    aria-current={current===path?'page':undefined} onClick={()=>setMenu(false)}><span class="relative"><Icon name={icon} size={21}/>{badge(path)}</span>{label}</a>;
+  const brand=<a href="#/dashboard" class="brand-admin" aria-label="TryPora dashboard" onClick={()=>setMenu(false)}>
+    <img class="brand-admin-symbol" src="/brand/trypora-mark.webp" alt="" width="42" height="34"/>
+    <span>TryPora</span>
+  </a>;
+  const health=light?.parts.length?light.state:light?.errors?'warn':light?'ok':'off';
+  useEffect(()=>{
+    const mobile=window.matchMedia('(max-width: 1023px)');
+    const close=()=>{ if(!mobile.matches) setMenu(false); };
+    mobile.addEventListener('change',close);
+    return ()=>mobile.removeEventListener('change',close);
+  },[]);
+  const hidden=menu&&window.matchMedia('(max-width: 1023px)').matches;
   return (
-    <div class={'shell' + (menu ? ' menu-open' : '')}>
+    <div class={'shell'+(menu?' menu-open':'')+(compact?' compact-nav':'')}>
       <aside class="side" id="admin-nav">
-        <a href="#/dashboard" class="logo">{logo}</a>
+        <div class="side-top">{brand}<button type="button" class="tool close-side" onClick={()=>setMenu(false)} aria-label="Close navigation"><Icon name="close"/></button></div>
         <nav aria-label="Admin">
-          {MENU.map((g) => {
-            const items = g.items.filter((m) => !m.min || can(user, m.min));
-            return items.length > 0 && (
-              <div class="nav-group">
-                {g.group && <div class="nav-h">{g.group}</div>}
-                {items.map((m) => <a href={'#' + m.path} class={current === m.path ? 'on' : ''} aria-current={current === m.path ? 'page' : undefined}><Icon name={m.icon} /> <span class="grow">{m.label}</span>{badge(m.path)}</a>)}
+          {groups.map(g=><div class="nav-group" key={g.label}><div class="nav-h">{g.label}</div>
+            {g.links.filter(visible).map(p=>navLink(itemFor(p)))}</div>)}
+          <div class="nav-group"><div class="nav-h">Management</div>
+            {folders.map(f=>{
+              const links=f.links.filter(visible);
+              if(!links.length)return null;
+              const open=folder===f.label;
+              return <div key={f.label} class="nav-folder">
+                <button type="button" class={selected===f.label?'sub-active':''} aria-expanded={open&&(!compact||menu)} aria-controls={'folder-'+f.icon}
+                  title={f.label} aria-label={f.label} onClick={()=>{
+                    if(compact&&!menu){shrink(false);setFolder(f.label)}
+                    else setFolder(open?'':f.label)
+                  }}>
+                  <Icon name={f.icon}/><span class="nav-label">{f.label}</span><Icon name="down" size={15}/>
+                </button>
+                <div id={'folder-'+f.icon} class="nav-sub" hidden={!open}>{links.map(p=>navLink(itemFor(p)))}</div>
               </div>
-            );
-          })}
+            })}
+            {navLink(itemFor('/settings'))}
+          </div>
         </nav>
+        <div class="side-end">
+          <a class="health-shortcut" title="View system health" aria-label="View system health" href="#/dashboard?panel=status" onClick={()=>{
+            setMenu(false);
+            if(at==='/dashboard?panel=status')document.getElementById('health')?.scrollIntoView({block:'center'});
+          }}><i class={'lamp '+health}/><span>{health==='ok'?'Systems operational':health==='off'?'Checking status':'Review system alerts'}</span></a>
+          <div class="side-art" aria-hidden="true"></div>
+        </div>
       </aside>
-      <div class="window" ref={win}>
+      <div class="window" ref={win} inert={hidden}>
         <header class="bar">
-          <a href="#/dashboard" class="logo">{logo}</a>
-          <button type="button" class="find-open" onClick={() => setFind(true)} aria-keyshortcuts="Control+K Meta+K"><Icon name="search" /> <span class="grow truncate text-start">Search pages, bookings and customers</span> <kbd>Ctrl K</kbd></button>
-          <div class="ms-auto flex items-center gap-3"><StatusLight light={light} /><Account user={user} onSignOut={onSignOut} /></div>
+          <button type="button" class="tool rail-switch" aria-label={compact?'Expand sidebar':'Collapse sidebar'} title={compact?'Expand sidebar':'Collapse sidebar'} onClick={()=>shrink(!compact)}><Icon name={compact?'expand':'collapse'} size={21}/></button>
+          {brand}
+          <button type="button" class="find-open" onClick={()=>setFind(true)} aria-keyshortcuts="Control+K Meta+K">
+            <Icon name="search" size={18}/><span>Search bookings, customers, pages…</span><kbd>{/Mac|iPhone|iPad/.test(navigator.platform)?'⌘ K':'Ctrl K'}</kbd>
+          </button>
+          <div class="bar-end">
+            {preview&&<span class="sandbox-tag" title="Sample data only. Changes to bookings and settings are disabled."><Icon name="test" size={15}/>Sandbox<span> · Read only</span></span>}
+            <a class="tool site-tool" href="/" target="_blank" rel="noopener" title="View website" aria-label="View website"><Icon name="external" size={19}/></a>
+            <Inbox light={light}/>
+            <Account user={user} onSignOut={onSignOut}/>
+          </div>
         </header>
         <main id="page" class="page" tabIndex={-1}>{children}</main>
       </div>
       <nav class="tabbar" aria-label="Main pages">
-        {tab('/dashboard', 'Dashboard', 'dashboard')}{tab('/bookings', 'Bookings', 'bookings')}{tab('/crm', 'CRM', 'crm')}
-        <button type="button" onClick={() => { setMenu(false); setFind(true); }}><Icon name="search" size={22} />Search</button>
-        <button type="button" aria-expanded={menu} aria-controls="admin-nav" onClick={() => setMenu(!menu)}><Icon name={menu ? 'close' : 'menu'} size={22} />Menu</button>
+        {tab('/dashboard','Dashboard','dashboard')}{tab('/bookings','Bookings','bookings')}{tab('/crm','Customers','crm')}
+        <button type="button" onClick={()=>{ setMenu(false);setFind(true) }}><Icon name="search" size={21}/>Search</button>
+        <button type="button" aria-expanded={menu} aria-controls="admin-nav" onClick={()=>setMenu(!menu)}><Icon name={menu?'close':'menu'} size={21}/>Menu</button>
       </nav>
-      {find && <Find user={user} onClose={() => setFind(false)} />}
+      {find&&<Find user={user} onClose={()=>setFind(false)}/>}
     </div>
   );
 }

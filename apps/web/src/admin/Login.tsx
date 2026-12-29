@@ -5,40 +5,20 @@ import { ApiError, get, loginSiteKey, post, setCsrf, type TwoStep, type User } f
 import { CodeField } from './CodeField';
 import { HumanBox, humanToken, type HumanRef } from './HumanBox';
 import { ErrorBox, Field, Text, useAsync } from './ui';
-import { logoMark } from '../lib/logo-mark';
 
-/** A runway at night, seen from the approach: its lights come on once, from near to far. */
-function Runway() {
-  const rows = 13;
-  return (
-    <svg viewBox="0 0 600 224" class="runway" aria-hidden="true">
-      {Array.from({ length: rows }, (_, i) => {
-        const d = 1 / (1 + i * 0.55), y = 14 + 200 * d, r = 0.9 + 5.6 * d, late = { animationDelay: `${0.25 + i * 0.07}s` };
-        return (
-          <g style={late}>
-            {[-1, 1].map((side) => <circle cx={300 + side * 262 * d} cy={y} r={r} class={i === 0 ? 'go' : i > 8 ? 'end' : ''} />)}
-            {i === 0 && Array.from({ length: 9 }, (_, k) => <circle cx={300 + (k - 4) * 52.4} cy={y} r={r * 0.8} class="go" />)}
-            {i > 0 && <rect x={300 - 5 * d} y={y - 12 * d} width={10 * d} height={26 * d} rx={2 * d} />}
-          </g>
-        );
-      })}
-    </svg>
-  );
-}
-
-/** The frame of every screen before the admin itself. */
+/** Shared by sign-in, setup and the authenticator challenge. */
 export function Door({ children }: { children: ComponentChildren }) {
   return (
-    <div class="login lg:grid-cols-[minmax(0,1fr)_minmax(32rem,46%)]">
-      <div class="flex flex-col items-center justify-end gap-5 px-6 pt-8 lg:justify-center lg:gap-8 lg:pt-0">
-        <span class="w-24 lg:w-72" dangerouslySetInnerHTML={{ __html: logoMark('gold') }} />
-        <img class="h-auto w-44 lg:w-80" src="/brand/wordmark-gold-tag.webp" width="480" height="123" alt="TryPora" />
-        <div class="hidden w-full max-w-150 lg:block"><Runway /></div>
+    <div class="login">
+      <div class="login-art">
+        <a class="brand-admin" href="/"><img class="brand-admin-symbol" src="/brand/trypora-mark.webp" alt="" width="44" height="38" />TryPora</a>
+        <div class="login-title">Travel operations</div>
       </div>
-      <main class="grid content-start justify-items-center p-4 pt-7 lg:m-2.5 lg:content-center lg:rounded-xl lg:bg-bg lg:p-8">{children}</main>
+      <main>{children}</main>
     </div>
   );
 }
+
 
 export default function Login({ onLogin }: { onLogin: (u: User, t: TwoStep) => void }) {
   const [needsSetup, setNeedsSetup] = useState<boolean | null>(null);

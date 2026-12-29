@@ -38,6 +38,7 @@ export const statusOf = (b: { status: string; pay_mode: string }) => (b.status =
 // ---------------- above a list ----------------
 
 export function ModeSwitch({ mode, set, n }: { mode?: Mode; set: (m: Mode) => void; n?: Counts }) {
+  if (import.meta.env.PUBLIC_TRYPORA_PREVIEW === '1') return null;
   return (
     <div class="switch" role="group" aria-label="Which bookings to show">
       {([['live', 'Live', 'Real bookings only'], ['test', 'Test', 'Made with test keys: no real money']] as const).map(([m, label, title]) => (
@@ -48,10 +49,11 @@ export function ModeSwitch({ mode, set, n }: { mode?: Mode; set: (m: Mode) => vo
 }
 
 /** Said once under the title, so nobody takes test sales for real ones. */
-export const TestNote = ({ mode }: { mode?: Mode }) => (mode === 'test' ? <p class="mt-0 mb-4 text-sm"><Badge tone="warn">Test</Badge> <span class="text-muted">Made with test keys: no real money.</span></p> : null);
+export const TestNote = ({ mode }: { mode?: Mode }) => (mode === 'test' && import.meta.env.PUBLIC_TRYPORA_PREVIEW !== '1' ? <p class="mt-0 mb-4 text-sm"><Badge tone="warn">Test</Badge> <span class="text-muted">Made with test keys: no real money.</span></p> : null);
 
 /** The same figures as a PDF to send or print, or as a CSV for a spreadsheet. */
 export function Downloads({ path, query, csv }: { path: string; query: string; csv?: boolean }) {
+  if (import.meta.env.PUBLIC_TRYPORA_PREVIEW === '1') return null;
   return (
     <div class="row wrap">
       <a class="b" href={`${BASE}${path}?format=pdf&${query}`}>Download PDF</a>

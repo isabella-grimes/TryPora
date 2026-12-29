@@ -9,6 +9,11 @@ export class ApiError extends Error {
 }
 
 export async function req<T = any>(method: string, path: string, body?: unknown, more?: Record<string, string>): Promise<T> {
+  if (import.meta.env.PUBLIC_TRYPORA_PREVIEW === '1') {
+    const data = method === 'GET' ? (await import('./sample')).sample(path) : null;
+    if (data == null) throw new ApiError('This action is unavailable in the read-only sandbox.', 403);
+    return data as T;
+  }
   const headers: Record<string, string> = { ...more };
   if (body !== undefined) headers['content-type'] = 'application/json';
   if (method !== 'GET') headers['x-csrf-token'] = csrf;

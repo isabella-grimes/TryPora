@@ -11,7 +11,7 @@ import Oops from '../../components/Oops.astro';
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="noindex, nofollow" />
   <title>TryPora Admin</title>
-  <meta name="theme-color" content="#0b1430" />
+  <meta name="theme-color" content="#0c8984" />
   <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
   {/* light or dark before the first picture (admin/theme.ts) */}
   <script is:inline>
@@ -25,7 +25,6 @@ import Oops from '../../components/Oops.astro';
   <link rel="icon" href="/brand/favicon-32.png" type="image/png" sizes="32x32" />
 </head>
 <body>
-  {import.meta.env.PUBLIC_TRYPORA_PREVIEW === "1" && <div style="background:#f2d5a0;color:#102c43;padding:8px;text-align:center;font-weight:700">Demo dashboard · fictional data · read-only · <a href="/">Return to preview</a></div>}
   <div id="admin"></div>
   <script>
     import { h, render } from 'preact';

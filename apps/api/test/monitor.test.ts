@@ -247,6 +247,10 @@ describe('the dashboard', () => {
     expect(d.mode).toBe('live'); expect(d.sales.map((s: any) => s.currency)).toEqual(['GBP', 'SAR']);
     expect(gbp).toMatchObject({ today: [2, 51000], yesterday: [1, 700], week: [4, 52000], weekBefore: [1, 40], month: [5, 52040], monthBefore: [1, 5], margin: 5200, refunded: 0 });
     expect(gbp.days).toHaveLength(30); expect(gbp.days[29]).toBe(51000); expect(gbp.days[28]).toBe(1000); expect(gbp.days[21]).toBe(40); expect(gbp.counts[29]).toBe(2);
+    expect(gbp.trend).toHaveLength(60);
+    expect(gbp.trend[59]).toMatchObject({ sales: 51000, count: 2, margin: 5100, flights: 2, hotels: 0, tours: 0 });
+    expect(gbp.trend[19].sales).toBe(5);
+    expect(gbp.trend.slice(30).map((x: any) => x.sales)).toEqual(gbp.days);
     // the same numbers as in the sales report
     const day = (x: number) => new Date(x).toISOString().slice(0, 10);
     const report = (await call('GET', `/api/admin/sales/summary?from=${day(today - 29 * DAY)}&to=${day(today)}`)).json;

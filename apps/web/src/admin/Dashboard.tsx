@@ -1,5 +1,5 @@
 /**
- * Dashboard: does everything work, what sells, what waits for the team, what goes wrong. One answer of the server
+ * Dashboard: does everything work, operations, what waits for the team, what goes wrong. One answer of the server
  * (routes-monitor.ts) fills the whole page; it asks again every half minute while somebody looks at it.
  */
 import type { ComponentChildren } from 'preact';
@@ -7,18 +7,18 @@ import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { can, put, req, type TwoStep, type User } from './api';
 import { actionName } from './actions';
 import { DailyBars } from './DailyBars';
+import type { CurrencySales } from './dashboard-data';
+import { Insights } from './Insights';
 import { Icon } from './icons';
 import { MENU } from './menu';
 import { pickedMode, pickMode, type Mode } from './mode';
-import { ModeSwitch, money, StatusBadge } from './sales-ui';
-import { ago, Badge, ErrorBox } from './ui';
+import { ModeSwitch } from './sales-ui';
+import { ago, ErrorBox } from './ui';
 
 type State = 'ok' | 'warn' | 'bad' | 'off';
 interface Part { id: string; label: string; state: State; text: string; href?: string; missing?: boolean }
-type Pair = [n: number, minor: number];
-interface CurrencySales { currency: string; today: Pair; yesterday: Pair; week: Pair; weekBefore: Pair; month: Pair; monthBefore: Pair; margin: number; refunded: number; days: number[]; counts: number[] }
 interface AppError { id: string; source: 'server' | 'job' | 'website'; place: string; message: string; booking_id: string | null; count: number; first_at: number; last_at: number }
-interface Overview {
+export interface Overview {
   at: number; mode: 'live' | 'test'; modes: { live: number; test: number };
   system: { state: State; parts: Part[] };
   lights: { from: number; step: number; states: string; day: number | null; month: number | null; since: number | null };
@@ -88,7 +88,7 @@ function PartRow({ p, user }: { p: Part; user: User }) {
   return (
     <li class="flex min-w-0 gap-3">
       <i class={`lamp mt-[.45rem] ${p.state}`}></i>
-      <div class="min-w-0"><strong class="text-[#fff]">{p.label}</strong> <span class="sr">{{ ok: 'works', warn: 'needs a look', bad: 'does not work', off: 'is off' }[p.state]}:</span> <span class="break-words text-frame-ink">{p.text}</span> {allowed(user, p.href) && (p.state === 'bad' || p.state === 'warn' || p.missing) && <a class="whitespace-nowrap font-semibold text-[#ecc98a]" href={'#' + p.href}>{p.missing ? 'Set it up' : 'Open'}</a>}</div>
+      <div class="min-w-0"><strong class="text-[#fff]">{p.label}</strong> <span class="sr">{{ ok: 'works', warn: 'needs a look', bad: 'does not work', off: 'is off' }[p.state]}:</span> <span class="break-words text-frame-ink">{p.text}</span> {allowed(user, p.href) && (p.state === 'bad' || p.state === 'warn' || p.missing) && <a class="whitespace-nowrap font-semibold text-[#79ecdf]" href={'#' + p.href}>{p.missing ? 'Set it up' : 'Open'}</a>}</div>
     </li>
   );
 }
@@ -98,10 +98,10 @@ function Board({ d, user }: { d: Overview; user: User }) {
   const wrong = parts.filter((p) => p.state === 'bad' || p.state === 'warn'), missing = parts.filter((p) => p.missing), rest = parts.filter((p) => !wrong.includes(p) && !missing.includes(p));
   wrong.sort((a, b) => (a.state === b.state ? 0 : a.state === 'bad' ? -1 : 1));
   const down = wrong.filter((p) => p.state === 'bad');
-  const says = state === 'ok' ? 'Everything is working' : down.length ? `${list(down.slice(0, 2).map((p) => p.label))}${down.length > 2 ? ` and ${down.length - 2} more` : ''} ${down.length > 1 ? 'do' : 'does'} not work` : `Working, but ${list(wrong.slice(0, 2).map((p) => p.label))}${wrong.length > 2 ? ` and ${wrong.length - 2} more` : ''} ${wrong.length > 1 ? 'need' : 'needs'} a look`;
+  const says = state === 'ok' ? 'All systems operational' : down.length ? `${list(down.slice(0, 2).map((p) => p.label))}${down.length > 2 ? ` and ${down.length - 2} more` : ''} ${down.length > 1 ? 'do' : 'does'} not work` : `Working, but ${list(wrong.slice(0, 2).map((p) => p.label))}${wrong.length > 2 ? ` and ${wrong.length - 2} more` : ''} ${wrong.length > 1 ? 'need' : 'needs'} a look`;
   const { month, since, day } = d.lights;
   return (
-    <section aria-label="System" class="mb-4 rounded-xl bg-frame px-5 pt-5 pb-4 text-[#fff] sm:px-7 sm:pt-6 dark:border dark:border-frame-line">
+    <section aria-label="System" class="rounded-xl bg-frame px-5 pt-5 pb-4 text-[#fff] sm:px-7 sm:pt-6 dark:border dark:border-frame-line">
       <div class="flex flex-wrap items-start justify-between gap-x-10 gap-y-3">
         <div class="flex min-w-0 items-start gap-4">
           <i class={`lamp mt-2.5 size-4! ${state}`}></i>
@@ -122,7 +122,7 @@ function Board({ d, user }: { d: Overview; user: User }) {
       <details class="group mt-4 border-t border-frame-line pt-3">
         <summary class="flex cursor-pointer list-none flex-wrap items-center gap-x-5 gap-y-1.5 text-frame-ink [&::-webkit-details-marker]:hidden">
           {parts.map((p) => <span class="inline-flex items-center gap-2"><i class={`lamp ${p.state}`}></i>{p.label}</span>)}
-          <span class="ms-auto inline-flex items-center gap-1.5 font-semibold text-[#ecc98a]">Details <span class="transition-transform group-open:rotate-90"><Icon name="chevron" size={14} /></span></span>
+          <span class="ms-auto inline-flex items-center gap-1.5 font-semibold text-[#79ecdf]">Details <span class="transition-transform group-open:rotate-90"><Icon name="chevron" size={14} /></span></span>
         </summary>
         <ul class="mt-4 mb-1 grid list-none gap-x-10 gap-y-2.5 p-0 lg:grid-cols-2">{[...wrong, ...missing, ...rest].map((p) => <PartRow p={p} user={user} />)}</ul>
       </details>
@@ -132,46 +132,10 @@ function Board({ d, user }: { d: Overview; user: User }) {
 
 // ---------------- what sells ----------------
 
-function Sold({ label, now, before, than, none, currency }: { label: string; now: Pair; before: Pair; than: string; none: string; currency: string }) {
-  const change = before[1] ? Math.round(((now[1] - before[1]) / before[1]) * 100) : null;
-  return (
-    <div class="min-w-0">
-      <div class="text-sm text-muted">{label}</div>
-      <div class="text-2xl font-semibold tracking-tight break-words">{money(now[1], currency)}</div>
-      <div class="text-sm text-muted">{many(now[0], 'booking')}</div>
-      <div class="text-sm">{change == null ? <span class="text-muted">{none}</span> : change === 0 ? <span class="text-muted">The same as {than}</span> : <span class={change > 0 ? 'text-ok' : 'text-bad'}>{change > 0 ? '▲' : '▼'} {num(Math.abs(change))}% <span class="text-muted">on {than}</span></span>}</div>
-    </div>
-  );
-}
-
-function Sales({ d }: { d: Overview }) {
-  const [picked, setPicked] = useState('');
-  const s = d.sales.find((x) => x.currency === picked) ?? d.sales[0];
-  const day = (i: number) => new Date(Math.floor(d.at / 86_400_000 - 29 + i) * 86_400_000).toISOString().slice(0, 10);
-  return (
-    <Box title="Sales" class="order-2" more={<a href="#/sales">Sales overview</a>}>
-      {!s ? <p class="m-0 px-5 pb-6 text-muted">{d.mode === 'test' ? 'No test booking was confirmed in the last 60 days.' : 'No booking was confirmed in the last 60 days.'} Sales show here as soon as a booking is confirmed.</p> : (
-        <div class="px-5 pb-5">
-          {d.sales.length > 1 && <div class="seg-tabs" role="group" aria-label="Currency">{d.sales.map((x) => <button type="button" class={x === s ? 'on' : ''} aria-pressed={x === s} onClick={() => setPicked(x.currency)}>{x.currency}</button>)}</div>}
-          <div class="grid grid-cols-1 gap-x-6 gap-y-4 pb-5 sm:grid-cols-3">
-            <Sold label="Today" now={s.today} before={s.yesterday} than="yesterday by this time" none="None yesterday by this time" currency={s.currency} />
-            <Sold label="Last 7 days" now={s.week} before={s.weekBefore} than="the 7 days before" none="None in the 7 days before" currency={s.currency} />
-            <Sold label="Last 30 days" now={s.month} before={s.monthBefore} than="the 30 days before" none="None in the 30 days before" currency={s.currency} />
-          </div>
-          <DailyBars bare label={`Sales per day, ${s.currency}`} format={(v) => money(v, s.currency).replace(/\.00$/, '')} rows={s.days.map((value, i) => ({ day: day(i), value }))} />
-          <p class="mt-3 mb-0 text-sm text-muted">Margin of the 30 days: <strong class="text-ink">{money(s.margin, s.currency)}</strong>. Given back to customers: <strong class="text-ink">{money(s.refunded, s.currency)}</strong>. Days are in UTC.</p>
-        </div>
-      )}
-    </Box>
-  );
-}
-
-// ---------------- what waits, what goes wrong ----------------
-
 function Waiting({ d, user, twoStep }: { d: Overview; user: User; twoStep: TwoStep }) {
   const items = d.todo.filter((t) => allowed(user, t.href));
   return (
-    <Box title="Waiting for you" class="order-1">
+    <Box title="Pending tasks" class="order-1">
       {!items.length && <p class="m-0 px-5 pb-5 text-muted">Nothing is waiting. New bookings and requests show here.</p>}
       <ul class="m-0 list-none p-0 pb-2">
         {items.map((t) => (
@@ -216,10 +180,10 @@ function Errors({ d, user, solved }: { d: Overview; user: User; solved: (id: str
 
 function Suppliers({ d }: { d: Overview }) {
   return (
-    <Box title="Suppliers and partners" more={<a href="#/logs">Every request</a>} class="order-6 overflow-x-auto!">
+    <Box title="Suppliers and partners" more={<a href="#/logs">Request logs</a>} class="suppliers-panel overflow-x-auto!">
       {!d.suppliers.length ? <p class="m-0 px-5 pb-5 text-muted">Nothing is switched on. <a href="#/suppliers">Connect a supplier</a> to show flights, hotels and tours.</p> : (
         <table class="t">
-          <thead><tr><th>Connection</th><th class="n">Requests</th><th class="n">Failed</th><th class="n">Answers in</th></tr></thead>
+          <thead><tr><th>Connection</th><th class="n">Requests</th><th class="n">Failed</th><th class="n">Response time</th></tr></thead>
           <tbody>{d.suppliers.map((s) => (
             <tr>
               <td><a href={'#' + s.href} class="inline-flex items-center gap-2.5 font-semibold text-ink no-underline hover:underline"><i class={`lamp ${s.state}`}></i>{s.name}<span class="sr">{{ ok: ', works', warn: ', slow or failing at times', bad: ', does not answer', off: ', not checked yet' }[s.state]}</span></a>{s.message && s.state !== 'ok' && <div class="text-sm break-words text-muted">{s.message}</div>}</td>
@@ -263,24 +227,6 @@ function Visitors({ d }: { d: Overview }) {
   );
 }
 
-function Latest({ d }: { d: Overview }) {
-  return (
-    <Box title="Latest bookings" class="order-4" more={<a href={`#/bookings${d.mode === 'test' ? '?mode=test' : ''}`}>All bookings</a>}>
-      {!d.bookings.length ? <p class="m-0 px-5 pb-5 text-muted">No bookings yet.</p> : (
-        <ul class="m-0 list-none p-0 pb-2">
-          {d.bookings.map((b) => (
-            <li><a href={`#/bookings/${b.id}`} class="flex items-start gap-3 px-5 py-2.5 text-ink no-underline hover:bg-inset">
-              <span class="mt-0.5 text-muted"><Icon name={b.category in { flights: 1, hotels: 1, tours: 1 } ? b.category : 'bookings'} /></span>
-              <span class="min-w-0 flex-1"><span class="line-clamp-2 font-medium">{b.summary}</span><span class="block truncate text-sm text-muted">{b.lead_name}, {ago(b.created_at)}</span></span>
-              <span class="shrink-0 text-end"><span class="block font-semibold">{money(b.sell_minor, b.currency)}</span><StatusBadge s={b.status} /></span>
-            </a></li>
-          ))}
-        </ul>
-      )}
-    </Box>
-  );
-}
-
 function Activity({ d }: { d: Overview }) {
   return (
     <Box title="Latest changes" class="order-7" more={<a href="#/users">Users and audit</a>}>
@@ -296,7 +242,7 @@ function Activity({ d }: { d: Overview }) {
 const EVERY = 30_000;
 let kept: Overview | null = null;
 
-export default function Dashboard({ user, twoStep }: { user: User; twoStep: TwoStep }) {
+export default function Dashboard({ user, twoStep, showHealth }: { user: User; twoStep: TwoStep; showHealth: boolean }) {
   const [d, setD] = useState<Overview | null>(kept);
   const [mode, setMode] = useState(pickedMode());
   const [error, setError] = useState<unknown>(null);
@@ -319,29 +265,30 @@ export default function Dashboard({ user, twoStep }: { user: User; twoStep: TwoS
   }, []);
   const pick = (m: Mode) => { pickMode(m); setMode(m); };
   const solved = (id: string) => { put(`/errors/${id}`, { solved: true }).then(() => load('person'), setError); };
-  const shown = mode || d?.mode;
+  useEffect(() => {
+    if (!showHealth || !d) return;
+    const frame = requestAnimationFrame(() => document.getElementById('health')?.scrollIntoView({block:'center'}));
+    return () => cancelAnimationFrame(frame);
+  }, [showHealth, !!d]);
+
   return (
-    <div>
-      <header class="ph">
-        <div><h1>Dashboard</h1></div>
-        <div class="flex flex-wrap items-center gap-3">
-          {d && d.modes.test > 0 && <ModeSwitch mode={shown} set={pick} n={d.modes} />}
-          <button type="button" class="b" disabled={busy} onClick={() => load('person')}><Icon name="refresh" size={16} /> {busy ? 'Checking…' : 'Check now'}</button>
-        </div>
-      </header>
-      {!!error && <div class="mb-4"><ErrorBox error={error} />{d && <p class="mt-2 mb-0 text-sm text-muted">What you see is from {clock(d.at)}.</p>}</div>}
-      {!d ? !error && <div class="grid gap-4" role="status" aria-label="Loading"><div class="h-56 rounded-xl bg-frame opacity-90"></div><div class="grid gap-4 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]"><div class="h-72 rounded-lg bg-card"></div><div class="h-72 rounded-lg bg-card"></div></div></div> : (
+    <div class="overview">
+      {!!error && <div><ErrorBox error={error} />{d && <p class="mt-2 mb-0 text-sm text-muted">Last updated at {clock(d.at)}.</p>}
+        <button type="button" class="b mt-2" onClick={() => load('person')} disabled={busy}>Retry</button></div>}
+      {!d ? !error && <div class="overview-skeleton" role="status" aria-label="Loading dashboard">
+        <h1>Dashboard</h1><div class="metric-grid">{[0,1,2,3].map(i=><div key={i} class="surface h-36"/>)}</div><div class="surface h-80"/>
+      </div> : (
         <>
-          <Board d={d} user={user} />
-          {d.mode === 'test' && <p class="mt-0 mb-4 text-sm"><Badge tone="warn">Test</Badge> <span class="text-muted">Sales and bookings below were made with test keys: no real money.{d.modes.live === 0 && ' Real ones show here by themselves as soon as there is one.'}</span></p>}
-          {/* two columns; on a phone one, with what waits first */}
-          <div class="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)]">
-            <div class="contents lg:grid lg:grid-cols-1 lg:gap-4"><Sales d={d} /><Latest d={d} /><Visitors d={d} /><Suppliers d={d} /></div>
-            <div class="contents lg:grid lg:grid-cols-1 lg:gap-4">
-              <Waiting d={d} user={user} twoStep={twoStep} /><Errors d={d} user={user} solved={solved} />
-              {d.activity.length > 0 && <Activity d={d} />}
-            </div>
+          <Insights d={d} busy={busy} refresh={() => load('person')}
+            modeSwitch={import.meta.env.PUBLIC_TRYPORA_PREVIEW !== '1' && d.modes.test > 0 &&
+              <ModeSwitch mode={mode || d.mode} set={pick} n={d.modes} />} />
+          <div class="operations">
+            <div><Waiting d={d} user={user} twoStep={twoStep} /><Errors d={d} user={user} solved={solved} />
+              {d.activity.length > 0 && <Activity d={d} />}</div>
+            <div><Visitors d={d} /></div>
           </div>
+          <Suppliers d={d} />
+          <div id="health"><Board d={d} user={user} /></div>
         </>
       )}
     </div>

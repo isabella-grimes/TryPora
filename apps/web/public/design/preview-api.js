@@ -34,8 +34,6 @@
     const q=r.query,first=o.depart_at?.slice(0,10)||o.check_in||q.departDate,last=o.return_depart_at?.slice(0,10)||o.check_out||first;
     return {search_id:r.search_id,offer_id:o.id,category:o.category,offer:o,airlines:r.airlines,sell_minor:o.price*100,currency:o.currency,price_changed:false,passenger_types:o.direct.passenger_types,childAges:q.childAges,infantAges:q.infantAges,documents_required:false,conditions:[lang('Illustrative offer only. No real ticket or reservation will be issued.','عرض توضيحي فقط. لن يتم إصدار تذكرة أو حجز حقيقي.')],first_departure:first,last_departure:last,test_mode:true,terms_url:'/terms/',request:o.direct.request};
   }
-  const now=Date.now(); const days=[...Array.from({length:23},(_,i)=>20000+(i*17311)%56000),42000,61000,38000,72000,58000,93000,104000];
-  const overview={at:now,mode:'test',modes:{test:12,live:0},system:{state:'ok',parts:[{id:'preview',label:'Preview environment',state:'ok',text:'Local fictional data only'},{id:'stripe',label:'Stripe',state:'off',text:'Live payment calls disabled'},{id:'suppliers',label:'Suppliers',state:'off',text:'Live calls disabled'}]},lights:{from:now-86400000,step:900000,states:'o'.repeat(96),day:1,month:1,since:now-30*86400000},sales:[{currency:'SAR',today:[4,104000],yesterday:[3,93000],week:[19,468000],weekBefore:[12,291000],month:[48,1240000],monthBefore:[35,890000],margin:124000,refunded:0,days,counts:[...Array.from({length:23},(_,i)=>i%4),2,3,1,3,2,4,4]}],todo:[{id:'requests',label:'Sample booking requests',n:2,href:'/bookings',level:'info'}],traffic:{visitors:[148,127],searches:[74,62],noResults:0,searchMs:740,hours:[0,1,0,2,1,5,8,12,14,20,28,32,20,18,15,11,15,12,11,10,7,5,3,2],firstHour:now-86400000,week:{visitors:920,searches:414,started:32,confirmed:19}},errors:{open:0,today:0,website:0,latest:[],hours:Array(24).fill(0)},suppliers:[{id:'duffel',name:'Duffel (sample)',category:'flights',href:'/suppliers',state:'off',message:'Integration code retained; live API disabled',checked:null,calls:0,errors:0,ms:null,slow:0},{id:'liteapi',name:'LiteAPI (sample)',category:'hotels',href:'/suppliers',state:'off',message:'Integration code retained; live API disabled',checked:null,calls:0,errors:0,ms:null,slow:0}],bookings:[{id:'sample001',ref:'TPDEMO0001',status:'requested',category:'flights',summary:'JED → DXB · fictional itinerary',lead_name:'Sample guest',currency:'SAR',sell_minor:104000,created_at:now-3600000}],activity:[]};
   window.fetch=async(input,init={})=>{
     const url=new URL(typeof input==='string'||input instanceof URL?String(input):input.url,location.origin);
     // Allow local static assets only; do not send any API or external requests.
@@ -54,9 +52,6 @@
     if(p==='/api/visa')return reply({global:{enabled:true},enabled:true,services:[],general:[]});
     if(p==='/api/checkout/quote'){const quote=getQuote(url.searchParams.get('o'));return quote?reply({quote}):reply({error:'Search again to display a sample fare'},404);}
     if(p==='/api/checkout/book')return denied(); // do not collect personal data or simulate a real reservation
-    if(p==='/api/admin/me'&&method==='GET')return reply({user:{id:'demo-viewer',name:'Preview viewer',email:'preview@example.invalid',role:'viewer'},twoStep:{on:true,on_at:now,recovery_left:0,required:false},csrfToken:'preview-only'});
-    if(p==='/api/admin/overview'&&method==='GET')return reply(url.searchParams.get('mode')==='live'?{...overview,mode:'live',sales:[],bookings:[],todo:[]}:overview);
-    if(p==='/api/admin/overview/light'&&method==='GET')return reply({state:'ok',parts:[],mode:'test',todo:overview.todo,errors:0});
     if(p.startsWith('/api/admin/'))return reply({error:'Read-only design preview. This section needs a separate configured backend.'},403);
     return denied();
   };

@@ -7,6 +7,8 @@
 @import '../styles/logo-mark.css' layer(components);
 @import './styles/parts.css' layer(components);
 @import './styles/shell.css' layer(components);
+@import './styles/console.css' layer(components);
+@import './styles/overview.css' layer(components);
 @import 'tailwindcss/utilities.css' layer(utilities) source('./');
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
@@ -40,14 +42,3 @@
   & td.actions { text-align: start; white-space: normal; }
   & td.actions .b { margin: 0 .35rem 0 0; }
 }
-
-/* TryPora design system applied to the original Preact operations console. */
-:root { --frame:#0b2034;--frame-hi:#17374f;--frame-line:#294356;--bg:#edf2f6;--card:#fff;--accent:#176c75;--solid:#103c52;--solid-hi:#1f5467;--ring:#176c7528; }
-:root[data-theme=dark]{--frame:#071625;--frame-hi:#1c3549;--bg:#091725;--card:#14283b;--inset:#182e43;--ink:#eef4fa;--muted:#afc0ce;--line:#2b4359;--accent:#a4d6d0;--solid:#e4ba7d;--solid-ink:#122336;}
-.shell .page h1{letter-spacing:-.04em}
-.shell .page .card{border-radius:16px;box-shadow:0 8px 25px -24px #102c4f60}
-.shell .nav-group a{min-height:40px}
-.shell .side nav a.on{box-shadow:inset 3px 0 #e1bc80}
-.shell .b{border-radius:10px}
-@media(min-width:1024px){.shell .window{margin:.85rem .85rem .85rem 0;border-radius:20px;}.shell .page{padding-inline:clamp(1.2rem,2.4vw,2.5rem)}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}

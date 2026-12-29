@@ -30,7 +30,7 @@ export function Bookings({ query }: { query: URLSearchParams }) {
   return (
     <div>
       <header class="ph">
-        <div><h1>Bookings</h1><p class="muted">Every booking made on the site. Open a booking request to complete it.</p></div>
+        <div><h1>Bookings</h1><p class="muted">{import.meta.env.PUBLIC_TRYPORA_PREVIEW === '1' ? 'Browse sample trips or filter by booking status.' : 'Every booking made on the site. Open a booking request to complete it.'}</p></div>
         <ModeSwitch mode={mode} set={setMode} n={modes} />
       </header>
       <MoneyAlerts alerts={d?.alerts} />
@@ -52,15 +52,15 @@ export function Bookings({ query }: { query: URLSearchParams }) {
       <ErrorBox error={a.error} />
       <div class={'card flush' + (a.busy && d ? ' opacity-60' : '')} aria-busy={a.busy}>
         {d && !d.bookings.length ? <div class="empty"><h2>No bookings here</h2><p class="muted">{q || status ? 'Nothing matches. Try another word, status or period.' : 'New bookings show here as soon as a customer makes one.'}</p></div> : (
-          <table class="t max-lg:as-cards">
-            <thead><tr><th>Reference</th><th class="w-2/5">Trip</th><th>Customer</th><th>Status</th><th class="n">Sale</th><th class="n">Margin</th><th>Created</th></tr></thead>
+          <table class="t booking-grid max-lg:as-cards">
+            <thead><tr><th>Reference</th><th>Trip</th><th>Customer</th><th>Status</th><th class="n">Sale</th><th class="n">Margin</th><th>Created</th></tr></thead>
             <tbody>
               {(d?.bookings ?? []).map((b: any) => (
                 <tr class="clickable" onClick={(e) => { if (!(e.target as Element).closest('a')) location.hash = `#/bookings/${b.id}`; }}>
                   <td><a href={`#/bookings/${b.id}`} class="font-bold tracking-wide no-underline hover:underline">{b.ref}</a>{b.supplier_ref && <div class="muted small">{b.category === 'hotels' ? 'Hotel ref' : 'PNR'} {b.supplier_ref}</div>}</td>
                   <td class="full max-lg:order-3">{b.summary}</td>
                   <td class="full max-lg:order-4">{b.lead_name}<div class="muted small wrap-anywhere">{b.email}</div></td>
-                  <td class="end max-lg:order-2"><StatusBadge s={statusOf(b)} />{statusOf(b) === 'requested' && <div class="muted small">{b.request_sent_at ? 'sent on WhatsApp' : 'not sent on WhatsApp yet'}</div>}{b.error && <div class="muted small trunc" title={b.error}>{b.error}</div>}</td>
+                  <td class="end max-lg:order-2"><StatusBadge s={statusOf(b)} />{import.meta.env.PUBLIC_TRYPORA_PREVIEW !== '1' && statusOf(b) === 'requested' && <div class="muted small">{b.request_sent_at ? 'sent on WhatsApp' : 'not sent on WhatsApp yet'}</div>}{b.error && <div class="muted small trunc" title={b.error}>{b.error}</div>}</td>
                   <td class="n font-semibold max-lg:order-6">{money(b.sell_minor, b.currency)}</td>
                   <td class="n max-lg:hidden!">{money(b.sell_minor - b.supplier_minor, b.currency)}</td>
                   <td class="nowrap text-muted max-lg:order-5" title={fmtDate(b.created_at)}>{shortDate(b.created_at)}</td>

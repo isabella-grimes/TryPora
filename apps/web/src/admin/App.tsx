@@ -5,6 +5,7 @@ import { itemOf } from './menu';
 import { page } from './page';
 import { Shell } from './Shell';
 
+const SandboxPage = import.meta.env.PUBLIC_TRYPORA_PREVIEW === '1' ? page(() => import('./SandboxPage').then(m => m.default)) : null;
 const Login = page(() => import('./Login').then((m) => m.default));
 const Door = page(() => import('./Login').then((m) => m.Door));
 const Dashboard = page(() => import('./Dashboard').then((m) => m.default));
@@ -76,7 +77,10 @@ export default function App() {
   const query = new URLSearchParams(qs);
   const [, section, id, sub] = path.split('/');
   let shown;
-  switch (section) {
+  if (SandboxPage && ((section === 'bookings' && id) ||
+    !['dashboard', 'bookings', 'crm', 'invoices', 'sales', 'analytics', ''].includes(section))) {
+    shown = <SandboxPage section={section} id={id} />;
+  } else switch (section) {
     case 'sales': shown = <SalesOverview />; break;
     case 'bookings': shown = id ? <BookingDetail key={id} id={id} user={user} /> : <Bookings key={qs} query={query} />; break;
     case 'invoices': shown = <Invoices />; break;
@@ -99,7 +103,7 @@ export default function App() {
     case 'users': shown = <Users user={user} />; break;
     case 'account': shown = <Account user={user} state={twoStep} onState={setTwoStep} />; break;
     case 'analytics': shown = <Analytics />; break;
-    default: shown = <Dashboard user={user} twoStep={twoStep} />;
+    default: shown = <Dashboard user={user} twoStep={twoStep} showHealth={query.get("panel") === "status"} />;
   }
   return <Shell user={user} current={itemOf(section, id)} at={hash} onSignOut={signOut}>{shown}</Shell>;
 }

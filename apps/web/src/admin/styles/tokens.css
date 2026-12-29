@@ -1,4 +1,4 @@
-/* The frame is the night sky of the logo; what you work with is seen through a window in it. Navy leads by day, gold by night. */
+/* Shared colours and locally served type for the TryPora workspace. */
 @font-face { font-family: 'Hanken Grotesk'; font-weight: 100 900; font-display: swap; src: url('@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2') format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: 'Hanken Grotesk'; font-weight: 100 900; font-display: swap; src: url('@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-ext-wght-normal.woff2') format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
@@ -7,21 +7,31 @@
   --sans: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, 'Noto Sans Arabic', sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --frame: #0b1430; --frame-hi: #1b2852; --frame-ink: #ccd5ee; --frame-mute: #8d9ac2; --frame-line: #212e5a;
-  --bg: #f1f4fa; --card: #fff; --inset: #f5f7fc; --ink: #0c1a36; --muted: #56637d; --line: #dfe5f0; --line-strong: #bfc9db;
-  --accent: #2145b5; --solid: #0e1b40; --solid-hi: #1f3068; --solid-ink: #fff; --gold: #9a6b16; --focus: #2145b5; --ring: rgba(33, 69, 181, .16);
-  --ok: #0a6c4b; --ok-bg: #e1f4eb; --warn: #855000; --warn-bg: #fdf0d9; --bad: #b0221b; --bad-bg: #fdecea; --info: #2145b5; --info-bg: #e8edfc;
-  --bar: #3d61d6; --bar-hot: #18307f; --grid: #e7ebf4;
+  --bg: #f5f7fa; --card: #fff; --inset: #f5f7fa; --ink: #15263e; --muted: #607086; --line: #e2e8ef; --line-strong: #d3dce7;
+  --accent: #007972; --solid: #00847c; --solid-hi: #006d66; --solid-ink: #fff; --gold: #007972; --focus: #00847c; --ring: rgba(15,177,160,.18);
+  --ok: #067555; --ok-bg: #e3f7ef; --warn: #855000; --warn-bg: #fdf0d9; --bad: #b0221b; --bad-bg: #fdecea; --info: #00766e; --info-bg: #dff5f1;
+  --bar: #16ad9f; --bar-hot: #00877e; --grid: #e5ebf2;
   --mark: #ffe8b8; --code-text: #0a6c4b; --code-num: #1d4fbf; --code-key: #6b3fa0; --code-else: #a3401b;
   --lamp-ok: #42d6a0; --lamp-warn: #f6bb5c; --lamp-bad: #ff7466; --lamp-off: #2a3866;
+  --nav-ink: #46566e;
+  --subtle: #697b91;
+  --avatar-bg: #d6efed;
+  --avatar-ink: #00665f;
+  --stroke: 0 2px 3px rgba(24,42,71,.028),0 5px 12px rgba(24,42,71,.012);
   --scrim: rgba(8, 13, 32, .5); --lift: 0 24px 60px -20px rgba(8, 16, 42, .45), 0 4px 14px -6px rgba(8, 16, 42, .2);
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
   --frame: #050a18; --frame-hi: #17234a; --frame-line: #182344;
-  --bg: #0c1429; --card: #131d39; --inset: #182344; --ink: #e9eefa; --muted: #9dabc9; --line: #243154; --line-strong: #3c4c77;
-  --accent: #9ab6ff; --solid: #e3bd77; --solid-hi: #f0cf90; --solid-ink: #0b1124; --gold: #e3bd77; --focus: #e3bd77; --ring: rgba(227, 189, 119, .2);
-  --ok: #5fdcaa; --ok-bg: #14382f; --warn: #f5c274; --warn-bg: #3a2d17; --bad: #ff9e94; --bad-bg: #421d22; --info: #b0c6ff; --info-bg: #1d2c5a;
-  --bar: #7096f7; --bar-hot: #b4c9ff; --grid: #1f2a4a;
+  --bg: #0c1524; --card: #142134; --inset: #1b2b41; --ink: #ecf2fa; --muted: #a6b6cc; --line: #273951; --line-strong: #3a506a;
+  --accent: #59e0cf; --solid: #53d8c6; --solid-hi: #82ebdc; --solid-ink: #071f26; --gold: #59e0cf; --focus: #59e0cf; --ring: rgba(15,177,160,.18);
+  --ok: #5fdfb4; --ok-bg: #103d37; --warn: #f5c274; --warn-bg: #3a2d17; --bad: #ff9e94; --bad-bg: #421d22; --info: #6ae5d5; --info-bg: #103a3e;
+  --bar: #41c9b9; --bar-hot: #89f1e2; --grid: #28384e;
   --mark: #5a4414; --code-text: #6fe0b1; --code-num: #9ab6ff; --code-key: #cbb0f5; --code-else: #f7ab86;
+  --nav-ink: #c0cddd;
+  --subtle: #97a8bd;
+  --avatar-bg: #1a494c;
+  --avatar-ink: #9cebe1;
+  --stroke: 0 2px 3px rgba(24,42,71,.028),0 5px 12px rgba(24,42,71,.012);
   --scrim: rgba(2, 5, 14, .7); --lift: 0 24px 60px -16px rgba(0, 0, 0, .8);
 }
