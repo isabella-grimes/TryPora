@@ -60,7 +60,7 @@ if (email) {
   console.log(`Email mock on: account ID ${MOCK_EMAIL.account}, token ${MOCK_EMAIL.token}, sender anything@${MOCK_EMAIL.domain}; what was sent: ${email.base}/sent`);
 }
 const handler = async (req: Request) => (email && (await email.handle(req))) || (mock && (await mock.handle(req))) || app.fetch(req);
-serve({ fetch: handler, port }, () => console.log(`GraceLink API (dev) on http://localhost:${port}`));
+serve({ fetch: handler, port }, () => console.log(`TryPora API (dev) on http://localhost:${port}`));
 const work = () => scheduled(ctx).catch((e) => console.error('scheduled failed', e));
 setTimeout(work, 60_000);
 setInterval(work, 15 * 60_000);

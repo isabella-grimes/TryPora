@@ -1,4 +1,4 @@
-# GraceLink API + site builder for a Linux server (see deploy/server/README.md).
+# TryPora API + site builder for a Linux server (see deploy/server/README.md).
 # Build context: the repository root.
 FROM node:22-bookworm-slim
 

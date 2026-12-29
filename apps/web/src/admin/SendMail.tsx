@@ -1,4 +1,4 @@
-/** Write an email to a customer: used on a booking, on a CRM contact and on the Email page. It goes out in GraceLink's look, and answers go to the team's mailbox. */
+/** Write an email to a customer: used on a booking, on a CRM contact and on the Email page. It goes out in TryPora's look, and answers go to the team's mailbox. */
 import { useState } from 'preact/hooks';
 import { post } from './api';
 import { ErrorBox, Field, Text, useAsync } from './ui';
@@ -35,7 +35,7 @@ export function SendMail(p: SendMailProps) {
       {p.target ? <p class="muted small" style="margin:0;overflow-wrap:anywhere">To {p.to}</p>
         : <Field label="To"><Text type="email" value={m.to} onInput={(v) => setM({ ...m, to: v })} placeholder="customer@example.com" /></Field>}
       <Field label="Subject"><Text value={m.subject} onInput={(v) => setM({ ...m, subject: v })} /></Field>
-      <Field label="Message" hint="GraceLink's name and company details are added around it. English and Arabic both work.">
+      <Field label="Message" hint="TryPora's name and company details are added around it. English and Arabic both work.">
         <textarea rows={7} maxLength={3500} dir="auto" value={m.text} onInput={(e) => setM({ ...m, text: (e.target as HTMLTextAreaElement).value })} />
       </Field>
       {(p.papers?.confirmation || p.papers?.invoice) && <div class="row wrap">{paper('confirmation')}{paper('invoice')}</div>}

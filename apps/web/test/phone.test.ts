@@ -5,20 +5,20 @@ const full = (typed: string, country = 'GB') => { const r = readPhone(typed, cou
 
 describe('phone numbers as people type them', () => {
   it('takes a number the way it is dialled at home', () => {
-    expect(full('07350 490078')).toBe('GB +447350490078');
-    expect(full('7350490078')).toBe('GB +447350490078');
-    expect(full('053 665 2276', 'SA')).toBe('SA +966536652276');
+    expect(full('07700 900011')).toBe('GB +447700900011');
+    expect(full('7700900011')).toBe('GB +447700900011');
+    expect(full('050 000 0011', 'SA')).toBe('SA +966500000011');
     expect(full('0301-2345678', 'PK')).toBe('PK +923012345678');
     expect(full('8 (912) 345-67-89', 'RU')).toBe('RU +79123456789');
     expect(full('06 20 123 4567', 'HU')).toBe('HU +36201234567');
     expect(full('1 (201) 555-0123', 'US')).toBe('US +12015550123');
   });
   it('takes an international number, whichever country was chosen', () => {
-    expect(full('+966 53 665 2276')).toBe('SA +966536652276');
-    expect(full('00966536652276')).toBe('SA +966536652276');
-    expect(full('+44 (0)7350 490078', 'SA')).toBe('GB +447350490078');
-    expect(full('966536652276', 'SA')).toBe('SA +966536652276');
-    expect(full('447350490078')).toBe('GB +447350490078');
+    expect(full('+966 50 000 0011')).toBe('SA +966500000011');
+    expect(full('00966500000011')).toBe('SA +966500000011');
+    expect(full('+44 (0)7700 900011', 'SA')).toBe('GB +447700900011');
+    expect(full('966500000011', 'SA')).toBe('SA +966500000011');
+    expect(full('447700900011')).toBe('GB +447700900011');
     expect(full('97466001234', 'QA')).toBe('QA +97466001234');
     // several countries share a code: the chosen one stays
     expect(full('+1 416 555 0123', 'CA')).toBe('CA +14165550123');
@@ -31,16 +31,16 @@ describe('phone numbers as people type them', () => {
   });
   it('reads Arabic digits', () => {
     expect(latinDigits('٠١٢٣٤٥٦٧٨٩ ۰۱۲۳۴۵۶۷۸۹')).toBe('0123456789 0123456789');
-    expect(full('٠٥٣٦٦٥٢٢٧٦', 'SA')).toBe('SA +966536652276');
+    expect(full('٠٥٠٠٠٠٠٠١١', 'SA')).toBe('SA +966500000011');
   });
   it('keeps the spaces, and says when a number has an unusual length', () => {
-    expect(readPhone('07350 490078', 'GB')).toEqual({ country: 'GB', national: '7350 490078', full: '+447350490078', usual: true });
+    expect(readPhone('07700 900011', 'GB')).toEqual({ country: 'GB', national: '7700 900011', full: '+447700900011', usual: true });
     expect(readPhone('07350 49007', 'GB').usual).toBe(false);
     expect(readPhone('', 'GB').full).toBe('');
     expect(readPhone('abc', 'GB').full).toBe('');
     expect(readPhone('+999 123 456', 'GB').full).toBe('');
     // read twice, a number stays as it is
-    for (const [typed, c] of [['07350 490078', 'GB'], ['0123456789', 'CI'], ['+1 201 555 0123', 'GB']]) { const once = readPhone(typed, c); expect(readPhone(once.national, once.country)).toEqual(once); }
+    for (const [typed, c] of [['07700 900011', 'GB'], ['0123456789', 'CI'], ['+1 201 555 0123', 'GB']]) { const once = readPhone(typed, c); expect(readPhone(once.national, once.country)).toEqual(once); }
   });
   it('knows every country once', () => {
     expect(new Set(PHONE_PLANS.map((p) => p.country)).size).toBe(PHONE_PLANS.length);

@@ -116,14 +116,14 @@ describe('passengers', () => {
     expect(passengerProblems({ type: 'adult', born_on: '2030-01-01' }, trip(false))).toEqual(['born_future', 'adult_age']);
   });
   it('validates contact details', () => {
-    expect(ContactInputSchema.parse({ email: ' A@Example.com ', phone: '+447350490078' }).email).toBe('a@example.com');
-    expect(ContactInputSchema.safeParse({ email: 'a@example.com', phone: '07350 490078' }).success).toBe(false);
+    expect(ContactInputSchema.parse({ email: ' A@Example.com ', phone: '+447700900011' }).email).toBe('a@example.com');
+    expect(ContactInputSchema.safeParse({ email: 'a@example.com', phone: '07700 900011' }).success).toBe(false);
   });
 });
 
 describe('safe links', () => {
   it('allows site paths and https links only', () => {
-    for (const ok of ['/terms/', '/ar/terms/?x=1#a', 'https://gracelinktravel.com/terms', 'https://example.com']) expect(isSafeLink(ok), ok).toBe(true);
+    for (const ok of ['/terms/', '/ar/terms/?x=1#a', 'https://trypora.example.invalid/terms', 'https://example.com']) expect(isSafeLink(ok), ok).toBe(true);
     for (const bad of ['javascript:alert(1)', 'JAVASCRIPT:alert(1)', 'data:text/html,x', '//evil.example', '/\\evil.example', 'http://example.com', 'https:///x', 'https://a b', 'terms', 'vbscript:x', ' /terms/']) expect(isSafeLink(bad), bad).toBe(false);
   });
 });

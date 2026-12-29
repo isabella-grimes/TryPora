@@ -7,7 +7,7 @@
 import bidiFactory from 'bidi-js';
 import fontkit from '@pdf-lib/fontkit';
 import { PDFDocument, rgb, type Color, type PDFFont, type PDFImage, type PDFPage } from 'pdf-lib';
-import { fromBase64 } from '@gracelink/core';
+import { fromBase64 } from '@trypora/core';
 import { CAIRO, CAIRO_BOLD, INTER, INTER_BOLD, LOGO_JPEG } from './assets';
 
 const hex = (h: string): Color => rgb(parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255);
@@ -75,7 +75,7 @@ export class Sheet {
   static async create(o: SheetOptions): Promise<Sheet> {
     const doc = await PDFDocument.create();
     doc.registerFontkit(ownShapes);
-    doc.setTitle(o.title, { showInWindowTitleBar: true }); doc.setAuthor(o.author); doc.setCreator('GraceLink'); doc.setProducer('GraceLink'); doc.setLanguage(o.rtl ? 'ar' : 'en-GB');
+    doc.setTitle(o.title, { showInWindowTitleBar: true }); doc.setAuthor(o.author); doc.setCreator('TryPora'); doc.setProducer('TryPora'); doc.setLanguage(o.rtl ? 'ar' : 'en-GB');
     const s = new Sheet(doc, o);
     const { faces, logo } = readFonts();
     [s.latin, s.latinBold, s.arabic, s.arabicBold] = await Promise.all(faces.map(async (f): Promise<Face> => ({ font: await doc.embedFont(f.bytes, { subset: true }), has: f.has, letter: f.letter, width: new Map() })));

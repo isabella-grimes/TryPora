@@ -1,6 +1,6 @@
 /**
  * Duffel built-in adapter: live flight search and direct booking (tickets issued by the airline
- * through Duffel, paid from GraceLink's Duffel balance after the customer's card payment).
+ * through Duffel, paid from TryPora's Duffel balance after the customer's card payment).
  *
  * Endpoints and fields follow Duffel's public API v2 and its official client library
  * (@duffel/api): https://duffel.com/docs/api
@@ -49,7 +49,7 @@ export interface DuffelConfig {
 
 export const DUFFEL_DEFAULTS: DuffelConfig = {
   name: 'Duffel',
-  sellerName: 'GraceLink Travel',
+  sellerName: 'TryPora',
   maxConnections: 1,
   supplierTimeoutMs: 8000,
   offerLimit: 50,
@@ -114,13 +114,13 @@ export abstract class DuffelBase {
   }
 
   allowedRedirectHosts(): string[] {
-    return []; // booked on GraceLink's own checkout, never redirected
+    return []; // booked on TryPora's own checkout, never redirected
   }
 
   isSandbox(ctx: AdapterContext) { return (ctx.secrets.access_token || '').startsWith('duffel_test_'); }
 
   async buildDeepLink(_offer: NormalizedOffer, _click: ClickContext, _ctx: AdapterContext): Promise<string> {
-    throw new HttpError('Duffel offers are booked on GraceLink checkout, not by redirect');
+    throw new HttpError('Duffel offers are booked on TryPora checkout, not by redirect');
   }
 
   protected headers(ctx: AdapterContext, body: boolean): Record<string, string> {
@@ -191,7 +191,7 @@ export class DuffelAdapter extends DuffelBase implements ProviderAdapter, Bookin
     return { offers, warnings };
   }
 
-  /** One Duffel offer as a normalised, directly bookable GraceLink offer (price = supplier price; markup is added later). */
+  /** One Duffel offer as a normalised, directly bookable TryPora offer (price = supplier price; markup is added later). */
   toOffer(o: any, q?: SearchQuery): NormalizedOffer | null {
     if (!o?.id || o.partial) return null; // partial offers cannot be booked on their own
     const currency = String(o.total_currency || '').toUpperCase();
@@ -337,7 +337,7 @@ export class DuffelAdapter extends DuffelBase implements ProviderAdapter, Bookin
       selected_offers: [input.supplier_offer_id],
       passengers,
       payments: [{ type: 'balance', amount: fromMinor(input.amount_minor, input.currency), currency: input.currency }],
-      metadata: { gracelink_ref: input.reference },
+      metadata: { trypora_ref: input.reference },
     };
     let res: SafeResponse;
     try {

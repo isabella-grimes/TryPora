@@ -28,7 +28,7 @@ export const MENU: { group?: string; items: MenuItem[] }[] = [
     { path: '/email', label: 'Email', icon: 'email', words: 'cloudflare smtp mail alerts' },
   ] },
   { group: 'Website', items: [
-    { path: '/own', label: 'GraceLink fares', icon: 'own', words: 'whatsapp requests own', parts: [['/own/fares', 'Fares'], ['/own/rules', 'Rules for partner flights']] },
+    { path: '/own', label: 'TryPora fares', icon: 'own', words: 'whatsapp requests own', parts: [['/own/fares', 'Fares'], ['/own/rules', 'Rules for partner flights']] },
     { path: '/visa', label: 'Visa & services', icon: 'visa', words: 'ksa muqeem tamreer iqama requests', parts: [['/visa/global', 'Global visas'], ['/visa/services', 'KSA services'], ['/visa/general', 'General services'], ['/visa/check', 'Muqeem check', 'tamreer key report']] },
     { path: '/content', label: 'Content', icon: 'content', words: 'banners deals routes pages seo translations', parts: [['/content/contacts', 'Contact details', 'phone whatsapp number offices']] },
     { path: '/analytics', label: 'Revenue & analytics', icon: 'analytics', words: 'searches clicks commission conversions' },

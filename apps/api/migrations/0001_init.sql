@@ -1,4 +1,4 @@
--- GraceLink OTA schema (Cloudflare D1 / SQLite)
+-- TryPora OTA schema (Cloudflare D1 / SQLite)
 
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,

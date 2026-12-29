@@ -1,5 +1,5 @@
--- Direct selling: GraceLink sells tickets itself (issued through a booking supplier such as Duffel,
--- paid by card on gracelinktravel.com), with invoices and double-entry accounting.
+-- Direct selling: TryPora sells tickets itself (issued through a booking supplier such as Duffel,
+-- paid by card on trypora.example.invalid), with invoices and double-entry accounting.
 -- All money columns are integer minor units (pence, cents).
 
 CREATE TABLE IF NOT EXISTS bookings (
@@ -129,7 +129,7 @@ INSERT OR IGNORE INTO accounts(code,name,type,system,created_at) VALUES
   ('2300','Suppliers payable','liability',1,0),
   ('3000','Owner''s equity','equity',1,0),
   ('4000','Sales: travel (supplier price passed through)','income',1,0),
-  ('4100','Sales: GraceLink margin and fees (net of VAT)','income',1,0),
+  ('4100','Sales: TryPora margin and fees (net of VAT)','income',1,0),
   ('4900','Sales refunds','income',1,0),
   ('5000','Cost of travel sold','expense',1,0),
   ('5100','Card processing fees','expense',1,0),

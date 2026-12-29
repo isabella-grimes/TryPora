@@ -1,9 +1,9 @@
-# GraceLink: Caddy serves the public site and admin (built by the api container into the
+# TryPora: Caddy serves the public site and admin (built by the api container into the
 # "site" volume) and sends /api/* to the api container. Same origin, like on Cloudflare.
 #
 # SITE_ADDRESS (deploy/server/.env):
-#   your domain, e.g. gracelinktravel.com  → Caddy gets and renews the HTTPS certificate itself
-#                                            (list more with commas: "gracelinktravel.com, www.gracelinktravel.com")
+#   your domain, e.g. trypora.example.invalid  → Caddy gets and renews the HTTPS certificate itself
+#                                            (list more with commas: "trypora.example.invalid, www.trypora.example.invalid")
 #   :80                                    → plain HTTP, for when another reverse proxy on the
 #                                            server (like labayak's Caddy) handles HTTPS
 {

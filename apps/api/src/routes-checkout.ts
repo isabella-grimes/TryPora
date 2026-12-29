@@ -2,7 +2,7 @@
 import { checkoutAttempt } from './checkout-attempt';
 import { Hono } from 'hono';
 import { routePath } from 'hono/route';
-import { verifyStripeSignature, VIATOR_PAYMENT_TOKEN } from '@gracelink/core';
+import { verifyStripeSignature, VIATOR_PAYMENT_TOKEN } from '@trypora/core';
 import * as z from 'zod';
 import { report } from './monitor';
 import type { AppContext } from './platform';
@@ -104,7 +104,7 @@ checkoutRoutes.post('/checkout/tour/book', humansOnly('tour'), async (c) => {
 });
 
 const Lookup = z.object({
-  ref: z.string().trim().toUpperCase().regex(/^GL[A-Z0-9]{8}$/),
+  ref: z.string().trim().toUpperCase().regex(/^TP[A-Z0-9]{8}$/),
   token: z.string().max(80).optional(),
   email: z.string().trim().max(200).optional(),
   /** language of the WhatsApp message to the team */
@@ -203,7 +203,7 @@ checkoutRoutes.post('/booking/pdf', async (c) => {
   const b = await lookupForDownload(app, c);
   if (!b || !hasConfirmation(b)) return c.text('Not found', 404);
   const lang = c.req.query('lang') === 'ar' ? 'ar' : 'en';
-  return sendPdf(c, await (await pdfDocs()).bookingPdf(await publicBooking(app, b), (await getSellSetup(app.db)).company, lang), `GraceLink-booking-${b.ref}${lang === 'ar' ? '-ar' : ''}`);
+  return sendPdf(c, await (await pdfDocs()).bookingPdf(await publicBooking(app, b), (await getSellSetup(app.db)).company, lang), `TryPora-booking-${b.ref}${lang === 'ar' ? '-ar' : ''}`);
 });
 
 /** Invoice as a PDF. */

@@ -14,7 +14,7 @@ import { pdfText } from './pdf-text';
 import { mockHotels, mockLiteapiRates, mockTamreer, TAMREER_MOCK_CREDS } from '../dev/mock-provider';
 
 const KEY = Buffer.alloc(32, 7).toString('base64');
-const env = { ENCRYPTION_KEY: KEY, SETUP_TOKEN: 'setup-123', IP_HASH_SALT: 's', ENVIRONMENT: 'production', PUBLIC_SITE_URL: 'https://gracelink.example' } as unknown as Env;
+const env = { ENCRYPTION_KEY: KEY, SETUP_TOKEN: 'setup-123', IP_HASH_SALT: 's', ENVIRONMENT: 'production', PUBLIC_SITE_URL: 'https://trypora.example' } as unknown as Env;
 const db = new NodeDb(':memory:');
 const pending: Promise<unknown>[] = [];
 const ctx: AppContext = { db, cache: new MemoryCache(), env, defer: (p) => { pending.push(p); }, isDev: false };
@@ -78,9 +78,9 @@ async function call(method: string, path: string, body?: unknown, opts: { auth?:
 const future = (days: number) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
 
 beforeAll(async () => {
-  const r = await call('POST', '/api/admin/setup', { setupToken: 'setup-123', email: 'owner@gracelink.example', password: 'correct horse battery staple' });
+  const r = await call('POST', '/api/admin/setup', { setupToken: 'setup-123', email: 'owner@trypora.example', password: 'correct horse battery staple' });
   expect(r.status).toBe(200);
-  const login = await app.request('/api/admin/login', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.9' }, body: JSON.stringify({ email: 'owner@gracelink.example', password: 'correct horse battery staple' }) });
+  const login = await app.request('/api/admin/login', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.9' }, body: JSON.stringify({ email: 'owner@trypora.example', password: 'correct horse battery staple' }) });
   expect(login.status).toBe(200);
   cookie = (login.headers.get('set-cookie') || '').split(';')[0];
   csrf = ((await login.json()) as any).csrfToken;
@@ -125,15 +125,15 @@ describe('admin security', () => {
 
   it('rejects setup twice, bad logins and missing CSRF', async () => {
     expect((await call('POST', '/api/admin/setup', { setupToken: 'setup-123', email: 'x@y.z', password: 'another long password' })).status).toBe(409);
-    expect((await call('POST', '/api/admin/login', { email: 'owner@gracelink.example', password: 'wrong' }, { auth: false })).status).toBe(401);
+    expect((await call('POST', '/api/admin/login', { email: 'owner@trypora.example', password: 'wrong' }, { auth: false })).status).toBe(401);
     expect((await call('PUT', '/api/admin/settings', { searchCacheSeconds: 60 }, { csrf: null })).status).toBe(403);
     expect((await call('GET', '/api/admin/connectors', undefined, { auth: false })).status).toBe(401);
     expect((await call('PUT', '/api/admin/settings', { searchCacheSeconds: 60 }, { headers: { origin: 'https://evil.example' } })).status).toBe(403);
   });
 
   it('enforces roles', async () => {
-    expect((await call('POST', '/api/admin/users', { email: 'viewer@gracelink.example', role: 'viewer', password: 'viewer password 123' })).status).toBe(201);
-    const login = await app.request('/api/admin/login', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.10' }, body: JSON.stringify({ email: 'viewer@gracelink.example', password: 'viewer password 123' }) });
+    expect((await call('POST', '/api/admin/users', { email: 'viewer@trypora.example', role: 'viewer', password: 'viewer password 123' })).status).toBe(201);
+    const login = await app.request('/api/admin/login', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '203.0.113.10' }, body: JSON.stringify({ email: 'viewer@trypora.example', password: 'viewer password 123' }) });
     const vCookie = (login.headers.get('set-cookie') || '').split(';')[0];
     const vCsrf = ((await login.json()) as any).csrfToken;
     const r = await app.request('/api/admin/connectors/import', { method: 'POST', headers: { cookie: vCookie, 'x-csrf-token': vCsrf, 'content-type': 'application/json' }, body: '{}' });
@@ -354,7 +354,7 @@ describe('stage 3: universal connector via import + test + versions', () => {
     expect(rb.json.connector.version).toBe(3);
     expect(rb.json.connector.priority).toBe(50);
     const exp = await call('GET', `/api/admin/connectors/${id}/export`);
-    expect(exp.json.format).toBe('gracelink-connector');
+    expect(exp.json.format).toBe('trypora-connector');
     expect(exp.text).not.toContain('demo-key');
     const auditRows = await call('GET', '/api/admin/audit');
     const actions = auditRows.json.audit.map((a: any) => a.action);
@@ -419,7 +419,7 @@ describe('stage 4: CMS + settings', () => {
     const pub = await call('GET', '/api/content', undefined, { auth: false });
     expect(pub.json.banners[0].flash).toEqual(flash);
     expect(pub.json.popular_routes).toEqual([{ origin: 'RUH', destination: 'LHR' }]);
-    expect(pub.json.contacts.offices.find((o: any) => o.id === 'sa').phones).toContain('+966 53 665 2276');
+    expect(pub.json.contacts).toEqual({ brand: 'TryPora', offices: [], whatsapp: '' });
   });
   it('updates settings with validation', async () => {
     expect((await call('PUT', '/api/admin/settings', { currencies: ['SAR', 'XYZ'], rates: { SAR: 3.75 } })).status).toBe(400);
@@ -432,7 +432,7 @@ describe('stage 4: CMS + settings', () => {
   });
 });
 
-describe('GraceLink own bookings via WhatsApp', () => {
+describe('TryPora own bookings via WhatsApp', () => {
   const search = (extra: Record<string, unknown> = {}) => call('POST', '/api/search', { category: 'flights', tripType: 'round', origin: 'RUH', destination: 'LON', departDate: future(60), returnDate: future(67), adults: 2, currency: 'SAR', ...extra }, { auth: false });
   const fare = { id: 'ruh-lhr-sv', airline: 'SV', airline_name: 'Saudia', flight_number: '119', origin: 'RUH', destination: 'LHR', trip: 'round', from: future(1), to: future(90), depart_time: '02:10', arrive_time: '06:40', return_depart_time: '22:00', price_adult: 2100, currency: 'SAR', baggage: '2 × 23 kg' };
 
@@ -442,43 +442,43 @@ describe('GraceLink own bookings via WhatsApp', () => {
     expect((await call('PUT', '/api/admin/content/own_fares', { value: [fare] })).status).toBe(200);
     // switched off: nothing shows yet
     expect((await search()).json.offers.some((o: any) => o.own_booking)).toBe(false);
-    const r = await call('PUT', '/api/admin/content/own_booking', { value: { enabled: true, whatsapp: '+966 55 043 0050', rules: [{ id: 'sv', airlines: ['SV'], origins: ['RUH'], destinations: [] }] } });
+    const r = await call('PUT', '/api/admin/content/own_booking', { value: { enabled: true, whatsapp: '+966 50 000 0012', rules: [{ id: 'sv', airlines: ['SV'], origins: ['RUH'], destinations: [] }] } });
     expect(r.status).toBe(200);
     const pub = await call('GET', '/api/content', undefined, { auth: false });
     expect(pub.json.own_booking).toBeUndefined();
     expect(pub.json.own_fares).toBeUndefined();
-    expect(pub.text).not.toContain('550430050');
+    expect(pub.text).not.toContain('500000012');
   });
 
   it('shows own fares and flags partner flights matched by a rule', async () => {
     const r = await search();
     expect(r.status).toBe(200);
-    const own = r.json.offers.find((o: any) => o.provider_id === 'gracelink');
+    const own = r.json.offers.find((o: any) => o.provider_id === 'trypora');
     expect(own).toMatchObject({ price: 4200, flight_number: 'SV119', baggage: '2 × 23 kg', own_booking: { kind: 'own_fare' } });
     const sv = r.json.offers.find((o: any) => o.provider_id === flightPartner && o.airline === 'SV');
     const tk = r.json.offers.find((o: any) => o.airline === 'TK');
     expect(sv.own_booking).toEqual({ kind: 'rule' });
     expect(tk.own_booking).toBeUndefined();
-    expect(r.json.providers.find((p: any) => p.provider_id === 'gracelink')).toMatchObject({ status: 'ok', count: 1 });
+    expect(r.json.providers.find((p: any) => p.provider_id === 'trypora')).toMatchObject({ status: 'ok', count: 1 });
   });
 
   it('hands the choice to WhatsApp with a reference, logs the request, and keeps partner links working', async () => {
     const r = await search();
     const sid = r.json.search_id;
-    const own = r.json.offers.find((o: any) => o.provider_id === 'gracelink');
+    const own = r.json.offers.find((o: any) => o.provider_id === 'trypora');
     const sv = r.json.offers.find((o: any) => o.provider_id === flightPartner && o.airline === 'SV');
     const tk = r.json.offers.find((o: any) => o.airline === 'TK');
 
     const g = await call('GET', `/api/go/${sid}/${own.id}`, undefined, { auth: false });
     expect(g.status).toBe(302);
     const loc = new URL(g.headers.get('location')!);
-    expect(loc.origin + loc.pathname).toBe('https://wa.me/966550430050');
+    expect(loc.origin + loc.pathname).toBe('https://wa.me/966500000012');
     const text = loc.searchParams.get('text')!;
     expect(text).toContain('RUH → LHR · Saudia SV119');
     expect(text).toContain('Travellers: 2 adult(s)');
     const ref = text.match(/Reference: (GL[A-Z0-9]+)/)![1];
     const row = await db.first<any>('SELECT * FROM clicks WHERE sub_id=?', ref.toLowerCase());
-    expect(row).toMatchObject({ channel: 'whatsapp', connector_id: 'gracelink', target_host: 'wa.me', lead_status: 'new', status: 'redirected' });
+    expect(row).toMatchObject({ channel: 'whatsapp', connector_id: 'trypora', target_host: 'wa.me', lead_status: 'new', status: 'redirected' });
     expect(JSON.parse(row.details)).toMatchObject({ kind: 'own_fare', fare_id: 'ruh-lhr-sv', adults: 2, origin: 'RUH', destination: 'LHR' });
 
     // rule-matched partner flight: partner button by default, WhatsApp only when chosen
@@ -491,7 +491,7 @@ describe('GraceLink own bookings via WhatsApp', () => {
 
     const a = await call('GET', '/api/admin/analytics');
     expect(a.json.totals.whatsappRequests).toBe(2);
-    expect(a.json.connectors.find((c: any) => c.id === 'gracelink')).toMatchObject({ name: 'GraceLink Travel (own fares)', deleted: false, whatsapp: 1, clicks: 0 });
+    expect(a.json.connectors.find((c: any) => c.id === 'trypora')).toMatchObject({ name: 'TryPora (own fares)', deleted: false, whatsapp: 1, clicks: 0 });
     expect(a.json.connectors.find((c: any) => c.id === flightPartner).whatsapp).toBe(1);
   });
 
@@ -514,8 +514,8 @@ describe('GraceLink own bookings via WhatsApp', () => {
 
   it('stops WhatsApp hand-offs when switched off', async () => {
     const r = await search();
-    const own = r.json.offers.find((o: any) => o.provider_id === 'gracelink');
-    await call('PUT', '/api/admin/content/own_booking', { value: { enabled: false, whatsapp: '+966 55 043 0050', rules: [] } });
+    const own = r.json.offers.find((o: any) => o.provider_id === 'trypora');
+    await call('PUT', '/api/admin/content/own_booking', { value: { enabled: false, whatsapp: '+966 50 000 0012', rules: [] } });
     const g = await call('GET', `/api/go/${r.json.search_id}/${own.id}`, undefined, { auth: false });
     expect(g.headers.get('location')).toMatch(/redirect-error/);
     expect((await search()).json.offers.some((o: any) => o.own_booking)).toBe(false);
@@ -537,12 +537,12 @@ describe('KSA visa services via WhatsApp', () => {
     expect((await call('PUT', '/api/admin/content/visa_setup', { value: { ...def, enabled: true, services: [...def.services, def.services[0]] } })).status).toBe(400);
     expect((await call('PUT', '/api/admin/content/visa_setup', { value: { ...def, enabled: true, officialCheckUrl: 'http://insecure.example' } })).status).toBe(400);
     const services = def.services.map((s: any) => (s.id === 'final_exit' ? { ...s, active: false } : s));
-    expect((await call('PUT', '/api/admin/content/visa_setup', { value: { ...def, enabled: true, whatsapp: '+966 55 563 0681', services } })).status).toBe(200);
+    expect((await call('PUT', '/api/admin/content/visa_setup', { value: { ...def, enabled: true, whatsapp: '+966 50 000 0013', services } })).status).toBe(200);
     const pub = await call('GET', '/api/visa', undefined, { auth: false });
     expect(pub.json.enabled).toBe(true);
     expect(pub.json.officialCheckUrl).toBe('https://vv.muqeem.sa/');
     expect(pub.json.services.map((s: any) => s.id)).not.toContain('final_exit');
-    expect(pub.text).not.toContain('5630681');
+    expect(pub.text).not.toContain('0000013');
   });
 
   it('sends the request to WhatsApp, keeps only the last 4 iqama digits, and checks the form', async () => {
@@ -554,7 +554,7 @@ describe('KSA visa services via WhatsApp', () => {
     expect(r.status).toBe(200);
     expect(r.json.reference).toMatch(/^VS[A-Z0-9]{10}$/);
     const u = new URL(r.json.whatsappUrl);
-    expect(u.origin + u.pathname).toBe('https://wa.me/966555630681');
+    expect(u.origin + u.pathname).toBe('https://wa.me/966500000013');
     const text = u.searchParams.get('text')!;
     expect(text).toContain('Service: Exit/re-entry visa (multiple)');
     expect(text).toContain('Iqama: 2123456789');
@@ -822,7 +822,7 @@ describe('Tamreer visa checks (Muqeem Visa Validity Portal)', () => {
     expect(r.headers.get('cache-control')).toBe('no-store');
     expect(r.json.report).toMatchObject({ permitted: true, reference: expect.stringMatching(/^VC[0-9A-Z]{10}$/), test: { en: 'TEST DATA: not a real visa' } });
     expect(r.json.report.rows.slice(0, 4).map((x: any) => x.value.en)).toEqual(['2000000001', '10002', 'AHMED OMAR', 'AA1234561']);
-    expect(r.json.report.offices.map((o: any) => o.name.en)).toEqual(['United Kingdom', 'Saudi Arabia']);
+    expect(r.json.report.offices).toEqual([]);
     expect(r.json.code).not.toContain('AHMED');
     expect(r.json.report.advice[0].text.en).toBe('This visa is active.');
     // the WhatsApp link carries the reference, no personal detail
@@ -835,7 +835,7 @@ describe('Tamreer visa checks (Muqeem Visa Validity Portal)', () => {
     const pdf = (code: unknown) => app.request('/api/visa/report', { method: 'POST', headers: { 'content-type': 'application/json', 'cf-connecting-ip': '198.51.100.43' }, body: JSON.stringify({ code }) });
     const ok = await pdf(r.json.code);
     expect([ok.status, ok.headers.get('content-type'), ok.headers.get('cache-control')]).toEqual([200, 'application/pdf', 'no-store']);
-    expect(ok.headers.get('content-disposition')).toBe(`attachment; filename="GraceLink-visa-report-${r.json.report.reference}.pdf"`);
+    expect(ok.headers.get('content-disposition')).toBe(`attachment; filename="TryPora-visa-report-${r.json.report.reference}.pdf"`);
     const read = await pdfText(await ok.arrayBuffer());
     expect(read.pages).toHaveLength(1);
     for (const t of ['Permitted to Enter', 'This visa is active.', 'days left until the return-before date', 'AHMED OMAR', 'AA1234561', '1452-03-01', 'not a government document']) expect(read.text.replace(/\s+/g, ' ')).toContain(t);

@@ -1,6 +1,6 @@
 /**
  * LiteAPI with the customer paying LiteAPI (Payment SDK), end to end on the real app + SQLite with
- * the in-memory mock: no Stripe account of GraceLink's own. Also the CRM and the visitor log, which
+ * the in-memory mock: no Stripe account of TryPora's own. Also the CRM and the visitor log, which
  * these bookings feed, and results that arrive while slower partners are still searching.
  */
 import { beforeAll, describe, expect, it, vi } from 'vitest';
@@ -12,7 +12,7 @@ import { deviceOf, isBot, maskIp } from '../src/visitor';
 import { NodeDb } from '../dev/node-db';
 import { createBookingMock } from '../dev/mock-booking';
 
-const env = { ENCRYPTION_KEY: Buffer.alloc(32, 5).toString('base64'), SETUP_TOKEN: 'setup-xyz', IP_HASH_SALT: 's', ENVIRONMENT: 'production', PUBLIC_SITE_URL: 'https://gracelink.example' } as unknown as Env;
+const env = { ENCRYPTION_KEY: Buffer.alloc(32, 5).toString('base64'), SETUP_TOKEN: 'setup-xyz', IP_HASH_SALT: 's', ENVIRONMENT: 'production', PUBLIC_SITE_URL: 'https://trypora.example' } as unknown as Env;
 const db = new NodeDb(':memory:');
 const pending: Promise<unknown>[] = [];
 const LONDON = { country: 'GB', region: 'England', city: 'London', lat: 51.5074, lon: -0.1278, timezone: 'Europe/London' };
@@ -54,7 +54,7 @@ const login = async (email: string, password: string) => {
 };
 const future = (days: number) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
 const IN = future(40), OUT = future(43), PW = 'correct horse battery staple';
-const contact = (email = 'adam.khan@example.com', phone = '+966536652276') => ({ email, phone });
+const contact = (email = 'adam.khan@example.com', phone = '+966500000011') => ({ email, phone });
 const guest = { type: 'guest', title: 'mr', given_name: 'Adam', family_name: 'Khan' };
 const adult = { type: 'adult', title: 'mr', given_name: 'Adam', family_name: 'Khan', gender: 'm', born_on: '1988-04-12', nationality: 'GB', document: { type: 'passport', number: 'P1234567', issuing_country: 'GB', expires_on: future(900) } };
 const row = async (ref: string) => (await db.first<any>('SELECT * FROM bookings WHERE ref=?', ref))!;
@@ -74,10 +74,10 @@ const complete = (b: { ref: string; token: string }) => pub('POST', '/api/checko
 const journal = (id: string) => db.all<any>('SELECT l.account, l.debit, l.credit FROM journal_lines l JOIN journal_entries e ON e.id=l.entry_id WHERE e.booking_id=? ORDER BY e.created_at, e.id, l.line', id);
 
 beforeAll(async () => {
-  expect((await call('POST', '/api/admin/setup', { setupToken: 'setup-xyz', email: 'owner@gracelink.example', password: PW })).status).toBe(200);
-  owner = await login('owner@gracelink.example', PW);
-  expect((await call('POST', '/api/admin/users', { email: 'viewer@gracelink.example', password: PW, role: 'viewer' })).status).toBeLessThan(300);
-  viewer = await login('viewer@gracelink.example', PW);
+  expect((await call('POST', '/api/admin/setup', { setupToken: 'setup-xyz', email: 'owner@trypora.example', password: PW })).status).toBe(200);
+  owner = await login('owner@trypora.example', PW);
+  expect((await call('POST', '/api/admin/users', { email: 'viewer@trypora.example', password: PW, role: 'viewer' })).status).toBeLessThan(300);
+  viewer = await login('viewer@trypora.example', PW);
 });
 
 describe('setup', () => {
@@ -99,7 +99,7 @@ describe('setup', () => {
     setup.checkout.mode = 'pay';
     expect((await call('PUT', '/api/admin/selling', { ...setup, enabled: true })).status).toBe(400);
     for (const id of ['liteapi_hotels_main', 'liteapi_flights_main']) expect((await call('POST', `/api/admin/connectors/${id}/enabled`, { enabled: true })).status).toBe(200);
-    // GraceLink's own markup must not be added on top of a price LiteAPI charges
+    // TryPora's own markup must not be added on top of a price LiteAPI charges
     expect((await call('PUT', '/api/admin/selling', { ...setup, enabled: true, defaultMarkup: { ...setup.defaultMarkup, percent: 25, fixed: 9 } })).status).toBe(200);
     // the footer promises only what LiteAPI's payment form is sure to take
     expect((await call('GET', '/api/pay-logos')).json.logos).toEqual(['visa', 'mastercard']);
@@ -166,7 +166,7 @@ describe('hotel paid to LiteAPI', () => {
     expect(await journal((await row(b.ref)).id)).toHaveLength(2);
   });
 
-  it('is refunded by LiteAPI, not by GraceLink', async () => {
+  it('is refunded by LiteAPI, not by TryPora', async () => {
     const r = await row(b.ref);
     expect((await call('POST', `/api/admin/bookings/${r.id}/refund`, { amount: '10.00', reason: 'test refund' })).status).toBe(400);
     const detail = await call('GET', `/api/admin/bookings/${r.id}`);
@@ -215,7 +215,7 @@ describe('flight paid to LiteAPI', () => {
     lite.flightFee = 2;
     const s = await flights();
     const o = s.json.offers.find((x: any) => x.airline === 'BA');
-    expect(o.price).toBe(620); // no markup of GraceLink's own
+    expect(o.price).toBe(620); // no markup of TryPora's own
     const x = await book(s, o, [adult]);
     expect(x.json.pay, x.text).toMatchObject({ amount_minor: 63240, quoted_minor: 62000 });
     await payInBrowser(x as any);
@@ -340,14 +340,14 @@ describe('CRM', () => {
   });
 
   it('adds a new enquiry with its place, and never overwrites a known person from a public form', async () => {
-    const x = await bookHotel(contact('ADAM.khan@example.com', '+447350490078'));
+    const x = await bookHotel(contact('ADAM.khan@example.com', '+447700900011'));
     expect(x.status).toBe(200);
     const again = await find('adam.khan');
-    expect(again).toMatchObject([{ id, phone: '+966536652276', email: 'adam.khan@example.com', city: 'London', country: 'GB' }]);
+    expect(again).toMatchObject([{ id, phone: '+966500000011', email: 'adam.khan@example.com', city: 'London', country: 'GB' }]);
     // the same phone with another address is another person
-    await bookHotel(contact('sara@example.com', '+966536652276'));
+    await bookHotel(contact('sara@example.com', '+966500000011'));
     expect(await find('sara@example.com')).toHaveLength(1);
-    expect((await find('966536652276')).length).toBe(2);
+    expect((await find('966500000011')).length).toBe(2);
   });
 
   it('keeps the stage staff chose until the booking itself changes', async () => {

@@ -1,5 +1,5 @@
 /**
- * Tours sold on GraceLink's own page through a tour supplier (Viator). The search only knows a starting
+ * Tours sold on TryPora's own page through a tour supplier (Viator). The search only knows a starting
  * price, so the traveller first picks a date and the group on the tour's page:
  *
  *   details ─► live places and prices for that date and group ─► hold (price fixed for some minutes)
@@ -12,7 +12,7 @@
 import {
   checkPax, ContactInputSchema, fromMinor, isTourSupplier, paxTotal, publicOffer, sha256Hex, SupplierRefusedError, tourAnswers, TOUR_BANDS, TOUR_NAME,
   type AdapterContext, type AnswerProblem, type BookedTour, type NormalizedOffer, type SellSetup, type TourAdapter, type TourDetails, type TourHold, type TourLanguage, type TourOption, type TourPax, type TourSlot,
-} from '@gracelink/core';
+} from '@trypora/core';
 import * as z from 'zod';
 import { bookingEvent, CheckoutError, insertBooking, newRef, siteUrl, supplierFor } from './booking';
 import { report } from './monitor';

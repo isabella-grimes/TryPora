@@ -4,14 +4,14 @@
  * confirmation, invoice, accounting and cancellation, and what happens when an answer is missing.
  */
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { airlineLook, signStripePayload } from '@gracelink/core';
+import { airlineLook, signStripePayload } from '@trypora/core';
 import { createApp } from '../src/app';
 import { bookingHousekeeping } from '../src/booking';
 import { MemoryCache, type AppContext, type Env } from '../src/platform';
 import { NodeDb } from '../dev/node-db';
 import { createBookingMock } from '../dev/mock-booking';
 
-const env = { ENCRYPTION_KEY: Buffer.alloc(32, 5).toString('base64'), SETUP_TOKEN: 'setup-xyz', IP_HASH_SALT: 's', ENVIRONMENT: 'production', PUBLIC_SITE_URL: 'https://gracelink.example' } as unknown as Env;
+const env = { ENCRYPTION_KEY: Buffer.alloc(32, 5).toString('base64'), SETUP_TOKEN: 'setup-xyz', IP_HASH_SALT: 's', ENVIRONMENT: 'production', PUBLIC_SITE_URL: 'https://trypora.example' } as unknown as Env;
 const db = new NodeDb(':memory:');
 const pending: Promise<unknown>[] = [];
 const ctx: AppContext = { db, cache: new MemoryCache(), env, defer: (p) => { pending.push(p); }, isDev: false };
@@ -43,7 +43,7 @@ async function call(method: string, path: string, body?: unknown, pub = false, e
 }
 const future = (days: number) => new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
 const IN = future(40), OUT = future(43);
-const contact = { email: 'adam.khan@example.com', phone: '+966536652276' };
+const contact = { email: 'adam.khan@example.com', phone: '+966500000011' };
 const guest = (n = 'Adam') => ({ type: 'guest', title: 'mr', given_name: n, family_name: 'Khan' });
 const adult = (o: object = {}) => ({ type: 'adult', title: 'mr', given_name: 'Adam', family_name: 'Khan', gender: 'm', born_on: '1988-04-12', nationality: 'GB', document: { type: 'passport', number: 'P1234567', issuing_country: 'GB', expires_on: future(900) }, ...o });
 const row = async (id: string) => (await db.first<any>('SELECT * FROM bookings WHERE id=?', id))!;
@@ -71,8 +71,8 @@ const bookFlight = async () => { const s = await flightSearch(); return book(s, 
 const journal = (id: string, kind: string) => db.all<any>('SELECT l.account, l.debit, l.credit FROM journal_lines l JOIN journal_entries e ON e.id=l.entry_id WHERE e.booking_id=? AND e.kind=? ORDER BY l.line', id, kind);
 
 beforeAll(async () => {
-  expect((await call('POST', '/api/admin/setup', { setupToken: 'setup-xyz', email: 'owner@gracelink.example', password: 'correct horse battery staple' })).status).toBe(200);
-  const r = await app.request('/api/admin/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'owner@gracelink.example', password: 'correct horse battery staple' }) });
+  expect((await call('POST', '/api/admin/setup', { setupToken: 'setup-xyz', email: 'owner@trypora.example', password: 'correct horse battery staple' })).status).toBe(200);
+  const r = await app.request('/api/admin/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'owner@trypora.example', password: 'correct horse battery staple' }) });
   cookie = (r.headers.get('set-cookie') || '').split(';')[0]; csrf = ((await r.json()) as any).csrfToken;
   expect((await call('PUT', '/api/admin/payments/stripe', { secretKey: 'sk_test_51AbCdEfGhIjKl', webhookSecret: WHSEC })).status).toBe(200);
   const sel = await call('GET', '/api/admin/selling');
@@ -148,7 +148,7 @@ describe('LiteAPI hotels', () => {
     expect(hosts).toEqual(expect.arrayContaining(['POST book.liteapi.travel/v3.0/rates/prebook', 'POST book.liteapi.travel/v3.0/rates/book']));
     expect(lite.calls.find((c) => c.path === '/rates/book')!.body).toMatchObject({ clientReference: b.ref, payment: { method: 'ACC_CREDIT_CARD' }, holder: { firstName: 'Adam', email: 'adam.khan@example.com' }, guests: [{ occupancyNumber: 1 }] });
     expect(await intent(b.id)).toBe('succeeded');
-    // bought on GraceLink's card, so it is owed to the supplier and not taken from a deposit
+    // bought on TryPora's card, so it is owed to the supplier and not taken from a deposit
     expect((await journal(b.id, 'cost')).map((l) => l.account)).toContain('2300');
     expect((await journal(b.id, 'cost')).map((l) => l.account)).not.toContain('1300');
     expect((await db.first<any>('SELECT doc FROM invoices WHERE booking_id=?', b.id)).doc).toContain('Hotel stay');
@@ -270,7 +270,7 @@ describe('LiteAPI flights', () => {
     expect(r.status, r.error).toBe('confirmed');
     expect(r.supplier_ref).toMatch(/^[A-Z0-9]{6}$/);
     const pre = lite.calls.find((c) => c.path === '/flights/prebooks')!.body;
-    expect(pre).toMatchObject({ contact: { phoneCountryCode: '966', phoneNumber: '536652276' }, passengers: [{ passengerType: 0, gender: 'M', nationality: 'GB', documentNumber: 'P1234567', documentIssueCountry: 'GB' }] });
+    expect(pre).toMatchObject({ contact: { phoneCountryCode: '966', phoneNumber: '500000011' }, passengers: [{ passengerType: 0, gender: 'M', nationality: 'GB', documentNumber: 'P1234567', documentIssueCountry: 'GB' }] });
     expect(JSON.stringify(await db.all('SELECT * FROM provider_logs'))).not.toContain('P1234567');
   });
 

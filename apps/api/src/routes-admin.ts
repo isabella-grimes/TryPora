@@ -7,7 +7,7 @@ import {
   blankDefinition, isBookingSupplier, maskText, CATEGORIES, NORMALIZED_FIELDS, TRANSFORMS, REQUEST_VARS, GenericConnector, sampleQuery,
   SUPPLIER_CATALOG, OwnBookingSchema, OwnFaresSchema, PartnerWidgetsSchema, OWN_PROVIDER_ID, OWN_PROVIDER_NAME, VisaSetupSchema, VisaCheckSchema, tamreerUrls,
   type ParsedResponse, type SearchQuery,
-} from '@gracelink/core';
+} from '@trypora/core';
 import { report } from './monitor';
 import type { AppContext } from './platform';
 import {
@@ -405,15 +405,15 @@ adminRoutes.get('/connectors/:id/export', async (c) => {
   const row = await getConnector(app.db, c.req.param('id')!);
   if (!row) return c.json({ error: 'Not found' }, 404);
   await audit(app.db, c.get('user'), 'connector.exported', 'connector', row.id, null);
-  c.header('content-disposition', `attachment; filename="gracelink-connector-${row.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.json"`);
-  return c.json({ format: 'gracelink-connector', formatVersion: 1, kind: row.kind, builtin: row.builtin, exportedAt: new Date().toISOString(), definition: JSON.parse(row.definition) });
+  c.header('content-disposition', `attachment; filename="trypora-connector-${row.name.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.json"`);
+  return c.json({ format: 'trypora-connector', formatVersion: 1, kind: row.kind, builtin: row.builtin, exportedAt: new Date().toISOString(), definition: JSON.parse(row.definition) });
 });
 
 adminRoutes.post('/connectors/import', role('manager'), async (c) => {
   const app = c.get('app');
-  const p = z.object({ format: z.literal('gracelink-connector'), formatVersion: z.literal(1), kind: z.enum(['generic', 'builtin']), builtin: z.enum(BUILTINS).nullable().optional(), definition: z.unknown() })
+  const p = z.object({ format: z.literal('trypora-connector'), formatVersion: z.literal(1), kind: z.enum(['generic', 'builtin']), builtin: z.enum(BUILTINS).nullable().optional(), definition: z.unknown() })
     .safeParse(await c.req.json().catch(() => ({})));
-  if (!p.success) return c.json({ error: 'Not a GraceLink connector export file', issues: issues(p.error) }, 400);
+  if (!p.success) return c.json({ error: 'Not a TryPora connector export file', issues: issues(p.error) }, 400);
   const v = validateConnectorInput(p.data.kind, p.data.builtin ?? null, p.data.definition, allowPrivate(app));
   if (!v.ok) return c.json({ error: 'Imported definition is invalid', issues: v.errors }, 400);
   const id = shortId(p.data.kind === 'builtin' ? BUILTIN_INFO[p.data.builtin!].prefix : 'cn');
@@ -468,7 +468,7 @@ adminRoutes.post('/connectors/test', role('manager'), async (c) => {
       const fitted = previews.map((pp) => fitPreview(pp.data, Math.floor(600_000 / previews.length)));
       const small = previews.map((pp, i) => ({ format: pp.format, data: fitted[i].data }));
       result = { ok: true, offers: n.offers.slice(0, 50), offerCount: n.offers.length, warnings: n.warnings, providerError: n.providerError, previews: JSON.parse(maskText(JSON.stringify(small), secrets) || '[]'), previewCut: fitted.some((f) => f.cut) };
-      // booking suppliers (Duffel, LiteAPI) sell on GraceLink checkout, so there is no partner link to build
+      // booking suppliers (Duffel, LiteAPI) sell on TryPora checkout, so there is no partner link to build
       if (isBookingSupplier(adapter)) result.bookedOnCheckout = true;
       else if (n.offers[0]) {
         try { result.sampleDeepLink = maskText(await adapter.buildDeepLink(n.offers[0], { subId: 'gl_test_subid', clickId: 'c_test', query: q }, ctx), secrets); }

@@ -1,5 +1,5 @@
 /**
- * Duffel Stays built-in adapter: live hotel search and direct booking, paid from GraceLink's Duffel balance.
+ * Duffel Stays built-in adapter: live hotel search and direct booking, paid from TryPora's Duffel balance.
  *
  * Endpoints and fields follow Duffel's public documentation and its official client library (@duffel/api):
  *   - search:     POST /stays/search  (around a point on the map; one result per hotel with its cheapest price)
@@ -42,7 +42,7 @@ export interface DuffelStaysConfig {
 
 export const DUFFEL_STAYS_DEFAULTS: DuffelStaysConfig = {
   name: 'Duffel Stays',
-  sellerName: 'GraceLink Travel',
+  sellerName: 'TryPora',
   radiusKm: 10,
   hotelLimit: 60,
   timeoutMs: 15000,
@@ -233,7 +233,7 @@ export class DuffelStaysAdapter extends DuffelBase implements ProviderAdapter, B
 
   // ---------------- rooms and prices ----------------
 
-  /** Rooms GraceLink can sell: paid in full now from the Duffel balance, no hotel club card needed. Cheapest first. */
+  /** Rooms TryPora can sell: paid in full now from the Duffel balance, no hotel club card needed. Cheapest first. */
   private choices(accommodation: any, rooms: number): Choice[] {
     const out: Choice[] = [];
     for (const room of list(accommodation?.rooms)) {
@@ -318,9 +318,9 @@ export class DuffelStaysAdapter extends DuffelBase implements ProviderAdapter, B
     if (!input.session_id || !QUOTE_ID.test(input.session_id) || !guests.length) throw new SupplierRefusedError('The room was not confirmed by Duffel', 'quote');
     const body = {
       quote_id: input.session_id, guests: guests.map((g) => ({ given_name: g.given_name, family_name: g.family_name })),
-      email: input.contact.email, phone_number: input.contact.phone, metadata: { gracelink_ref: input.reference },
+      email: input.contact.email, phone_number: input.contact.phone, metadata: { trypora_ref: input.reference },
     };
-    /** No clear answer: look for the booking by GraceLink's reference before calling it unknown. Never send it again. */
+    /** No clear answer: look for the booking by TryPora's reference before calling it unknown. Never send it again. */
     const settle = async (why: string): Promise<SupplierOrder> => {
       let found: SupplierOrder | null = null;
       try { found = await this.findOrder(input.reference, ctx); } catch { /* still unknown */ }
@@ -375,7 +375,7 @@ export class DuffelStaysAdapter extends DuffelBase implements ProviderAdapter, B
     let after = '', hit: any;
     for (let page = 0; page < 8; page++) {
       const j = await this.call(ctx, 'GET', `/stays/bookings?limit=50${after ? `&after=${encodeURIComponent(after)}` : ''}`, 'hotel_find');
-      const same = list(j?.data).filter((b) => b?.metadata?.gracelink_ref === reference && BOOKING_ID.test(String(b.id)));
+      const same = list(j?.data).filter((b) => b?.metadata?.trypora_ref === reference && BOOKING_ID.test(String(b.id)));
       const live = same.find((b) => b.status !== 'cancelled' && !b.cancelled_at);
       if (live) return this.toOrder(live, ctx);
       hit ??= same[0];

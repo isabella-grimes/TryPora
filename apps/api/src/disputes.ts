@@ -3,17 +3,17 @@
  * Stripe reports disputes by webhook; the reply (evidence) is sent in the Stripe dashboard, before the
  * deadline. The books are not touched automatically: how a lost dispute is booked is the accountant's call.
  */
-import { fromMinor } from '@gracelink/core';
+import { fromMinor } from '@trypora/core';
 import { bookingEvent } from './booking';
 import type { AppContext } from './platform';
 import { now } from './repo';
 
-/** Stripe is waiting for an answer from GraceLink. */
+/** Stripe is waiting for an answer from TryPora. */
 export const DISPUTE_NEEDS_REPLY = ['needs_response', 'warning_needs_response', 'appeal_needs_response'];
 const WORDS: Record<string, string> = {
   needs_response: 'needs a reply', warning_needs_response: 'the bank is asking about it: reply needed', appeal_needs_response: 'the bank appealed: reply needed',
   under_review: 'reply sent, the bank is deciding', warning_under_review: 'reply sent, the bank is deciding', appeal_under_review: 'reply sent, the bank is deciding',
-  won: 'won: the money stays with GraceLink', lost: 'lost: the money went back to the customer', warning_closed: 'closed without a chargeback', prevented: 'prevented',
+  won: 'won: the money stays with TryPora', lost: 'lost: the money went back to the customer', warning_closed: 'closed without a chargeback', prevented: 'prevented',
 };
 
 const word = (v: unknown, fallback: string) => (typeof v === 'string' && /^[a-z_]{1,60}$/.test(v) ? v : fallback);

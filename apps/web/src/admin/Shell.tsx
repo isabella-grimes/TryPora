@@ -6,7 +6,7 @@ import { Icon } from './icons';
 import { MENU } from './menu';
 import { page } from './page';
 import { setTheme, theme, type Theme } from './theme';
-import { animateLogoMarks, logoMark } from '../lib/logo-mark';
+import { logoMark } from '../lib/logo-mark';
 
 const Find = page(() => import('./Find').then((m) => m.default));
 
@@ -63,7 +63,6 @@ export function Shell({ user, current, at, onSignOut, children }: { user: User; 
   const [find, setFind] = useState(false);
   const win = useRef<HTMLDivElement>(null), first = useRef(true);
   const light = useLight(at), n = counts(light);
-  useEffect(() => animateLogoMarks(), []);
   // a new page starts at its top, and a screen reader starts reading there
   useEffect(() => {
     setMenu(false);
@@ -78,7 +77,7 @@ export function Shell({ user, current, at, onSignOut, children }: { user: User; 
   }, []);
   const badge = (path: string) => (n[path] ? <span class="count">{n[path] > 99 ? '99+' : n[path]}<span class="sr"> waiting</span></span> : null);
   const tab = (path: string, label: string, icon: string) => <a href={'#' + path} class={current === path ? 'on' : ''} aria-current={current === path ? 'page' : undefined}><span class="relative"><Icon name={icon} size={22} />{badge(path)}</span>{label}</a>;
-  const logo = <><span dangerouslySetInnerHTML={{ __html: logoMark('gold') }} /><img src="/brand/wordmark-gold.webp" width="480" height="90" alt="GraceLink Travel & Tourism" /></>;
+  const logo = <><span dangerouslySetInnerHTML={{ __html: logoMark('gold') }} /><img src="/brand/wordmark-gold.webp" width="480" height="90" alt="TryPora" /></>;
   return (
     <div class={'shell' + (menu ? ' menu-open' : '')}>
       <aside class="side" id="admin-nav">

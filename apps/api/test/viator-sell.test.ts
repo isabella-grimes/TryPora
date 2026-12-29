@@ -1,4 +1,4 @@
-/** Tours booked and paid on GraceLink's own page, end to end on the real app + SQLite with the in-memory Viator. */
+/** Tours booked and paid on TryPora's own page, end to end on the real app + SQLite with the in-memory Viator. */
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app';
 import { advanceBooking, bookingHousekeeping } from '../src/booking';
@@ -8,11 +8,11 @@ import { NodeDb } from '../dev/node-db';
 import { createBookingMock } from '../dev/mock-booking';
 import { pdfText } from './pdf-text';
 
-const SITE = 'https://gracelink.example';
+const SITE = 'https://trypora.example';
 const mails: any[] = [];
 const env = {
   ENCRYPTION_KEY: Buffer.alloc(32, 6).toString('base64'), SETUP_TOKEN: 'setup-xyz', IP_HASH_SALT: 's', ENVIRONMENT: 'production', PUBLIC_SITE_URL: SITE,
-  ALLOWED_ORIGINS: 'https://www.gracelink.example', EMAIL_FROM: 'bookings@gracelink.example', EMAIL: { send: async (m: any) => { mails.push(m); return { messageId: '1' }; } },
+  ALLOWED_ORIGINS: 'https://www.trypora.example', EMAIL_FROM: 'bookings@trypora.example', EMAIL: { send: async (m: any) => { mails.push(m); return { messageId: '1' }; } },
 } as unknown as Env;
 const db = new NodeDb(':memory:');
 const pending: Promise<unknown>[] = [];
@@ -62,7 +62,7 @@ async function pick(title = /Walking/, over: object = {}) {
 }
 const walking = (at: { s: string; o: string }, over: any = {}) => ({
   s: at.s, o: at.o, date: DAY, pax: [{ band: 'ADULT', count: 2 }], option: 'TG1', start_time: '09:00', language: { type: 'GUIDE', language: 'en' }, expected: { amount_minor: 8500, currency: 'GBP' },
-  booker: { given_name: 'Zoë', family_name: 'Khan' }, contact: { email: 'zoe.khan@example.com', phone: '+447350490078' },
+  booker: { given_name: 'Zoë', family_name: 'Khan' }, contact: { email: 'zoe.khan@example.com', phone: '+447700900011' },
   answers: { booking: { PICKUP_POINT: { answer: 'LOC-hotel-1' }, SPECIAL_REQUIREMENTS: { answer: 'No nuts please' } }, travellers: [named('Zoë'), named('Adam')] }, accept_terms: true, ...over,
 });
 const book = (body: unknown, extra?: Record<string, string>) => pub('POST', '/api/checkout/tour/book', body, extra);
@@ -73,17 +73,17 @@ const staff = async (ref: string, action: string, body: unknown = {}, who = owne
 const sent = (path: string) => viator.calls.filter((c) => c.path === path).length;
 
 beforeAll(async () => {
-  expect((await call('POST', '/api/admin/setup', { setupToken: 'setup-xyz', email: 'owner@gracelink.example', password: PW })).status).toBe(200);
-  owner = await login('owner@gracelink.example', PW);
-  expect((await call('POST', '/api/admin/users', { email: 'viewer@gracelink.example', password: PW, role: 'viewer' })).status).toBeLessThan(300);
-  viewer = await login('viewer@gracelink.example', PW);
+  expect((await call('POST', '/api/admin/setup', { setupToken: 'setup-xyz', email: 'owner@trypora.example', password: PW })).status).toBe(200);
+  owner = await login('owner@trypora.example', PW);
+  expect((await call('POST', '/api/admin/users', { email: 'viewer@trypora.example', password: PW, role: 'viewer' })).status).toBeLessThan(300);
+  viewer = await login('viewer@trypora.example', PW);
 });
 beforeEach(() => { viator.failNext = null; viator.priceBump = 0; viator.soldOut = false; viator.holdMs = 15 * 60_000; viator.statusDown = false; mails.length = 0; });
 
 describe('switching tours on', () => {
   it('is there from the start, switched off, on the sandbox', async () => {
     const c = (await call('GET', '/api/admin/connectors')).json.connectors.find((x: any) => x.id === 'viator_main');
-    expect(c).toMatchObject({ category: 'tours', builtin: 'viator', enabled: false, definition: { environment: 'sandbox', sellerName: 'GraceLink Travel' } });
+    expect(c).toMatchObject({ category: 'tours', builtin: 'viator', enabled: false, definition: { environment: 'sandbox', sellerName: 'TryPora' } });
     expect((await call('PUT', '/api/admin/connectors/viator_main', { definition: { ...c.definition, sellerName: 'Viator deals' }, baseVersion: c.version })).text).toMatch(/does not allow its own name/);
   });
   it('shows no tours before online booking is on, then sells without a Stripe account of its own', async () => {
@@ -93,12 +93,12 @@ describe('switching tours on', () => {
     expect((await call('POST', '/api/admin/connectors/viator_main/enabled', { enabled: true })).status).toBe(200);
     expect((await search()).json.offers).toEqual([]);
     const { setup } = (await call('GET', '/api/admin/selling')).json;
-    // GraceLink's markup must not change a price the supplier charges
+    // TryPora's markup must not change a price the supplier charges
     expect((await call('PUT', '/api/admin/selling', { ...setup, enabled: true, defaultMarkup: { ...setup.defaultMarkup, percent: 25 } })).status).toBe(200);
     const s = await search();
     expect(s.json.offers.map((o: any) => [o.title, o.price, o.price_basis])).toContainEqual(['Mock Old Town Walking Tour with Tasting', 42.5, 'from_person']);
     expect(s.text).not.toMatch(/"_supplier"|commission/i);
-    expect(new Set([...s.json.offers, ...s.json.providers].map((x: any) => x.provider_name))).toEqual(new Set(['GraceLink Travel']));
+    expect(new Set([...s.json.offers, ...s.json.providers].map((x: any) => x.provider_name))).toEqual(new Set(['TryPora']));
     expect((await call('GET', '/api/pay-logos')).json.logos).toEqual(['visa', 'mastercard']);
     // a problem at the supplier is not explained to travellers in its own words
     viator.failNext = null;
@@ -182,7 +182,7 @@ describe('booking a tour', () => {
   it('opens the card form for the address the customer is on, but only for this site', async () => {
     const at = await pick();
     const url = async (origin: string) => { expect((await book(walking(at), { origin })).status).toBe(200); return viator.calls.filter((c) => c.path === '/bookings/cart/hold').at(-1)!.body.hostingUrl; };
-    expect(await url('https://www.gracelink.example')).toBe('https://www.gracelink.example');
+    expect(await url('https://www.trypora.example')).toBe('https://www.trypora.example');
     expect(await url('https://evil.example')).toBe(SITE);
   });
 

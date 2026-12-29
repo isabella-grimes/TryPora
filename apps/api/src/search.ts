@@ -6,7 +6,7 @@ import {
   airlineLooks, applyOwnRules, cityOf, OwnBookingSchema, OwnFaresAdapter, OwnFaresSchema, type OwnBooking, type OwnFare,
   mergeOffers, maskHeaders, maskText, maskUrl, safeFetch, sha256Hex, HttpError, priceDirectOffers, publicOffer, type SellSetup,
   type AdapterContext, type ExchangeLog, type NormalizedOffer, type ProviderAdapter, type ProviderStatus, type RawResult, type SearchQuery, type SearchResponse,
-} from '@gracelink/core';
+} from '@trypora/core';
 import { report } from './monitor';
 import type { AppContext } from './platform';
 import { exchangeStatus } from './exchange';
@@ -23,7 +23,7 @@ export const MAX_SHARED = 200;
 
 export interface OwnSetup { cfg: OwnBooking; /** the number requests go to; empty = none is set */ whatsapp: string; fares: OwnFare[]; version: number }
 
-/** GraceLink's own fares and WhatsApp rules (Admin → GraceLink fares). Invalid stored data = off. */
+/** TryPora's own fares and WhatsApp rules (Admin → TryPora fares). Invalid stored data = off. */
 export async function loadOwnBooking(app: AppContext): Promise<OwnSetup> {
   const [cfgRaw, faresRaw, contacts, ver] = await Promise.all([
     getContent(app.db, 'own_booking'), getContent(app.db, 'own_fares'), getContent(app.db, 'contacts') as Promise<{ whatsapp?: string } | null>,
@@ -174,7 +174,7 @@ export async function enabledAdapters(app: AppContext, category: string): Promis
   return out;
 }
 
-/** GraceLink's own fares: local data, no network, no cache (edits show at once). */
+/** TryPora's own fares: local data, no network, no cache (edits show at once). */
 async function runOwnFares(adapter: OwnFaresAdapter, q: SearchQuery): Promise<ProviderRun> {
   const started = Date.now();
   const n = adapter.normalize(await adapter.search(), q);
@@ -182,7 +182,7 @@ async function runOwnFares(adapter: OwnFaresAdapter, q: SearchQuery): Promise<Pr
 }
 
 interface Merged { offers: NormalizedOffer[]; all: NormalizedOffer[]; providers: ProviderStatus[]; incomplete: boolean }
-interface SearchSetup { settings: Settings; adapters: Awaited<ReturnType<typeof enabledAdapters>>; own: OwnSetup; sell: SellSetup; /** GraceLink's own Stripe account is ready */ ownPayments: false | 'test' | 'live' }
+interface SearchSetup { settings: Settings; adapters: Awaited<ReturnType<typeof enabledAdapters>>; own: OwnSetup; sell: SellSetup; /** TryPora's own Stripe account is ready */ ownPayments: false | 'test' | 'live' }
 
 /** `onChange` is called each time there is something new while providers are still busy, with a function that merges what is there now. */
 async function searchOnce(app: AppContext, q: SearchQuery, searchId: string, { settings, adapters, own, sell, ownPayments }: SearchSetup, onChange?: (now: () => Merged) => void): Promise<Merged> {
@@ -202,7 +202,7 @@ async function searchOnce(app: AppContext, q: SearchQuery, searchId: string, { s
     all: rs.flatMap((r) => r.offers), providers: [...skipped, ...rs.map((r) => r.status)], incomplete: rs.some((r) => r.incomplete),
   });
   const sellable = (raw: ProviderRun): ProviderRun => {
-    // directly bookable offers get GraceLink's selling price; what cannot be paid on the site is booked on WhatsApp
+    // directly bookable offers get TryPora's selling price; what cannot be paid on the site is booked on WhatsApp
     const offers = priceDirectOffers(raw.offers, sell, q, ownPayments, !!own.whatsapp);
     // the count next to a partner's name is what the traveller can see, not what was found and then left out
     return { ...raw, status: { ...raw.status, count: raw.status.count - (raw.offers.length - offers.length) }, offers: applyOwnRules(offers, q, own.cfg) };

@@ -1,6 +1,6 @@
 /**
- * Direct selling: what GraceLink sells itself (tickets issued through a booking supplier such as
- * Duffel, paid on gracelinktravel.com), as opposed to affiliate offers that redirect to a partner.
+ * Direct selling: what TryPora sells itself (tickets issued through a booking supplier such as
+ * Duffel, paid on trypora.example.invalid), as opposed to affiliate offers that redirect to a partner.
  */
 import * as z from 'zod';
 import { exponent } from './money';
@@ -76,7 +76,7 @@ export const isGuest = <T extends { type: string }>(p: T): p is Extract<T, { typ
 
 export const ContactInputSchema = z.object({
   email: z.string().trim().toLowerCase().email().max(200),
-  phone: z.string().trim().regex(PHONE, 'Phone in international format, e.g. +447350490078'),
+  phone: z.string().trim().regex(PHONE, 'Phone in international format, e.g. +447700900011'),
 });
 export type ContactInput = z.infer<typeof ContactInputSchema>;
 
@@ -132,15 +132,15 @@ export type MarkupRule = z.infer<typeof MarkupRuleSchema>;
 export const VAT_TREATMENTS = ['none', 'margin_inclusive'] as const;
 
 export const CompanySchema = z.object({
-  legalName: z.string().max(160).default('Grace Link Travel & Tourism Company Ltd.'),
-  tradingName: z.string().max(160).default('GraceLink Travel & Tourism'),
+  legalName: z.string().max(160).default('TryPora'),
+  tradingName: z.string().max(160).default('TryPora'),
   address: z.string().max(400).default(''),
   country: z.string().regex(/^[A-Z]{2}$/).default('GB'),
   companyNumber: z.string().max(40).default(''),
   vatNumber: z.string().max(40).default(''),
   email: z.string().max(200).default(''),
-  phone: z.string().max(60).default('+44 7350 490078'),
-  website: z.string().max(200).default('https://gracelinktravel.com'),
+  phone: z.string().max(60).default(''),
+  website: z.string().max(200).default(''),
   /** ATOL / ABTA / IATA numbers or other licences, printed on invoices */
   licences: z.string().max(300).default(''),
 });
@@ -162,7 +162,7 @@ export const SellSetupSchema = z.object({
   roundUp: z.boolean().default(true),
   vat: z.object({
     /**
-     * How VAT applies to GraceLink's margin (markup + fees). "none": no VAT is charged (e.g. not
+     * How VAT applies to TryPora's margin (markup + fees). "none": no VAT is charged (e.g. not
      * VAT-registered, or zero-rated international passenger transport). "margin_inclusive": the
      * margin includes VAT at `rate` (e.g. the Tour Operators' Margin Scheme). Your accountant
      * decides which applies; nothing here is tax advice.
@@ -180,7 +180,7 @@ export const SellSetupSchema = z.object({
   invoices: z.object({
     prefix: z.string().regex(/^[A-Z0-9]{1,8}$/).default('GLT'),
     creditPrefix: z.string().regex(/^[A-Z0-9]{1,8}$/).default('GLTCN'),
-    footer: z.string().max(600).default('Thank you for booking with GraceLink Travel.'),
+    footer: z.string().max(600).default('Thank you for booking with TryPora.'),
     terms: z.string().max(2000).default(''),
   }).prefault({}),
   checkout: z.object({

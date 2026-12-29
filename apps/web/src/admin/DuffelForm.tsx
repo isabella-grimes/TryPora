@@ -51,7 +51,7 @@ export default function DuffelForm({ conn, user, onSaved }: { conn: any; user: U
       <ErrorBox error={misc.error} />
 
       <div class="card info">
-        <h2>{hotels ? 'How Duffel Stays works with GraceLink' : 'How Duffel works with GraceLink'}</h2>
+        <h2>{hotels ? 'How Duffel Stays works with TryPora' : 'How Duffel works with TryPora'}</h2>
         <ul>
           {hotels ? <>
             <li><strong>Duffel gives access to hotels on request.</strong> Ask for it at <a href="https://duffel.com/contact-us" target="_blank" rel="noopener noreferrer">duffel.com/contact-us</a> (option "Get access to Duffel Stays"). The health check tells you when it is missing.</li>
@@ -60,7 +60,7 @@ export default function DuffelForm({ conn, user, onSaved }: { conn: any; user: U
             <li>For real rooms: a live token, and enough money in your Duffel balance.</li>
             <li>Hotels are found around the city centre. Each hotel shows its cheapest room that is paid in advance. Several rooms are searched only when each has the same number of adults and children.</li>
           </> : <>
-            <li>When enabled, Duffel fares appear in flight results marked "Sold by GraceLink", with a <strong>Book now</strong> button. The ticket is paid from your Duffel balance when it is booked.</li>
+            <li>When enabled, Duffel fares appear in flight results marked "Sold by TryPora", with a <strong>Book now</strong> button. The ticket is paid from your Duffel balance when it is booked.</li>
             <li>A token starting <code>duffel_test_</code> books test flights only (Duffel Airways and test airlines; nothing is real). Use it until the whole flow works for you.</li>
             <li>For real tickets: a live token, and enough money in your Duffel balance to pay for the tickets you sell.</li>
           </>}

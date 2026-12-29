@@ -58,7 +58,7 @@ export default function LiteApiForm({ conn, user, onSaved }: { conn: any; meta: 
       <ErrorBox error={misc.error} />
 
       <div class="card info">
-        <h2>How LiteAPI {product} work with GraceLink</h2>
+        <h2>How LiteAPI {product} work with TryPora</h2>
         <ul>
           <li>When enabled, LiteAPI {product} appear in results with a <strong>Book now</strong> button. There are two ways to be paid; choose one under <em>Who takes the customer's card</em>.</li>
           <li><strong>You take the card:</strong> the customer pays you through your own Stripe account, and LiteAPI then charges the card or credit line on your LiteAPI account. You set the markup and issue the invoice.</li>

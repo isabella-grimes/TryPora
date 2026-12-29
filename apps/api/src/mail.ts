@@ -5,7 +5,7 @@
  * - what the server itself was started with: the Worker's send_email binding on Cloudflare, or SMTP from .env.
  * Every attempt leaves a line in email_log: to whom, the subject and what came of it, never the text.
  */
-import { safeFetch, type SafeResponse } from '@gracelink/core';
+import { safeFetch, type SafeResponse } from '@trypora/core';
 import * as z from 'zod';
 import { report } from './monitor';
 import type { AppContext, Db } from './platform';
@@ -26,7 +26,7 @@ export const MailSetupSchema = z.object({
   accountId: z.string().trim().toLowerCase().regex(/^([a-f0-9]{32})?$/, 'The account ID has 32 letters and digits').default(''),
   /** on a domain set up under Email Sending in that account */
   from: address.default(''),
-  fromName: z.string().trim().max(60).regex(/^[^\r\n<>"]*$/, 'Letters, digits and spaces only').default('GraceLink Travel'),
+  fromName: z.string().trim().max(60).regex(/^[^\r\n<>"]*$/, 'Letters, digits and spaces only').default('TryPora'),
   /** a mailbox somebody reads: customers answer to it */
   replyTo: address.default(''),
   /** where the team hears about new requests and bookings that need a person */
@@ -58,9 +58,9 @@ export async function mailRoute(app: AppContext): Promise<Route | null> {
   const replyTo = s.replyTo || undefined;
   if (s.enabled) {
     const ready = s.accountId && s.from && (await appSecretHints(app.db, [MAIL_TOKEN]))[MAIL_TOKEN];
-    if (ready) return { via: 'cloudflare', from: s.from, fromName: s.fromName || 'GraceLink Travel', replyTo, setup: s };
+    if (ready) return { via: 'cloudflare', from: s.from, fromName: s.fromName || 'TryPora', replyTo, setup: s };
   }
-  return app.env.EMAIL && app.env.EMAIL_FROM ? { via: 'server', from: app.env.EMAIL_FROM, fromName: s.fromName || 'GraceLink Travel', replyTo, setup: s } : null;
+  return app.env.EMAIL && app.env.EMAIL_FROM ? { via: 'server', from: app.env.EMAIL_FROM, fromName: s.fromName || 'TryPora', replyTo, setup: s } : null;
 }
 
 // ---------------- Cloudflare ----------------
@@ -172,19 +172,19 @@ const linked = (escaped: string) => escaped.replace(/https:\/\/(?:(?!&(?:quot|#3
 
 export interface Letter { lines: string[]; button?: { label: string; url: string }; after?: string[]; locale?: 'en' | 'ar' }
 
-/** The two versions of an email: plain text, and the same words with GraceLink's look. No pictures from the web, so nothing is blocked or tracked. */
+/** The two versions of an email: plain text, and the same words with TryPora's look. No pictures from the web, so nothing is blocked or tracked. */
 export async function letter(app: AppContext, l: Letter): Promise<{ text: string; html: string }> {
   const { company: co } = await getSellSetup(app.db);
   // a company's emails have to name it, with its number and address (UK Companies Act)
   const footer = [co.legalName || co.tradingName, co.companyNumber && `Company number ${co.companyNumber}`, co.address.trim().replace(/\s*\n\s*/g, ', '), co.licences].filter(Boolean);
   const { lines, button, after = [], locale = 'en' } = l;
-  const text = ['GraceLink Travel', '', ...lines, ...(button ? [`${button.label}: ${button.url}`] : []), ...after, '', 'GraceLink Travel & Tourism', ...footer].join('\n');
+  const text = ['TryPora', '', ...lines, ...(button ? [`${button.label}: ${button.url}`] : []), ...after, '', 'TryPora', ...footer].join('\n');
   const dir = locale === 'ar' ? 'rtl' : 'ltr', side = locale === 'ar' ? 'right' : 'left';
   const p = (s: string) => `<p dir="auto" style="margin:0 0 14px;text-align:${side}">${linked(esc(s)).replace(/\n/g, '<br>')}</p>`;
   const html = `<!doctype html><html lang="${locale}" dir="${dir}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
 <body style="margin:0;padding:0;background:#eef1f7"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef1f7"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;border-radius:10px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55;color:#141a2e">
-<tr><td style="background:#0e1735;padding:18px 24px;color:#e3bd6b;font-size:19px;font-weight:bold;text-align:${side}">GraceLink Travel</td></tr>
+<tr><td style="background:#0e1735;padding:18px 24px;color:#e3bd6b;font-size:19px;font-weight:bold;text-align:${side}">TryPora</td></tr>
 <tr><td dir="${dir}" style="padding:24px 24px 10px">${lines.map(p).join('')}${button ? `<p style="margin:4px 0 20px;text-align:${side}"><a href="${esc(button.url)}" style="display:inline-block;background:#0e1735;color:#ffffff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:8px">${esc(button.label)}</a></p>` : ''}${after.map(p).join('')}</td></tr>
 <tr><td dir="ltr" style="padding:14px 24px 20px;border-top:1px solid #e3e7f0;color:#5d6578;font-size:12px;text-align:${side}">${footer.map(esc).join('<br>')}</td></tr></table></td></tr></table></body></html>`;
   return { text, html };
@@ -204,7 +204,7 @@ export async function alertStaff(app: AppContext, subject: string, lines: string
   try {
     const s = await getMailSetup(app.db), to = await staffAddress(app);
     if (!s.staffAlerts || !to || !(await mailRoute(app)) || !(await rateLimitAllow(app, 'mail:staff', STAFF_A_DAY, 86400))) return;
-    const url = `${(app.env.PUBLIC_SITE_URL || 'https://gracelinktravel.com').replace(/\/$/, '')}/admin/#${page}`;
+    const url = `${(app.env.PUBLIC_SITE_URL || 'https://trypora.example.invalid').replace(/\/$/, '')}/admin/#${page}`;
     await sendMail(app, { to, subject, ...(await letter(app, { lines, button: { label: 'Open in the admin panel', url } })) }, { kind: 'staff' });
   } catch (e) { report(app, 'Alert to the team by email', e); }
 }

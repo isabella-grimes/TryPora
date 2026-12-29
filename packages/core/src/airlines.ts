@@ -5,7 +5,7 @@
  * letters or light enough for dark ones. Logo: "=" the picture of the logo service fits; a number: it does, moved down by that
  * many percent of its height, because it does not sit in the middle; "x": the service still shows the airline that had this
  * code before, so the name is printed instead. The well-known airlines were set by hand, the others from their own logos.
- * An airline that is not listed gets GraceLink's colours and its name.
+ * An airline that is not listed gets TryPora's colours and its name.
  */
 const TABLE = `
 01 100e0c 9e9e9d = JetHunter

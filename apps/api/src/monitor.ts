@@ -5,7 +5,7 @@
  * Admin → Dashboard. The same problem is one line with a counter, so a storm of errors cannot fill the database. An error
  * message can quote what it failed on, so personal details and keys are taken out before anything is saved.
  */
-import { sha256Hex } from '@gracelink/core';
+import { sha256Hex } from '@trypora/core';
 import type { AppContext } from './platform';
 import { now } from './repo';
 

@@ -6,14 +6,7 @@ export const PRIVATE_CONTENT_KEYS = ['own_booking', 'own_fares', 'visa_setup'] a
 export type ContentKey = (typeof CONTENT_KEYS)[number];
 
 export const DEFAULT_CONTENT: Record<ContentKey, any> = {
-  contacts: {
-    brand: 'GraceLink Travel & Tourism',
-    offices: [
-      { id: 'uk', name: { en: 'United Kingdom', ar: 'المملكة المتحدة' }, company: 'Grace Link Travel & Tourism Company Ltd.', phones: ['+44 7350 490078', '+44 7454 985950'], email: '', address: '' },
-      { id: 'sa', name: { en: 'Saudi Arabia', ar: 'المملكة العربية السعودية' }, company: 'GraceLink Travel & Tourism', phones: ['+966 53 665 2276', '+966 55 043 0050', '+966 55 563 0681'], email: '', address: '' },
-    ],
-    whatsapp: '+966536652276',
-  },
+  contacts: { brand: 'TryPora', offices: [], whatsapp: '' },
   banners: [
     // flash: the titles that take turns as the heading of the home page, one to a line
     { id: 'hero', flash: {
@@ -38,8 +31,8 @@ export const DEFAULT_CONTENT: Record<ContentKey, any> = {
   translations: { en: {}, ar: {} },
   /** the home page's "Our official partners" (see partner-widgets.ts) */
   widgets: [],
-  seo: { siteName: 'GraceLink Travel', defaultTitle: { en: 'GraceLink Travel — compare flights, hotels & more', ar: 'جريس لينك للسفر — قارن الرحلات والفنادق والمزيد' }, defaultDescription: { en: 'Compare flight and hotel prices from many travel partners and book directly with them. Powered by GraceLink Travel.', ar: 'قارن أسعار الرحلات والفنادق من شركاء سفر متعددين واحجز مباشرة معهم.' } },
-  // GraceLink's own bookings (WhatsApp hand-off), off until switched on in Admin → GraceLink fares
+  seo: { siteName: 'TryPora', defaultTitle: { en: 'TryPora — compare flights, hotels & more', ar: 'TryPora — قارن الرحلات والفنادق والمزيد' }, defaultDescription: { en: 'Compare flight and hotel prices from many travel partners and book directly with them. Powered by TryPora.', ar: 'قارن أسعار الرحلات والفنادق من شركاء سفر متعددين واحجز مباشرة معهم.' } },
+  // TryPora's own bookings (WhatsApp hand-off), off until switched on in Admin → TryPora fares
   own_booking: { enabled: false, whatsapp: '', rules: [] },
   own_fares: [],
   visa_setup: { enabled: false, whatsapp: '', officialCheckUrl: 'https://vv.muqeem.sa/', services: DEFAULT_VISA_SERVICES },

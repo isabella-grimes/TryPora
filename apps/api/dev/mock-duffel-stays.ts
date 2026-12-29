@@ -44,7 +44,7 @@ export function createStaysMock(x: { json: Json; error: (status: number, code: s
       { name: 'Standard Room', beds: [{ type: 'double', count: 1 }], photos: [], rates: [
         rate(total, {}),
         rate(total * 1.1, { board_type: 'breakfast', cancellation_timeline: [{ refund_amount: money(total * 1.1), currency, before: until(3) }, { refund_amount: money(total * 0.55), currency, before: until(1) }] }),
-        // cheaper, but GraceLink cannot sell these: paid at the hotel, by card only, or for club members
+        // cheaper, but TryPora cannot sell these: paid at the hotel, by card only, or for club members
         rate(total * 0.8, { payment_type: 'guarantee' }), rate(total * 0.85, { available_payment_methods: ['card'] }), rate(total * 0.9, { loyalty_programme_required: true }),
       ] },
       { name: 'Family Room', beds: [{ type: 'double', count: 2 }], photos: [], rates: [rate(total * 1.6, { board_type: 'half_board' })] },

@@ -1,16 +1,16 @@
-# GraceLink on your own server. Start it with ./deploy.sh (see README.md in this folder).
+# TryPora on your own server. Start it with ./deploy.sh (see README.md in this folder).
 # Which ports are opened is chosen by COMPOSE_FILE in .env:
 #   compose.yml:compose.standalone.yml    → this Caddy answers on 80/443 and handles HTTPS
 #   compose.yml:compose.behind-proxy.yml  → this Caddy answers on 127.0.0.1:WEB_PORT only, for a
 #                                           reverse proxy that is already on the server
-name: gracelink
+name: trypora
 
 services:
   api:
     build:
       context: ../..
       dockerfile: deploy/server/Dockerfile
-    image: gracelink-api:latest
+    image: trypora-api:latest
     restart: unless-stopped
     env_file: .env
     volumes:

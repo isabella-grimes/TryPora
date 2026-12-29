@@ -4,8 +4,8 @@
  * like a train (scripts/partners-train.ts). Each widget runs in its own protected frame (pages/partner-widget.astro).
  * Without JavaScript or with reduced motion it is a row to scroll by hand.
  */
-import { CARD_WIDTHS, readPartnerCode, type PartnerContent } from '@gracelink/core/partner-widgets';
-import { PartnerWidgetSchema, type PartnerWidget } from '@gracelink/core/partner-widgets-schema';
+import { CARD_WIDTHS, readPartnerCode, type PartnerContent } from '@trypora/core/partner-widgets';
+import { PartnerWidgetSchema, type PartnerWidget } from '@trypora/core/partner-widgets-schema';
 interface Props { items: unknown[]; t: (key: string, vars?: Record<string, string | number>) => string }
 const { items, t } = Astro.props;
 const cars = items.flatMap((raw): { w: PartnerWidget; c: PartnerContent }[] => {

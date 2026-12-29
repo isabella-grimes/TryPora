@@ -6,7 +6,7 @@ import { NodeDb } from '../dev/node-db';
 import { holdClock } from './clock';
 
 const SITE = '0x4AAAAAAAsitekey-test_1', SECRET = '0x4AAAAAAAsecretkey-test_1234567890abc', OTHER = '0x4AAAAAAAothersecret-test_12345678901';
-const env = { ENCRYPTION_KEY: Buffer.alloc(32, 6).toString('base64'), SETUP_TOKEN: 'setup-xyz', IP_HASH_SALT: 's', ENVIRONMENT: 'production', PUBLIC_SITE_URL: 'https://gracelinktravel.com' } as unknown as Env;
+const env = { ENCRYPTION_KEY: Buffer.alloc(32, 6).toString('base64'), SETUP_TOKEN: 'setup-xyz', IP_HASH_SALT: 's', ENVIRONMENT: 'production', PUBLIC_SITE_URL: 'https://trypora.example.invalid' } as unknown as Env;
 const db = new NodeDb(':memory:');
 const pending: Promise<unknown>[] = [];
 const ctx: AppContext = { db, cache: new MemoryCache(), env, defer: (p) => { pending.push(p); }, isDev: false };
@@ -35,7 +35,7 @@ globalThis.fetch = vi.fn(async (input: any, init: any = {}) => {
 
 type Who = { cookie: string; csrf: string };
 let owner: Who, manager: Who, viewer: Who, ip = 1, n = 0;
-const token = (action: string, host = 'gracelinktravel.com') => `${action}|${host}|${++n}`;
+const token = (action: string, host = 'trypora.example.invalid') => `${action}|${host}|${++n}`;
 async function call(method: string, path: string, body?: unknown, o: { who?: Who | null; token?: string; ip?: string } = {}) {
   const who = o.who === undefined ? owner : o.who;
   const res = await app.request(path, {
@@ -56,11 +56,11 @@ const test = (t = token('setup')) => call('POST', '/api/admin/protection/test', 
 const isOn = async () => (await call('GET', '/api/human', undefined, { who: null })).json;
 
 beforeAll(async () => {
-  await call('POST', '/api/admin/setup', { setupToken: 'setup-xyz', email: 'owner@gracelink.example', password: PASSWORD }, { who: null });
-  owner = who(await login('owner@gracelink.example', PASSWORD));
-  for (const r of ['manager', 'viewer']) await call('POST', '/api/admin/users', { email: `${r}@gracelink.example`, role: r, password: `${r} password 123` });
-  manager = who(await login('manager@gracelink.example', 'manager password 123'));
-  viewer = who(await login('viewer@gracelink.example', 'viewer password 123'));
+  await call('POST', '/api/admin/setup', { setupToken: 'setup-xyz', email: 'owner@trypora.example', password: PASSWORD }, { who: null });
+  owner = who(await login('owner@trypora.example', PASSWORD));
+  for (const r of ['manager', 'viewer']) await call('POST', '/api/admin/users', { email: `${r}@trypora.example`, role: r, password: `${r} password 123` });
+  manager = who(await login('manager@trypora.example', 'manager password 123'));
+  viewer = who(await login('viewer@trypora.example', 'viewer password 123'));
 });
 beforeEach(() => { cf.mode = 'ok'; cf.secret = SECRET; cf.asked.length = 0; delete env.BOT_CHECK; });
 
@@ -140,7 +140,7 @@ describe('the forms', () => {
     await refused(good); // works once
   });
   it('accepts www too, and never sends the visitor\'s address to Cloudflare', async () => {
-    expect((await call('POST', '/api/services/request', {}, { who: null, token: token('service', 'www.gracelinktravel.com') })).status).toBe(400);
+    expect((await call('POST', '/api/services/request', {}, { who: null, token: token('service', 'www.trypora.example.invalid') })).status).toBe(400);
     expect([...cf.asked[0].keys()].sort()).toEqual(['idempotency_key', 'response', 'secret']);
   });
   it('refuses when Cloudflare gives no clear yes', async () => {
@@ -167,25 +167,25 @@ describe('the forms', () => {
 
 describe('signing in', () => {
   it('needs the answer once it is on for the admin panel, before the password is looked at', async () => {
-    expect((await login('owner@gracelink.example', PASSWORD)).status).toBe(200);
+    expect((await login('owner@trypora.example', PASSWORD)).status).toBe(200);
     await save({ siteKey: SITE, forms: true, login: true });
-    const r = await login('owner@gracelink.example', PASSWORD);
+    const r = await login('owner@trypora.example', PASSWORD);
     expect([r.status, r.json.code]).toEqual([403, 'human_check']);
-    expect((await login('owner@gracelink.example', PASSWORD, token('booking'))).status).toBe(403);
-    expect((await login('owner@gracelink.example', 'wrong password', token('login'))).status).toBe(401);
-    expect((await login('owner@gracelink.example', PASSWORD, token('login'))).status).toBe(200);
+    expect((await login('owner@trypora.example', PASSWORD, token('booking'))).status).toBe(403);
+    expect((await login('owner@trypora.example', 'wrong password', token('login'))).status).toBe(401);
+    expect((await login('owner@trypora.example', PASSWORD, token('login'))).status).toBe(200);
   });
   it('BOT_CHECK=off on the server is the way back in', async () => {
     cf.mode = 'down';
-    expect((await login('owner@gracelink.example', PASSWORD, token('login'))).status).toBe(503);
+    expect((await login('owner@trypora.example', PASSWORD, token('login'))).status).toBe(503);
     env.BOT_CHECK = 'off';
-    expect((await login('owner@gracelink.example', PASSWORD)).status).toBe(200);
+    expect((await login('owner@trypora.example', PASSWORD)).status).toBe(200);
     expect(await isOn()).toEqual({ forms: null, login: null });
     expect((await call('GET', '/api/admin/protection')).json.off).toBe(true);
   });
   it('new keys switch it off until they are tested, and so does removing the secret key', async () => {
     expect((await save({ siteKey: SITE, forms: true, login: true }, OTHER)).json.setup).toMatchObject({ forms: false, login: false, provenAt: null });
-    expect((await login('owner@gracelink.example', PASSWORD)).status).toBe(200);
+    expect((await login('owner@trypora.example', PASSWORD)).status).toBe(200);
     cf.secret = OTHER;
     await test();
     expect((await save({ siteKey: SITE, forms: true, login: true })).json.setup).toMatchObject({ forms: true, login: true });

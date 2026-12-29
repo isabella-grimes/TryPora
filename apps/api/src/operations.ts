@@ -14,13 +14,13 @@ export async function checkOperations(app: AppContext) {
   if (!counts || !(counts.attention || counts.stalled || mails.length)) return;
   const refs = mails.map((m) => m.ref).join(', ');
   const reported = async () => { for (const m of mails) await app.db.run('DELETE FROM mail_retries WHERE booking_id=? AND kind=? AND attempts>=4', m.booking_id, m.kind); };
-  console.error('GraceLink operations alert', { ...counts, undelivered: refs });
+  console.error('TryPora operations alert', { ...counts, undelivered: refs });
   const to = await staffAddress(app);
   // nobody to write to: the line above and the booking's history are the report
   if (!to || !(await mailRoute(app))) return reported();
   if (!await rateLimitAllow(app, 'ops:alert', 1, 3600)) return;
   await sendMail(app, {
-    to, subject: 'GraceLink bookings need review',
+    to, subject: 'TryPora bookings need review',
     ...(await letter(app, { lines: [
       counts.attention ? `Bookings that need attention: ${counts.attention}.` : '',
       counts.stalled ? `Bookings that have not moved for 30 minutes: ${counts.stalled}.` : '',

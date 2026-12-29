@@ -1,5 +1,5 @@
 /**
- * In-memory stand-in for the parts of Cloudflare Email Service GraceLink uses (REST API: send, limits), for tests and local
+ * In-memory stand-in for the parts of Cloudflare Email Service TryPora uses (REST API: send, limits), for tests and local
  * development. Checks the request the way the published schema does; nothing is ever delivered. GET <base>/sent shows what
  * was "sent". Addresses to try: bounce@…, blocked@…, limit@…, busy@… and later@… behave like their names.
  */
@@ -7,7 +7,7 @@ const json = (body: unknown, status = 200) => new Response(JSON.stringify(body),
 const ok = (result: unknown) => json({ success: true, errors: [], messages: [], result });
 const no = (status: number, code: number, message: string) => json({ success: false, errors: [{ code, message: `email.sending.error.${message}` }], messages: [], result: null }, status);
 
-export const MOCK_EMAIL = { account: 'ab'.repeat(16), token: 'local-mock-email-token-0123456789abcdefgh', domain: 'gracelinktravel.com' };
+export const MOCK_EMAIL = { account: 'ab'.repeat(16), token: 'local-mock-email-token-0123456789abcdefgh', domain: 'trypora.example.invalid' };
 
 const ALLOWED = new Set(['from', 'to', 'cc', 'bcc', 'subject', 'text', 'html', 'reply_to', 'headers', 'attachments']);
 const isAddress = (a: any) => (typeof a === 'string' ? /^[\x20-\x7E]+$/.test(a) : !!a && typeof a.address === 'string' && Object.keys(a).every((k) => k === 'address' || k === 'name'));

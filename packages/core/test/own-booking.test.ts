@@ -21,7 +21,7 @@ describe('own fares', () => {
   it('matches by city code, date window, trip type and cabin, and prices every traveller', () => {
     const [o] = ownFareOffers([fare], q);
     expect(o).toBeTruthy();
-    expect(o.provider_id).toBe('gracelink');
+    expect(o.provider_id).toBe('trypora');
     expect(o.price).toBe(2000 * 2 + 1500); // infant price empty = not added
     expect(o.flight_number).toBe('SV119');
     const both = ownFareOffers([{ ...fare, flight_number: 'sv 119', return_flight_number: '120' }], q)[0];
@@ -62,7 +62,7 @@ describe('own fares', () => {
 
 describe('rules', () => {
   const partner = (airline: string, origin: string, destination: string): NormalizedOffer => ({ id: airline + origin, category: 'flights', provider_id: 'tp', provider_name: 'Example Flights', price: 1000, currency: 'SAR', airline, origin, destination });
-  const cfg = OwnBookingSchema.parse({ enabled: true, whatsapp: '+966 55 043 0050', rules: [{ id: 'r1', airlines: ['SV'], origins: ['RUH', 'JED'], destinations: [] , note: 'Saudia from KSA' }] });
+  const cfg = OwnBookingSchema.parse({ enabled: true, whatsapp: '+966 50 000 0012', rules: [{ id: 'r1', airlines: ['SV'], origins: ['RUH', 'JED'], destinations: [] , note: 'Saudia from KSA' }] });
 
   it('matches airline and places, with empty lists meaning any', () => {
     expect(matchRule(partner('SV', 'RUH', 'LHR'), q, cfg.rules)?.id).toBe('r1');
@@ -85,8 +85,8 @@ describe('rules', () => {
 
 describe('WhatsApp hand-off', () => {
   it('builds a wa.me link with the pre-filled message', () => {
-    const url = whatsappUrl('+966 55 043 0050', 'Hi\nthere');
-    expect(url).toBe('https://wa.me/966550430050?text=Hi%0Athere');
+    const url = whatsappUrl('+966 50 000 0012', 'Hi\nthere');
+    expect(url).toBe('https://wa.me/966500000012?text=Hi%0Athere');
     expect(() => whatsappUrl('', 'x')).toThrow();
   });
 

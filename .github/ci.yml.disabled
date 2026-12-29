@@ -21,7 +21,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
 
       - name: Install dependencies
@@ -36,7 +36,7 @@ jobs:
       - name: Build site
         run: npm run build:web
         env:
-          SITE_URL: https://gracelinktravel.com
+          SITE_URL: https://trypora.example.invalid
 
       - name: Bundle API Worker (dry run, no deploy)
         working-directory: apps/api
@@ -51,19 +51,19 @@ jobs:
 
       - name: Check the Caddy config
         run: |
-          for addr in ":80" "gracelinktravel.com"; do
+          for addr in ":80" "trypora.example.invalid"; do
             docker run --rm -v "$PWD/deploy/server/Caddyfile:/etc/caddy/Caddyfile:ro" -e SITE_ADDRESS="$addr" caddy:2 \
               caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
           done
 
       - name: Build the server image
-        run: docker build -f deploy/server/Dockerfile -t gracelink-api:ci .
+        run: docker build -f deploy/server/Dockerfile -t trypora-api:ci .
 
       - name: Start it and check the API and the published site
         run: |
           docker run -d --name gl -p 8787:8787 \
             -e ENCRYPTION_KEY="$(openssl rand -base64 32)" -e SETUP_TOKEN=ci-setup-token-0123456789 \
-            -e IP_HASH_SALT=ci -e PUBLIC_SITE_URL=https://example.com gracelink-api:ci
+            -e IP_HASH_SALT=ci -e PUBLIC_SITE_URL=https://example.com trypora-api:ci
           for i in $(seq 1 30); do curl -fsS localhost:8787/api/health && break; sleep 2; done
           curl -fsS localhost:8787/api/health
           curl -fsS "localhost:8787/api/places?q=jed" | grep -q JED
@@ -75,7 +75,7 @@ jobs:
         working-directory: deploy/server
         run: |
           docker rm -f gl
-          docker tag gracelink-api:ci gracelink-api:latest
+          docker tag trypora-api:ci trypora-api:latest
           printf 'COMPOSE_FILE=compose.yml\nSITE_ADDRESS=:80\nPUBLIC_SITE_URL=https://example.com\nENCRYPTION_KEY=%s\nSETUP_TOKEN=ci-setup-token-0123456789\nIP_HASH_SALT=ci\nGEOIP=off\n' "$(openssl rand -base64 32)" > .env
           wait_healthy() { for i in $(seq 1 60); do [ "$(docker inspect -f '{{.State.Health.Status}}' "$(docker compose ps -q api)")" = healthy ] && return 0; sleep 2; done; docker compose logs api; return 1; }
           setup() { docker compose exec -T api node -e "fetch('http://127.0.0.1:8787/api/admin/setup',{method:'POST',headers:{'content-type':'application/json',origin:'https://example.com'},body:JSON.stringify({setupToken:'ci-setup-token-0123456789',email:'$1',password:'correct horse battery staple'})}).then(async r=>{console.log(r.status,await r.text());process.exit(r.ok?0:1)})"; }
@@ -85,8 +85,8 @@ jobs:
           # another server: a new database with somebody else in it
           docker compose down -v && docker compose up -d api && wait_healthy
           setup second@example.com
-          echo RESTORE | ./restore.sh backups/gracelink-*.sqlite | tee restore.log
+          echo RESTORE | ./restore.sh backups/trypora-*.sqlite | tee restore.log
           grep -q "Restored." restore.log
-          docker compose exec -T api node --experimental-sqlite -e "const {DatabaseSync}=require('node:sqlite');const r=new DatabaseSync('/data/gracelink.sqlite').prepare('SELECT email FROM users').all();console.log(r);process.exit(r.length===1&&r[0].email==='first@example.com'?0:1)"
+          docker compose exec -T api node --experimental-sqlite -e "const {DatabaseSync}=require('node:sqlite');const r=new DatabaseSync('/data/trypora.sqlite').prepare('SELECT email FROM users').all();console.log(r);process.exit(r.length===1&&r[0].email==='first@example.com'?0:1)"
           ls -l backups; test -f backups/before-restore-*.sqlite
           docker compose down -v

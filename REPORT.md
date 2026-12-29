@@ -1,4 +1,4 @@
-# GraceLink OTA and metasearch: delivery report
+# TryPora OTA and metasearch: delivery report
 
 ## 1. Stack and why
 
@@ -31,13 +31,13 @@ Every connector, built-in or admin-created, returns offers in this shape (`packa
 | Set by the engine | `id`, `category`, `provider_id`, `provider_name`, `display_price` / `display_currency` (converted to the traveller's currency), `alternatives` (other partners selling the same item) |
 | Flights | `airline`, `airline_name`, `flight_number`, `origin`, `destination`, `depart_at`, `arrive_at`, `duration` (min), `stops`, `stop_airports` (codes), `operated_by` (only when another airline flies than the one on the ticket), `return_depart_at`, `return_arrive_at`, `return_duration`, `return_stops`, `return_stop_airports`, `return_operated_by`, `return_flight_number`, `return_airline` and `return_airline_name` (only when another airline flies back), `cabin` |
 | Hotels | `hotel_name`, `stars` (0–5), `address`, `city`, `lat`, `lng`, `check_in`, `check_out`, `price_per_night` |
-| Own bookings | `own_booking` (`own_fare` for fares the GraceLink team enters, `rule` for partner flights the team can also ticket, plus an optional note), `baggage` |
-| Direct selling | `direct` (what the customer sees for a fare GraceLink sells itself: selling price, fare conditions, baggage, whether passports are needed). The supplier's own price and offer ID are kept server-side only and are never sent to the browser. |
+| Own bookings | `own_booking` (`own_fare` for fares the TryPora team enters, `rule` for partner flights the team can also ticket, plus an optional note), `baggage` |
+| Direct selling | `direct` (what the customer sees for a fare TryPora sells itself: selling price, fare conditions, baggage, whether passports are needed). The supplier's own price and offer ID are kept server-side only and are never sent to the browser. |
 | Cars, tours, insurance, eSIM, transfers, other | `location`, `duration_text`, `duration_max`, `price_basis` (`from` or `from_person` when the partner only gives a starting price), plus `address`/`city`/`lat`/`lng`/`duration` where relevant |
 
 A search request is normalized too (`SearchQuery`: category, trip type, origin, destination, dates, legs for multi-city, travellers, rooms, cabin, location, currency, locale, country). A response carries the offers, the per-partner status (ok, error, timeout, skipped, rate-limited, cached, with timings, and "searching" while results are still coming in) and, for multi-city, offers grouped by leg. For flights it also carries the colours of the airlines and the cities of the airports in it, for the boarding passes.
 
-Shared adapter interface (`packages/core/src/adapter.ts`), used by the generic connector, Duffel, LiteAPI, Viator and GraceLink's own fares alike: `search(query)` (it can hand on what it has found so far while the partner is still sending), `normalize(raw)`, `buildDeepLink(offer, click)`, `healthCheck()`, plus `allowedRedirectHosts()`. Direct selling add a second interface (`packages/core/src/booking/supplier.ts`): `getOffer`, `createOrder`, `getOrder`, `quoteCancel`, `confirmCancel`.
+Shared adapter interface (`packages/core/src/adapter.ts`), used by the generic connector, Duffel, LiteAPI, Viator and TryPora's own fares alike: `search(query)` (it can hand on what it has found so far while the partner is still sending), `normalize(raw)`, `buildDeepLink(offer, click)`, `healthCheck()`, plus `allowedRedirectHosts()`. Direct selling add a second interface (`packages/core/src/booking/supplier.ts`): `getOffer`, `createOrder`, `getOrder`, `quoteCancel`, `confirmCancel`.
 
 Booking records (`apps/api/migrations/0005_direct_sell.sql`): bookings (status, prices in pence, encrypted passengers, supplier order), payments (Stripe checkout and payment), invoices and credit notes (gap-free numbers), journal entries and lines (double-entry, one entry per business event), accounts (chart of accounts), booking events (history), and Stripe webhook events (handled once).
 
@@ -45,13 +45,13 @@ Duplicates are merged on airline + flight number + departure minute + route (+ r
 
 ## 3. Direct selling: what was built and what was assumed
 
-**Built:** GraceLink sells flights and hotels itself. Customers book on gracelinktravel.com, pay by card through Stripe, and GraceLink books through Duffel or LiteAPI (flights and hotels). Then the invoice is issued, the sale is posted to the books and a confirmation email goes out. The admin panel gained a sales overview, bookings with staff actions (retry, resolve, airline cancellation, refund, resend email, notes), invoices and credit notes, accounting (profit and loss, VAT, trial balance, journal, chart of accounts, CSV exports), selling setup (online booking switch, pricing rules with a live preview, company and VAT details, invoice settings), payments and booking suppliers. The admin also got a new look: grouped menu with icons, and a slide-in menu on phones.
+**Built:** TryPora sells flights and hotels itself. Customers book on trypora.example.invalid, pay by card through Stripe, and TryPora books through Duffel or LiteAPI (flights and hotels). Then the invoice is issued, the sale is posted to the books and a confirmation email goes out. The admin panel gained a sales overview, bookings with staff actions (retry, resolve, airline cancellation, refund, resend email, notes), invoices and credit notes, accounting (profit and loss, VAT, trial balance, journal, chart of accounts, CSV exports), selling setup (online booking switch, pricing rules with a live preview, company and VAT details, invoice settings), payments and booking suppliers. The admin also got a new look: grouped menu with icons, and a slide-in menu on phones.
 
 **Tested:** the whole flow, from search to Stripe payment to ticket, invoice and refund with a credit note, runs against fake Duffel, LiteAPI and Stripe services built from their published documentation (`DEV_BOOKING_MOCK`), in automated tests and in the browser. **No real Duffel, LiteAPI or Stripe account was used**, because none was available here. Do this first with a Duffel test token or LiteAPI sandbox key and Stripe test keys.
 
-**Tours (Viator, December 2026):** customers can book tours on GraceLink's own site with Viator's "Full Access + Booking Affiliate". It follows Viator's published API description, payment guide and certification rules. It is ready but switched off until Viator approves the account (README, "Viator as a booking supplier"). **Tested only against a fake Viator and a fake card form**, in automated tests and in the browser in English and Arabic. The first real check is a sandbox booking.
+**Tours (Viator, December 2026):** customers can book tours on TryPora's own site with Viator's "Full Access + Booking Affiliate". It follows Viator's published API description, payment guide and certification rules. It is ready but switched off until Viator approves the account (README, "Viator as a booking supplier"). **Tested only against a fake Viator and a fake card form**, in automated tests and in the browser in English and Arabic. The first real check is a sandbox booking.
 
-**"Send booking" instead of payment (December 2026):** until card payments go live, customers book without paying. The booking is saved with the travellers and, if they like, pictures of their passports, and "Send booking" sends its reference to GraceLink on WhatsApp. The team completes it in the admin panel, by ordering from the supplier with the saved details or by hand. Card payment is one choice away (Admin → Selling & pricing). Sites that never switched online booking on use this after the update.
+**"Send booking" instead of payment (December 2026):** until card payments go live, customers book without paying. The booking is saved with the travellers and, if they like, pictures of their passports, and "Send booking" sends its reference to TryPora on WhatsApp. The team completes it in the admin panel, by ordering from the supplier with the saved details or by hand. Card payment is one choice away (Admin → Selling & pricing). Sites that never switched online booking on use this after the update.
 
 **Duffel Stays (hotels, December 2026):** built from Duffel's published documentation and tested only against a fake Duffel. Duffel gives access to hotels on request, so a real check needs that access first.
 
@@ -59,7 +59,7 @@ Duplicates are merged on airline + flight number + departure minute + route (+ r
 
 | Topic | Assumption | How to change |
 |---|---|---|
-| Company | Grace Link Travel & Tourism Company Ltd., UK, base currency GBP, as you said the platform operates from the UK | Admin → Selling & pricing → Company |
+| Company | TryPora, UK, base currency GBP, as you said the platform operates from the UK | Admin → Selling & pricing → Company |
 | Payments | Stripe, through the UK company | Another gateway needs code: payments sit behind one module (`apps/api/src/stripe.ts`) |
 | VAT | Off by default; "margin includes VAT" available for the UK Tour Operators' Margin Scheme. Your accountant decides which applies | Admin → Selling & pricing → Company / VAT |
 | Suppliers | Duffel and LiteAPI (test modes work immediately) | Admin → Direct selling |
@@ -68,9 +68,9 @@ Duplicates are merged on airline + flight number + departure minute + route (+ r
 
 No Amadeus or Sabre endpoints were invented. Their entries on the Direct selling page list what each needs.
 
-**Cloudflare clean-up done:** deleted the test site (Pages project `gracelink-web`), the test backend (Worker `gracelink-api-staging`), its database (D1 `gracelink-staging`) and the `ota.gracelinktravel.com` link to it. Kept: the `gracelink-website` Worker that serves gracelinkgroup.com, and all DNS. The repository's test-server settings were removed too.
+**Cloudflare clean-up done:** deleted the test site (Pages project `trypora-web`), the test backend (Worker `trypora-api-staging`), its database (D1 `trypora-staging`) and the `ota.trypora.example.invalid` link to it. Kept: the `trypora-website` Worker that serves tryporagroup.com, and all DNS. The repository's test-server settings were removed too.
 
-**Not done yet, needs your go-ahead:** creating the production Worker, database and site on Cloudflare and pointing gracelinktravel.com at them. gracelinktravel.com currently shows a site hosted at Hostinger, which this would replace. The README section "Deployment" has the exact steps.
+**Not done yet, needs your go-ahead:** creating the production Worker, database and site on Cloudflare and pointing trypora.example.invalid at them. trypora.example.invalid currently shows a site hosted at Hostinger, which this would replace. The README section "Deployment" has the exact steps.
 
 ## 4. Travelpayouts: widgets in the partners section
 
@@ -90,7 +90,7 @@ What was tested: a real price-calendar widget in the protected frame looks the s
 | Item | Where | Action |
 |---|---|---|
 | D1 `database_id` | `apps/api/wrangler.jsonc` | Paste the ID from `wrangler d1 create` |
-| Site domain `gracelinktravel.com` | `PUBLIC_SITE_URL`, `SITE_URL` | Already set; add the domain to the Pages project when you switch from Hostinger |
+| Site domain `trypora.example.invalid` | `PUBLIC_SITE_URL`, `SITE_URL` | Already set; add the domain to the Pages project when you switch from Hostinger |
 | Duffel access token | Admin → Direct selling → Duffel | Test token first (`duffel_test_…`), live token and Duffel balance for real tickets |
 | LiteAPI key (booking) | Admin → Direct selling → LiteAPI | Sandbox key first (`sand_…`), then `prod_…` with a payment card saved at LiteAPI or a credit line |
 | LiteAPI Payment SDK key and commission | Direct selling → LiteAPI → "The customer pays LiteAPI" | Optional way to be paid without your own Stripe account. Key from LiteAPI's API keys page; flight commission needs to be switched on by LiteAPI |
@@ -112,7 +112,7 @@ What was tested: a real price-calendar widget in the protected frame looks the s
 | Airline logos from `pics.avs.io` | results and checkout pages | Commonly used Aviasales logo CDN; not formally documented |
 | Airline colours on the boarding passes | `packages/core/src/airlines.ts` | Set by eye for the well-known airlines, taken from the logo for the others; not official brand values. Logos and names belong to the airlines: if one objects, `x` in its line shows its name only |
 | `example-hotels.com` connector | `examples/connectors/` | Illustrative only; not a real partner |
-| WhatsApp number for GraceLink fares | Admin → GraceLink fares | Defaults to the contact WhatsApp number; set the number your booking team uses |
+| WhatsApp number for TryPora fares | Admin → TryPora fares | Defaults to the contact WhatsApp number; set the number your booking team uses |
 | LiteAPI API key, white-label domain, margin | Admin → Partners → LiteAPI | Enter key and domain; margin is set in LiteAPI's dashboard |
 | Viator API key | Admin → Partners → Viator | From an affiliate account. Request, login and fields follow their v2 documentation; not yet run with a real key |
 | GetYourGuide access token | Admin → Partners → GetYourGuide | Ask GetYourGuide for API access: their pages do not say clearly who gets it. Not yet run with a real token |
@@ -137,13 +137,13 @@ What was tested: a real price-calendar widget in the protected frame looks the s
 - **Screen sizes:** every public page and the admin panel were checked at 24 sizes, from 320-pixel phones to 4K and ultra-wide monitors, upright and sideways, in English and Arabic. This was done in a desktop browser set to those sizes, with the graphics worked out by the processor; it has not been seen on real phones or timed on a real graphics chip. On small phones (below about 390 × 844, and sideways) the home page's footer goes on a little below the edge of the screen.
 - **Take-off:** the flight into space after Search was checked from start to results in a desktop browser (flights, multi-city, hotels, English and Arabic, slow partners, refused searches, changing one's mind on the way), again with the graphics worked out by the processor. How smooth it is on a real phone has not been seen. Devices that are too slow for it, measured while the home page is open, go straight to the results.
 - Multi-city searches each leg separately and shows legs as tabs; partners that support true multi-city can be connected as generic connectors.
-- GraceLink fares (booked over WhatsApp) are shown as entered by the team, with no availability check, and a request is logged when the traveller presses the button, whether or not they then send the WhatsApp message. Own fares are kept separate from partner offers when results are merged, so the traveller always sees both.
+- TryPora fares (booked over WhatsApp) are shown as entered by the team, with no availability check, and a request is logged when the traveller presses the button, whether or not they then send the WhatsApp message. Own fares are kept separate from partner offers when results are merged, so the traveller always sees both.
 - **LiteAPI hotels** (example connector): unverified until a sandbox test: whether `iataCode` accepts city codes (`LON`) or only airports, and whether `guestNationality` is required (the docs disagree; the connector sends it). The hotel form sends child ages in the selected rooms. Bookings and margin do not arrive by postback (no webhook documented); they can be matched by the `CLICK_ID` custom tag in LiteAPI's booking list.
 - **KSA visa services**: requests (issue, extend, final exit) go to the team on WhatsApp. Visa **checks** use Tamreer, the API of Muqeem's Visa Validity Portal, built from "Tamreer REST Services – Integration Guide" v1.2 (sign-in with App ID/App Key, then `er/check` for residents' exit/re-entry visas and `visit/check` for visit visas; hosts `https://vv.muqeem.sa/api` and `/api/test`). Tested against a mock built from the guide's test data, not against Tamreer itself (no keys in this environment). Unconfirmed:
   - **Test sign-in:** a probe without keys showed only the production sign-in answering publicly, so test checks sign in there; this can be switched in the admin.
   - **Not-found answer:** the guide doesn't show it; `success: false` is treated as "not found".
   - **Token fields:** the guide spells them two ways (`expireIn`/`expiresIn`, `Id_token`/`id_token`); both are accepted.
-  - **Cost and terms:** each check is billed (published fees from SAR 3.00 to SAR 0.50 per check plus VAT, "subject to final approval"), and Tamreer names airlines and ground handlers as its users. Public checks are therefore off by default, limited per visitor, per number (6 a day) and per day. A visitor who gives two matching details sees every detail of the visa and can download or print a GraceLink report; an admin switch limits this to the decision, status, type and dates. The check log stores only the last 4 digits, and reports are not stored.
+  - **Cost and terms:** each check is billed (published fees from SAR 3.00 to SAR 0.50 per check plus VAT, "subject to final approval"), and Tamreer names airlines and ground handlers as its users. Public checks are therefore off by default, limited per visitor, per number (6 a day) and per day. A visitor who gives two matching details sees every detail of the visa and can download or print a TryPora report; an admin switch limits this to the decision, status, type and dates. The check log stores only the last 4 digits, and reports are not stored.
   - **Speed:** the time a check takes at Tamreer itself is not known here and cannot be changed by this platform. What was removed is everything around it: signing in and connecting now happen while the form is filled in, and the PDF is ready before it is asked for. The guide names neither a limit nor a price for signing in.
   - **Bot protection:** public checks use rate limits and a honeypot field; adding Cloudflare Turnstile would harden them further.
   - **Muqeem main API:** sold by Elm/Rabet for the sponsor's own passport operations; not used here.
@@ -153,7 +153,7 @@ What was tested: a real price-calendar widget in the protected frame looks the s
   - **Flight ages** are entered at search and checked against dates of birth at checkout. Ages 12–17 still use the adult category. Confirm supplier eligibility for those travellers before launch.
   - **LiteAPI live results:** built from LiteAPI's published documentation and tested only against a fake LiteAPI. How much sooner the first flights and hotels appear depends on how LiteAPI sends them; the log shows it for each search. Each time the server has been started, the first flight search and the first hotel search are sent both ways, to check that live results work.
   - **LiteAPI families** can select flight ages and hotel rooms. Verify real sandbox responses against the [Phase 2 checklist](PHASE2.md).
-  - **LiteAPI Payment SDK:** built from LiteAPI's published documentation and tested only against a fake LiteAPI and a fake card form. Make a sandbox booking, then one low-cost live booking. Unused card holds are released by LiteAPI/Stripe, not by GraceLink. When LiteAPI does not state the commission, it has to be entered in the books by hand from its payout report.
+  - **LiteAPI Payment SDK:** built from LiteAPI's published documentation and tested only against a fake LiteAPI and a fake card form. Make a sandbox booking, then one low-cost live booking. Unused card holds are released by LiteAPI/Stripe, not by TryPora. When LiteAPI does not state the commission, it has to be entered in the books by hand from its payout report.
   - **LiteAPI e-tickets:** ticket numbers are not listed by the API; the airline reference is shown instead.
   - **LiteAPI refunds:** the quote is an estimate until the cancellation is done. A cancellation still waiting for the airline shows its result after **Refresh**.
   - **Language:** fare rules, hotel rules and baggage text come from the supplier in English only.
@@ -186,6 +186,6 @@ These are suggestions to evaluate. Access rules, commission rates and API availa
 4. **Tours and transfers**: **Viator** (affiliate links: key without approval; booking on your own site: with their approval) and **GetYourGuide** are ready to connect in **Partners**; also the Klook affiliate program, and Kiwitaxi or similar airport-transfer partners.
 5. **eSIM**: Airalo's affiliate program; it suits the eSIM category already in the schema.
 
-For direct selling, the next suppliers to talk to are an Amadeus Enterprise or Sabre agreement (through a consolidator if GraceLink is not IATA-accredited), and a hotel supplier with a booking API so hotels can be sold directly too.
+For direct selling, the next suppliers to talk to are an Amadeus Enterprise or Sabre agreement (through a consolidator if TryPora is not IATA-accredited), and a hotel supplier with a booking API so hotels can be sold directly too.
 
 Each referral partner above can be added through **Admin → Partners → + Any other API**, without code, as long as the partner offers an HTTPS JSON or XML API; partners that only offer banners or widgets go in the partners section.

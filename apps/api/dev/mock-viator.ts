@@ -1,7 +1,7 @@
 /**
  * In-memory stand-in for Viator's Partner API v2, for tests and local development only.
  * Response shapes follow the published specification (https://docs.viator.com/partner-api/technical/)
- * for the fields GraceLink reads. Nothing here is a real tour.
+ * for the fields TryPora reads. Nothing here is a real tour.
  */
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 const fail = (status: number, code: string, message: string) => json({ code, message, timestamp: new Date().toISOString(), trackingId: 'MOCK:1' }, status);

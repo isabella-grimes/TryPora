@@ -1,4 +1,4 @@
-import { moonAt, moonPhase } from '@gracelink/core/moon';
+import { moonAt, moonPhase } from '@trypora/core/moon';
 
 /** The visitor's sky now (Sun, Moon and weather), shared by the home page's space scene and its sea. Kept up to date by Base.astro. */
 export interface Sky {

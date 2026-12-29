@@ -1,7 +1,7 @@
--- 1. Bookings the customer pays through the supplier (LiteAPI's Payment SDK) instead of GraceLink's own Stripe.
+-- 1. Bookings the customer pays through the supplier (LiteAPI's Payment SDK) instead of TryPora's own Stripe.
 ALTER TABLE bookings ADD COLUMN pay_mode TEXT NOT NULL DEFAULT 'own';   -- own | supplier
 ALTER TABLE bookings ADD COLUMN pay_session TEXT;                       -- JSON { prebook_id, transaction_id }: server only
-ALTER TABLE bookings ADD COLUMN commission_minor INTEGER;               -- what the supplier pays GraceLink, when it says so
+ALTER TABLE bookings ADD COLUMN commission_minor INTEGER;               -- what the supplier pays TryPora, when it says so
 INSERT OR IGNORE INTO accounts(code,name,type,system,created_at) VALUES
   ('1400','Commission receivable (LiteAPI)','asset',1,0),
   ('4200','Commission income','income',1,0);

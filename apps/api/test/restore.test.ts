@@ -51,8 +51,8 @@ esac
 
 interface Server { dir: string; file: string; env: () => string; docker: (...a: string[]) => Promise<void>; restore: (typed: string[], arg?: string) => Promise<{ code: number | null; out: string }>; rows: () => string[]; backups: () => string[] }
 /** A server of its own: .env, database, port. */
-async function server(key: string, people: string[], site = 'https://gracelinktravel.com', more = ''): Promise<Server> {
-  const dir = mkdtempSync(join(top, 's-')), file = join(dir, 'data', 'gracelink.sqlite');
+async function server(key: string, people: string[], site = 'https://trypora.example.invalid', more = ''): Promise<Server> {
+  const dir = mkdtempSync(join(top, 's-')), file = join(dir, 'data', 'trypora.sqlite');
   for (const d of ['bin', 'data', 'server']) mkdirSync(join(dir, d));
   writeFileSync(join(dir, 'bin', 'docker'), STAND_IN); chmodSync(join(dir, 'bin', 'docker'), 0o755);
   // two seconds between looks are for a real server; one that will never start need not be waited for
@@ -91,7 +91,7 @@ beforeAll(async () => {
   r2 = await fakeR2();
   const file = join(top, 'first-server.sqlite');
   await fill(file, KEY_A, ['ann@example.com', 'ben@example.com']);
-  const made = await makeBackup({ file, tmp: join(top, 'tmp'), place: r2.place, keys: lockKeysOf(recovery), encryptionKey: KEY_A, site: 'https://gracelinktravel.com', keepDays: 30 });
+  const made = await makeBackup({ file, tmp: join(top, 'tmp'), place: r2.place, keys: lockKeysOf(recovery), encryptionKey: KEY_A, site: 'https://trypora.example.invalid', keepDays: 30 });
   sealed = r2.files.get(made.key)!;
   r2.files.set(copyName(new Date('2030-01-01T00:00:00Z'), lockKeysOf(recovery).publicKey), sealed);
 });
@@ -113,7 +113,7 @@ describe.concurrent('restore.sh', () => {
     expect(s.rows()).toEqual(['ann@example.com', 'ben@example.com']);
     expect(count(s.file, 'sessions')).toBe(0);
     expect(setupOf(s.file).on).toBe(true); // the same website: its nightly backup goes on
-    expect(s.env()).toBe(`SITE_ADDRESS=x\nSETUP_TOKEN=setup\nIP_HASH_SALT=s\nPUBLIC_SITE_URL=https://gracelinktravel.com\nGEOIP=off\nENCRYPTION_KEY=${KEY_A}\n`);
+    expect(s.env()).toBe(`SITE_ADDRESS=x\nSETUP_TOKEN=setup\nIP_HASH_SALT=s\nPUBLIC_SITE_URL=https://trypora.example.invalid\nGEOIP=off\nENCRYPTION_KEY=${KEY_A}\n`);
     // what was there before is kept, with its own key
     const kept = s.backups();
     expect(kept).toEqual([expect.stringMatching(/^before-restore-\d{8}-\d{6}\.env$/), expect.stringMatching(/^before-restore-\d{8}-\d{6}\.sqlite$/)]);
@@ -128,7 +128,7 @@ describe.concurrent('restore.sh', () => {
     expect((await fetch(`http://127.0.0.1:${port}/api/health`)).status).toBe(200);
   }, 60_000);
 
-  it('puts everything back when GraceLink does not start with the copy', async () => {
+  it('puts everything back when TryPora does not start with the copy', async () => {
     const s = await make(KEY_B, ['new@example.com']), before = s.env();
     writeFileSync(join(s.dir, 'copy.glbackup'), sealed);
     writeFileSync(join(s.dir, 'break-start'), '');
@@ -180,8 +180,8 @@ describe.concurrent('restore.sh', () => {
       [[recovery], 'ok.glbackup', 'Stopped'],
       [['nonsense', newRecoveryKey(), newRecoveryKey()], 'ok.glbackup', `opens with the recovery key ${name}`],
       [[recovery], 'bent.glbackup', 'damaged or incomplete'],
-      [[recovery], 'other.txt', 'not a GraceLink backup'],
-      [['RESTORE'], 'newer.sqlite', 'newer version of GraceLink'],
+      [[recovery], 'other.txt', 'not a TryPora backup'],
+      [['RESTORE'], 'newer.sqlite', 'newer version of TryPora'],
     ];
     const [first, ...rest] = cases;
     const r = await s.restore(first[0], join(s.dir, first[1]));
@@ -213,7 +213,7 @@ describe.concurrent('restore.sh', () => {
 
 describe('choosing a copy', () => {
   it('has names that say when it was made and which key opens it', () => {
-    expect(copyName(new Date('2026-12-27T02:41:12Z'), lockKeysOf(recovery).publicKey)).toBe(`backups/gracelink-20261227-024112-${name}.glbackup`);
-    expect(R2.bucket).toBe('gracelink-backups');
+    expect(copyName(new Date('2026-12-27T02:41:12Z'), lockKeysOf(recovery).publicKey)).toBe(`backups/trypora-20261227-024112-${name}.glbackup`);
+    expect(R2.bucket).toBe('trypora-backups');
   });
 });

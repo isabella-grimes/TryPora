@@ -13,7 +13,7 @@ import { createEmailMock, MOCK_EMAIL } from '../dev/mock-cloudflare-email';
 import { holdClock } from './clock';
 import { pdfText } from './pdf-text';
 
-const env = { ENCRYPTION_KEY: Buffer.alloc(32, 5).toString('base64'), SETUP_TOKEN: 'setup-xyz', IP_HASH_SALT: 's', ENVIRONMENT: 'production', PUBLIC_SITE_URL: 'https://gracelinktravel.com' } as unknown as Env;
+const env = { ENCRYPTION_KEY: Buffer.alloc(32, 5).toString('base64'), SETUP_TOKEN: 'setup-xyz', IP_HASH_SALT: 's', ENVIRONMENT: 'production', PUBLIC_SITE_URL: 'https://trypora.example.invalid' } as unknown as Env;
 const db = new NodeDb(':memory:');
 const pending: Promise<unknown>[] = [];
 const ctx: AppContext = { db, cache: new MemoryCache(), env, defer: (p) => { pending.push(p); }, isDev: false };
@@ -58,18 +58,20 @@ async function book(email = 'adam@example.com', locale = 'en') {
   return (await db.first<{ id: string; ref: string }>('SELECT id, ref FROM bookings WHERE ref=?', r.json.ref))!;
 }
 const complete = (b: { id: string }) => call('POST', `/api/admin/bookings/${b.id}/request-complete`, { paid: '500.00', method: 'bank_transfer', cost: '430.00', reference: 'ABC123', tickets: ['125-1234567890'] });
-const SETUP = { enabled: true, accountId: MOCK_EMAIL.account, from: `bookings@${MOCK_EMAIL.domain}`, fromName: 'GraceLink Travel', replyTo: 'team@example.com', staffEmail: 'staff@example.com', customerRequest: true, staffAlerts: true, attachPapers: true };
+const SETUP = { enabled: true, accountId: MOCK_EMAIL.account, from: `bookings@${MOCK_EMAIL.domain}`, fromName: 'TryPora', replyTo: 'team@example.com', staffEmail: 'staff@example.com', customerRequest: true, staffAlerts: true, attachPapers: true };
 const save = (over: object = {}, token?: string, who = owner) => call('PUT', '/api/admin/mail', { setup: { ...SETUP, ...over }, ...(token ? { token } : {}) }, who);
 const to = (address: string) => cf.state.sent.filter((m) => m.to === address);
 const events = async (id: string) => (await db.all<{ message: string }>("SELECT message FROM booking_events WHERE booking_id=? AND type='email' ORDER BY id", id)).map((e) => e.message);
 const pdf = async (m: any, i: number) => (await pdfText(new Uint8Array(Buffer.from(m.attachments[i].content, 'base64')))).text;
 
 beforeAll(async () => {
-  await call('POST', '/api/admin/setup', { setupToken: 'setup-xyz', email: 'owner@gracelink.example', password: 'correct horse battery staple' }, null);
-  owner = await login('owner@gracelink.example', 'correct horse battery staple');
-  for (const role of ['manager', 'viewer'] as const) await call('POST', '/api/admin/users', { email: `${role}@gracelink.example`, role, password: `${role} password 123` });
-  manager = await login('manager@gracelink.example', 'manager password 123');
-  viewer = await login('viewer@gracelink.example', 'viewer password 123');
+  // Explicit synthetic test fixture. An unconfigured site has no phone or offices.
+  await db.run("INSERT OR REPLACE INTO content(key,locale,value,updated_at) VALUES('contacts','*',?,?)",JSON.stringify({brand:'TryPora',offices:[],whatsapp:'+966500000011'}),Date.now());
+  await call('POST', '/api/admin/setup', { setupToken: 'setup-xyz', email: 'owner@trypora.example', password: 'correct horse battery staple' }, null);
+  owner = await login('owner@trypora.example', 'correct horse battery staple');
+  for (const role of ['manager', 'viewer'] as const) await call('POST', '/api/admin/users', { email: `${role}@trypora.example`, role, password: `${role} password 123` });
+  manager = await login('manager@trypora.example', 'manager password 123');
+  viewer = await login('viewer@trypora.example', 'viewer password 123');
   await call('PUT', '/api/admin/connectors/duffel_main/secrets/access_token', { value: DUFFEL });
   await call('POST', '/api/admin/connectors/duffel_main/enabled', { enabled: true });
 });
@@ -77,7 +79,7 @@ beforeEach(async () => { cf.state.sent.length = 0; cf.state.down = false; cf.sta
 
 describe('before email is set up', () => {
   it('sends nothing, and bookings work', async () => {
-    expect((await call('GET', '/api/admin/mail')).json).toMatchObject({ via: null, server: false, token: null, domain: 'gracelinktravel.com', setup: { enabled: false } });
+    expect((await call('GET', '/api/admin/mail')).json).toMatchObject({ via: null, server: false, token: null, domain: 'trypora.example.invalid', setup: { enabled: false } });
     const b = await book();
     expect(cf.state.calls).toBe(0);
     expect(await events(b.id)).toEqual([]);
@@ -100,7 +102,7 @@ describe('the connection', () => {
   it('keeps the token encrypted and never gives it back', async () => {
     const r = await save({}, MOCK_EMAIL.token);
     expect(r.status, r.text).toBe(200);
-    expect(r.json).toMatchObject({ via: 'cloudflare', sender: 'bookings@gracelinktravel.com', staff: 'staff@example.com' });
+    expect(r.json).toMatchObject({ via: 'cloudflare', sender: 'bookings@trypora.example.invalid', staff: 'staff@example.com' });
     const row = await db.first<{ ciphertext: string }>("SELECT ciphertext FROM app_secrets WHERE name='cloudflare_email_token'");
     for (const text of [r.text, row!.ciphertext, JSON.stringify(await db.all('SELECT * FROM settings')), JSON.stringify(await db.all('SELECT * FROM audit_log'))]) expect(text).not.toContain(MOCK_EMAIL.token);
     expect((await db.all<{ action: string }>("SELECT action FROM audit_log WHERE action LIKE 'mail.%'")).map((x) => x.action)).toEqual(['mail.token_set', 'mail.setup_updated']);
@@ -121,7 +123,7 @@ describe('the connection', () => {
   it('sends a test email, and says in plain words why one was refused', async () => {
     expect((await call('POST', '/api/admin/mail/test', { to: 'owner@example.com' }, viewer)).status).toBe(403);
     expect((await call('POST', '/api/admin/mail/test', { to: 'owner@example.com' }, manager)).json).toEqual({ ok: true, status: 'sent' });
-    expect(cf.state.sent[0]).toMatchObject({ from: { address: 'bookings@gracelinktravel.com', name: 'GraceLink Travel' }, to: 'owner@example.com', reply_to: 'team@example.com' });
+    expect(cf.state.sent[0]).toMatchObject({ from: { address: 'bookings@trypora.example.invalid', name: 'TryPora' }, to: 'owner@example.com', reply_to: 'team@example.com' });
     expect((await call('POST', '/api/admin/mail/test', { to: 'later@example.com' })).json.status).toBe('queued');
     for (const [who, why] of [['bounce', 'probably does not exist'], ['blocked', 'Suppressions'], ['limit', 'limit for today'], ['busy', 'had a problem|Cloudflare']] as const) {
       const r = await call('POST', '/api/admin/mail/test', { to: `${who}@example.com` });
@@ -149,12 +151,12 @@ describe('a booking request', () => {
     expect(mail.subject).toBe(`We have your booking request ${b.ref}`);
     expect(mail.text).toContain('Nothing is booked or paid yet');
     expect(mail.text).toContain('This is a test booking');
-    expect(mail.text).toMatch(new RegExp(`https://wa\\.me/966536652276\\?text=\\S*${b.ref}`));
-    expect(mail.html).toContain(`href="https://gracelinktravel.com/booking/?ref=${b.ref}"`);
-    expect(mail.html).toContain('Grace Link Travel &amp; Tourism Company Ltd.');
+    expect(mail.text).toMatch(new RegExp(`https://wa\\.me/966500000011\\?text=\\S*${b.ref}`));
+    expect(mail.html).toContain(`href="https://trypora.example.invalid/booking/?ref=${b.ref}"`);
+    expect(mail.html).toContain('TryPora');
     const [staff] = to('staff@example.com');
     expect(staff.subject).toBe(`New booking request ${b.ref}`);
-    expect(staff.text).toContain(`https://gracelinktravel.com/admin/#/bookings/${b.id}`);
+    expect(staff.text).toContain(`https://trypora.example.invalid/admin/#/bookings/${b.id}`);
     expect(staff.text).not.toMatch(/Khan|adam@|P1234567|\+447/);
     expect(await events(b.id)).toEqual(['Request email sent']);
   });
@@ -163,7 +165,7 @@ describe('a booking request', () => {
     const [mail] = to('layla@example.com');
     expect(mail.subject).toContain('استلمنا طلب الحجز');
     expect(mail.html).toContain('dir="rtl"');
-    expect(mail.text).toContain(`https://gracelinktravel.com/ar/booking/?ref=${b.ref}`);
+    expect(mail.text).toContain(`https://trypora.example.invalid/ar/booking/?ref=${b.ref}`);
     expect(mail.text).not.toMatch(/Nothing is booked|View your|passenger/);
     expect(mail.text).toContain('المسافرون: 1');
     expect(mail.subject).toBe(`استلمنا طلب الحجز ${b.ref}`);
@@ -251,7 +253,7 @@ describe('an email written by staff', () => {
     expect((await events(b.id)).at(-1)).toContain('Email to the customer: Your trip to Jeddah');
     const person = (await db.first<{ id: string }>("SELECT id FROM crm_contacts WHERE email_key='customer@example.com'"))!;
     const d = (await call('GET', `/api/admin/crm/contacts/${person.id}`)).json;
-    expect(d.activities[0]).toMatchObject({ kind: 'email', created_by: 'manager@gracelink.example', text: expect.stringContaining('copy of your visa') });
+    expect(d.activities[0]).toMatchObject({ kind: 'email', created_by: 'manager@trypora.example', text: expect.stringContaining('copy of your visa') });
     expect((await send({ contact_id: person.id })).json.ok).toBe(true);
     expect(to('customer@example.com')).toHaveLength(2);
     // forgetting the person also removes them from the sending log
@@ -295,7 +297,7 @@ describe('without Cloudflare', () => {
     const spy = vi.spyOn(nodemailer, 'createTransport').mockReturnValueOnce(real as any);
     const smtp = smtpBinding({ SMTP_HOST: 'example.org', EMAIL_FROM: 'a@example.org' })!;
     const content = Buffer.from('%PDF-1.7 test').toString('base64');
-    const raw = String(((await smtp.send({ from: { email: 'a@example.org', name: 'GraceLink' }, to: 'b@example.org', subject: 'Papers', text: 'Hello', html: '<p>Hello</p>', replyTo: 'team@example.org', attachments: [{ filename: 'invoice.pdf', content, type: 'application/pdf', disposition: 'attachment' }] })) as any).message);
+    const raw = String(((await smtp.send({ from: { email: 'a@example.org', name: 'TryPora' }, to: 'b@example.org', subject: 'Papers', text: 'Hello', html: '<p>Hello</p>', replyTo: 'team@example.org', attachments: [{ filename: 'invoice.pdf', content, type: 'application/pdf', disposition: 'attachment' }] })) as any).message);
     expect(raw).toMatch(/^Reply-To: team@example\.org\r?$/m);
     expect(raw).toContain('filename=invoice.pdf');
     expect(raw).toContain(content);

@@ -13,7 +13,7 @@ if (process.env.CF_PAGES === '1' && process.env.CF_PAGES_BRANCH && process.env.C
 
 // Static output for Cloudflare Pages. Route/destination pages are pre-rendered at build time.
 export default defineConfig({
-  site: process.env.SITE_URL || 'https://trypora.invalid',
+  site: process.env.SITE_URL || 'https://trypora.example.invalid',
   output: 'static',
   devToolbar: { enabled: false },
   trailingSlash: 'ignore',

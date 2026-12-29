@@ -28,8 +28,8 @@ const soon = (d: number) => new Date(Date.now() + d * 86400_000).toISOString();
 
 describe('LiteAPI helpers', () => {
   it('splits international numbers into calling code and number', () => {
-    expect(splitPhone('+447350490078')).toEqual({ code: '44', number: '7350490078' });
-    expect(splitPhone('+966536652276')).toEqual({ code: '966', number: '536652276' });
+    expect(splitPhone('+447700900011')).toEqual({ code: '44', number: '7700900011' });
+    expect(splitPhone('+966500000011')).toEqual({ code: '966', number: '500000011' });
     expect(splitPhone('+12025550123')).toEqual({ code: '1', number: '2025550123' });
     expect(splitPhone('+971501234567')).toEqual({ code: '971', number: '501234567' });
     expect(splitPhone('+923001234567')).toEqual({ code: '92', number: '3001234567' });
@@ -107,7 +107,7 @@ describe('LiteAPI flights', () => {
     await expect(flights().getOffer('../x y', fake({}).ctx)).rejects.toBeInstanceOf(SupplierRefusedError);
   });
 
-  const input = { supplier_offer_id: 'abc', amount_minor: 42050, currency: 'GBP', reference: 'GLTEST', contact: { email: 'a@b.co', phone: '+447350490078' }, passengers: [{ type: 'adult', title: 'dr', given_name: 'A', family_name: 'B', gender: 'f', born_on: '1990-01-01', nationality: 'GB', supplier_passenger_id: '1' }] } as any;
+  const input = { supplier_offer_id: 'abc', amount_minor: 42050, currency: 'GBP', reference: 'GLTEST', contact: { email: 'a@b.co', phone: '+447700900011' }, passengers: [{ type: 'adult', title: 'dr', given_name: 'A', family_name: 'B', gender: 'f', born_on: '1990-01-01', nationality: 'GB', supplier_passenger_id: '1' }] } as any;
   const pre = (o: object = {}) => ({ data: [{ prebookId: 'pb-1', price: 420.5, currency: 'GBP', paymentTypes: ['ACC_CREDIT_CARD'], ...o }] });
   const ok = { status: 201, body: { data: [{ booking: { bookingId: 'b-1', bookingRef: 'FH-1', status: 'CONFIRMED', airlineLocators: [{ airlinePnr: 'ABC123' }], pricing: { totalAmount: { amount: 420.5, currency: 'GBP' } } } }] } };
 

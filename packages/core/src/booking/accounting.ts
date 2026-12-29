@@ -25,7 +25,7 @@ export const DEFAULT_ACCOUNTS: Account[] = [
   { code: '2300', name: 'Suppliers payable', type: 'liability', system: true },
   { code: '3000', name: "Owner's equity", type: 'equity', system: true },
   { code: '4000', name: 'Sales: travel (supplier price passed through)', type: 'income', system: true },
-  { code: '4100', name: 'Sales: GraceLink margin and fees (net of VAT)', type: 'income', system: true },
+  { code: '4100', name: 'Sales: TryPora margin and fees (net of VAT)', type: 'income', system: true },
   { code: '4200', name: 'Commission income', type: 'income', system: true },
   { code: '4900', name: 'Sales refunds', type: 'income', system: true },
   { code: '5000', name: 'Cost of travel sold', type: 'expense', system: true },
@@ -99,7 +99,7 @@ export function saleEntry(date: string, a: SaleAmounts, ref: { booking_id: strin
   });
 }
 
-/** Supplier charged GraceLink: from a prepaid balance (Duffel), or on GraceLink's card or credit line (LiteAPI). */
+/** Supplier charged TryPora: from a prepaid balance (Duffel), or on TryPora's card or credit line (LiteAPI). */
 export function costEntry(date: string, amount: number, currency: string, ref: { booking_id: string; memo: string; prepaid?: boolean }): JournalEntry {
   return clean({ date, kind: 'cost', memo: ref.memo, booking_id: ref.booking_id, lines: [dr('5000', amount, currency, 'Travel cost'), cr(ref.prepaid === false ? '2300' : '1300', amount, currency)] });
 }
@@ -109,7 +109,7 @@ export function feeEntry(date: string, amount: number, currency: string, ref: { 
   return clean({ date, kind: 'fee', memo: ref.memo, booking_id: ref.booking_id, lines: [dr('5100', amount, currency, 'Card fee'), cr('1100', amount, currency)] });
 }
 
-/** The customer paid the supplier, which owes GraceLink its commission (`back`: the booking was cancelled). */
+/** The customer paid the supplier, which owes TryPora its commission (`back`: the booking was cancelled). */
 export function commissionEntry(date: string, amount: number, currency: string, ref: { booking_id: string; memo: string }, back = false): JournalEntry {
   const lines = back ? [dr('4200', amount, currency, 'Commission cancelled'), cr('1400', amount, currency)] : [dr('1400', amount, currency, 'Commission due'), cr('4200', amount, currency)];
   return clean({ date, kind: back ? 'refund' : 'sale', memo: ref.memo, booking_id: ref.booking_id, lines });
@@ -123,7 +123,7 @@ export function refundEntry(date: string, amount: number, vat: number, currency:
   });
 }
 
-/** Supplier refunded GraceLink: back to the prepaid balance, or off what is owed on the card or credit line. */
+/** Supplier refunded TryPora: back to the prepaid balance, or off what is owed on the card or credit line. */
 export function supplierRefundEntry(date: string, amount: number, currency: string, ref: { booking_id: string; memo: string; prepaid?: boolean }): JournalEntry {
   return clean({ date, kind: 'supplier_refund', memo: ref.memo, booking_id: ref.booking_id, lines: [dr(ref.prepaid === false ? '2300' : '1300', amount, currency, 'Supplier refund'), cr('5000', amount, currency)] });
 }

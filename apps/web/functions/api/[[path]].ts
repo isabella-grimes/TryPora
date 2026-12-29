@@ -1,7 +1,7 @@
 /**
- * Cloudflare Pages Function: proxies /api/* to the GraceLink API Worker through a service binding.
+ * Cloudflare Pages Function: proxies /api/* to the TryPora API Worker through a service binding.
  * This keeps the API same-origin with the site (SameSite=Strict admin cookies, no CORS).
- * Bind it in the Pages project: Settings → Functions → Service bindings → API = gracelink-api
+ * Bind it in the Pages project: Settings → Functions → Service bindings → API = trypora-api
  * (or via wrangler.toml in this folder).
  */
 interface Env { API: Fetcher }

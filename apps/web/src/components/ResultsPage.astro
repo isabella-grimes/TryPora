@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import SearchForm from './SearchForm.astro';
-import { makeT, type Locale } from '../lib/i18n';
+import { makeT, localePath, type Locale } from '../lib/i18n';
 import { getContent } from '../lib/build-data';
 import { tabIcon } from '../lib/tab-icons';
 import '../styles/pass.css';
@@ -49,6 +49,8 @@ const t = makeT(locale, content.translations?.[locale] || {});
         <button type="button" data-sort="cheapest" aria-pressed="false">{t('results.sort.cheapest')}<small></small></button>
         <button type="button" data-sort="fastest" aria-pressed="false" data-sort-fastest>{t('results.sort.fastest')}<small></small></button>
       </div>
+      {import.meta.env.PUBLIC_TRYPORA_STUDIO==='1' && <a class="studio-result" data-open-studio href={localePath(locale,'/studio/')}>{locale==='ar'?'قارن أسعار الموردين واختبر الحجز':'Compare suppliers and try sandbox checkout'}</a>}
+      <div class="trip-tools" data-trip-actions></div>
       <div class="active-filters" data-active-filters hidden></div>
       <div data-list tabindex="-1"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
       <div class="providers" data-providers></div>
@@ -58,6 +60,12 @@ const t = makeT(locale, content.translations?.[locale] || {});
   <script>
     import { initResults } from '../scripts/results';
     initResults();
+    const link=document.querySelector<HTMLAnchorElement>('[data-open-studio]');
+    if(link) {
+      const params=new URLSearchParams(location.search);
+      if((params.get('category')||'flights')!=='flights'||params.get('trip')==='multi')link.hidden=true;
+      else link.search=location.search;
+    }
   </script>
 </Base>
 

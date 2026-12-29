@@ -5,7 +5,7 @@ afterEach(()=>vi.unstubAllGlobals());
 it('requires opt-in, redacts URL and category, and excludes production and admin',()=>{
   const send = vi.fn().mockResolvedValue({});
   const pref = new Map();
-  const location = {hostname:'preview.example',pathname:'/ar/booking/ref-secret',search:'?email=secret'};
+  const location = {hostname:'trypora.frosty-hinny-4806.chatgpt.site',pathname:'/ar/booking/ref-secret',search:'?email=secret'};
   vi.stubGlobal('location', location);
   vi.stubGlobal('fetch', send);
   vi.stubGlobal('localStorage',{getItem:(k:string)=>pref.get(k)});
@@ -23,10 +23,11 @@ it('requires opt-in, redacts URL and category, and excludes production and admin
   location.pathname='/admin/';
   track('$pageview');
   location.pathname='/';
-  location.hostname='www.gracelinktravel.com';
+  location.hostname='unrelated.example';
   track('$pageview');
-  location.hostname='preview.example';
+  location.hostname='trypora.frosty-hinny-4806.chatgpt.site';
   pref.clear();
   track('$pageview');
   expect(send).toHaveBeenCalledTimes(1);
 });
+

@@ -3,7 +3,7 @@
  * result shows, so that it is there when somebody presses the button), Print Report and the report as it will look.
  * Used on the visa page and in the admin panel. The details stay in this page's memory and are gone when it is closed.
  */
-import type { VisaReport } from '@gracelink/core';
+import type { VisaReport } from '@trypora/core';
 
 type Lang = 'en' | 'ar';
 const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -29,7 +29,7 @@ const advice = (r: VisaReport, line: (w: { en: string; ar: string }) => string) 
 /** One A4 sheet, English and Arabic side by side, whatever the language of the page. */
 export function sheet(r: VisaReport): string {
   return `<div class="sheet" lang="en"><div class="sheet-frame">
-    <div class="sheet-top"><div class="sheet-logo"><img src="/brand/mark-blue.webp" width="294" height="192" alt=""><img src="/brand/wordmark-blue-tag.webp" width="480" height="123" alt="GraceLink Travel &amp; Tourism"></div>
+    <div class="sheet-top"><div class="sheet-logo"><img src="/brand/trypora-mark.webp" width="294" height="192" alt=""><img src="/brand/wordmark-blue-tag.webp" width="480" height="123" alt="TryPora"></div>
       <div class="sheet-name"><p>${esc(r.title.en)}</p>${ar(r.title.ar, 'p')}</div></div>
     <div class="sheet-when"><p>Reference: ${esc(r.reference)}</p><div><p>${esc(r.checked.en)}</p>${ar(r.checked.ar, 'p')}</div></div>
     ${r.test ? `<p class="sheet-test">${both(r.test)}</p>` : ''}
@@ -37,7 +37,7 @@ export function sheet(r: VisaReport): string {
     ${advice(r, (w) => `<span>${esc(w.en)}</span>${ar(w.ar)}`)}
     <div class="sheet-rows">${r.rows.map((x) => `<div><span>${esc(x.label.en)}</span><strong>${both(x.value)}</strong>${ar(x.label.ar)}</div>`).join('')}</div>
     <div class="sheet-notes">${r.notes.map((n) => `<div><p>${esc(n.en)}</p>${ar(n.ar, 'p')}</div>`).join('')}</div>
-    <div class="sheet-foot"><p><span>GraceLink Travel &amp; Tourism</span><span>${esc(r.website)}</span></p>${r.offices.map((o) => `<p>${esc(o.name.en)}: ${esc(o.phones.join(', '))}</p>`).join('')}</div>
+    <div class="sheet-foot"><p><span>TryPora</span><span>${esc(r.website)}</span></p>${r.offices.map((o) => `<p>${esc(o.name.en)}: ${esc(o.phones.join(', '))}</p>`).join('')}</div>
   </div></div>`;
 }
 
@@ -79,7 +79,7 @@ export function showReport(el: HTMLElement, { report: r, code }: { report: VisaR
       const file = (await pdf) ?? await get();
       pdf = Promise.resolve(file);
       const href = URL.createObjectURL(file);
-      const a = Object.assign(document.createElement('a'), { href, download: `GraceLink-visa-report-${r.reference}.pdf` });
+      const a = Object.assign(document.createElement('a'), { href, download: `TryPora-visa-report-${r.reference}.pdf` });
       document.body.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(href), 60_000);
     } catch (e) {

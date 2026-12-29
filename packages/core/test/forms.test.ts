@@ -7,7 +7,7 @@ const words = (s: z.ZodType, v: unknown) => { const r = s.safeParse(v); return r
 describe('defaults inside groups', () => {
   it('an empty selling setup has every default, also those inside its groups', () => {
     const s = SellSetupSchema.parse({});
-    expect(s.company.legalName).toBe('Grace Link Travel & Tourism Company Ltd.');
+    expect(s.company.legalName).toBe('TryPora');
     expect(s.defaultMarkup).toEqual({ percent: 0, fixed: 0, perPassenger: 0, minMarkup: 0, maxMarkup: 0 });
     expect(s.vat).toMatchObject({ treatment: 'none', rate: 20 });
     expect(s.invoices.prefix).toBe('GLT');

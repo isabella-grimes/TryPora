@@ -14,7 +14,7 @@ import { holdClock } from './clock';
 import { pdfText } from './pdf-text';
 
 const KEY = Buffer.alloc(32, 3).toString('base64');
-const env = { ENCRYPTION_KEY: KEY, SETUP_TOKEN: 'setup-xyz', IP_HASH_SALT: 's', ENVIRONMENT: 'production', PUBLIC_SITE_URL: 'https://gracelink.example' } as unknown as Env;
+const env = { ENCRYPTION_KEY: KEY, SETUP_TOKEN: 'setup-xyz', IP_HASH_SALT: 's', ENVIRONMENT: 'production', PUBLIC_SITE_URL: 'https://trypora.example' } as unknown as Env;
 const db = new NodeDb(':memory:');
 const pending: Promise<unknown>[] = [];
 const ctx: AppContext = { db, cache: new MemoryCache(), env, defer: (p) => { pending.push(p); }, isDev: false };
@@ -79,11 +79,13 @@ const picture = (b: { ref: string; token: string }, passenger: unknown, data: Ui
 };
 
 beforeAll(async () => {
+  // Explicit synthetic test fixture. An unconfigured site has no phone or offices.
+  await db.run("INSERT OR REPLACE INTO content(key,locale,value,updated_at) VALUES('contacts','*',?,?)",JSON.stringify({brand:'TryPora',offices:[],whatsapp:'+966500000011'}),Date.now());
   const PW = 'correct horse battery staple';
-  await call('POST', '/api/admin/setup', { setupToken: 'setup-xyz', email: 'owner@gracelink.example', password: PW }, null);
-  owner = await login('owner@gracelink.example', PW);
-  await call('POST', '/api/admin/users', { email: 'viewer@gracelink.example', password: PW, role: 'viewer' });
-  viewer = await login('viewer@gracelink.example', PW);
+  await call('POST', '/api/admin/setup', { setupToken: 'setup-xyz', email: 'owner@trypora.example', password: PW }, null);
+  owner = await login('owner@trypora.example', PW);
+  await call('POST', '/api/admin/users', { email: 'viewer@trypora.example', password: PW, role: 'viewer' });
+  viewer = await login('viewer@trypora.example', PW);
 });
 
 describe('Duffel is switched on for flights and hotels', () => {
@@ -131,7 +133,7 @@ describe('Send booking instead of payment', () => {
     const p = await look(b);
     expect(p).toMatchObject({ status: 'requested', request: true, sent: false, test_mode: true, invoice: null, airline_ref: null });
     const url = new URL(p.whatsapp_url), text = url.searchParams.get('text')!;
-    expect(url.origin + url.pathname).toBe('https://wa.me/966536652276');
+    expect(url.origin + url.pathname).toBe('https://wa.me/966500000011');
     expect(text).toContain(b.ref);
     expect(text).toContain('LHR → JED');
     expect(text).toContain('Adam Khan');
@@ -270,7 +272,7 @@ describe('Send booking instead of payment', () => {
     expect(price).toMatchObject({ amount_minor: 42700, currency: 'GBP', room: 'Standard Room · Room only' });
     expect((await act(b, 'request-order', { paid: '469.70', method: 'card_terminal', cost_minor: price.amount_minor })).json.result).toEqual({ status: 'confirmed' });
     const sent = mock.state.calls.filter((c) => c.path === '/duffel/stays/bookings' && c.method === 'POST').at(-1)!.body;
-    expect(sent).toMatchObject({ guests: [{ given_name: 'Sara', family_name: 'Khan' }], email: contact.email, phone_number: contact.phone, metadata: { gracelink_ref: b.ref } });
+    expect(sent).toMatchObject({ guests: [{ given_name: 'Sara', family_name: 'Khan' }], email: contact.email, phone_number: contact.phone, metadata: { trypora_ref: b.ref } });
     const done = await look(b);
     expect(done).toMatchObject({ status: 'confirmed' });
     expect(done.conditions[0]).toBe('How to get into your room: Collect the key at the front desk.');

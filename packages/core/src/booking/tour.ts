@@ -1,5 +1,5 @@
 /**
- * Tours booked on GraceLink's own page: what a tour looks like, who may travel, and which questions
+ * Tours booked on TryPora's own page: what a tour looks like, who may travel, and which questions
  * the operator needs answered. Plain functions without dependencies: the page uses them to build its
  * form and the server uses the same ones to check it again.
  *

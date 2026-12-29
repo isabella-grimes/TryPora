@@ -2,7 +2,7 @@
  * Platform-wide secrets that do not belong to a connector (Stripe keys, Tamreer keys). AES-256-GCM
  * encrypted in app_secrets; only the masked hint is ever returned to the admin panel.
  */
-import { maskValue } from '@gracelink/core';
+import { maskValue } from '@trypora/core';
 import type { AppContext, Db } from './platform';
 import { decryptSecret, encryptSecret } from './security';
 import { now } from './repo';

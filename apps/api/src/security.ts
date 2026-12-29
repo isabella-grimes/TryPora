@@ -1,5 +1,5 @@
 /** Encryption at rest, password hashing, tokens. WebCrypto only (Workers + Node). */
-import { fromBase64, sha256Hex, toBase64 } from '@gracelink/core';
+import { fromBase64, sha256Hex, toBase64 } from '@trypora/core';
 
 const enc = new TextEncoder();
 const dec = new TextDecoder();

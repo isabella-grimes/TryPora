@@ -2,19 +2,20 @@
 /**
  * One partner widget, shown in a frame in the home page's partners section (components/PartnersTrain.astro) and in the
  * admin's preview. The frame is sandboxed, in the iframe tag and again in this path's Content-Security-Policy
- * (public/_headers and deploy/server/Caddyfile): the partner's script has no access to GraceLink's pages, cookies or
+ * (public/_headers and deploy/server/Caddyfile): the partner's script has no access to TryPora's pages, cookies or
  * admin session. Only Travelpayouts' own scripts are loaded, whatever the address asks for.
  *
  * The script stands in the page itself: a sandboxed page may not load the site's own module files.
  *
  * /partner-widget/#https%3A%2F%2Ftpwgt.com%2Fcontent%3F…
  */
-import { WIDGET_HOST } from '@gracelink/core/partner-widgets';
+import { WIDGET_HOST } from '@trypora/core/partner-widgets';
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
+    {import.meta.env.PUBLIC_TRYPORA_PREVIEW === "1" && <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'none'; img-src 'self' data:" />}
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <title>Partner</title>

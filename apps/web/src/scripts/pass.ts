@@ -4,7 +4,7 @@
  * The colours and the city names come with the search results (packages/core: airlines.ts, cities.ts).
  * The checkout and the booking page show the airline and the flights with the same parts.
  */
-import type { NormalizedOffer, SearchResponse } from '@gracelink/core/schema';
+import type { NormalizedOffer, SearchResponse } from '@trypora/core/schema';
 import { dateLabel, duration, esc, logoUrl, t, timeOf } from './common';
 
 type Details = Pick<SearchResponse, 'airlines' | 'cities'>;
@@ -12,7 +12,7 @@ type Details = Pick<SearchResponse, 'airlines' | 'cities'>;
 /** the airliner of the search box's flights button (lib/tab-icons.ts) */
 const PLANE = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>';
 
-/** The airline's colours, for everything inside; without them the styles use GraceLink's. */
+/** The airline's colours, for everything inside; without them the styles use TryPora's. */
 export function airlineColours(airlines: Details['airlines'], code = '') {
   const look = airlines?.[code];
   return look ? `--air:${look.color};--air-ink:${look.ink};--air2:${look.accent}` : '';

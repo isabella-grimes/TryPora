@@ -6,7 +6,7 @@
 import { lookup as dnsLookup, type LookupAddress } from 'node:dns';
 import type { Socket } from 'node:net';
 import { Agent, buildConnector } from 'undici';
-import { isPrivateAddress } from '@gracelink/core';
+import { isPrivateAddress } from '@trypora/core';
 
 /** how long a connection opened ahead waits for its request */
 const SPARE_MS = 25_000;

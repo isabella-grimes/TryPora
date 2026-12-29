@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { sign } from '../server/backup/r2';
 
-export const R2 = { id: '0123456789abcdef0123456789abcdef', secret: 'ab'.repeat(32), bucket: 'gracelink-backups', account: 'f'.repeat(32) };
+export const R2 = { id: '0123456789abcdef0123456789abcdef', secret: 'ab'.repeat(32), bucket: 'trypora-backups', account: 'f'.repeat(32) };
 export const R2_ADDRESS = `https://${R2.account}.eu.r2.cloudflarestorage.com`;
 
 export async function fakeR2() {

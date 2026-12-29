@@ -59,8 +59,8 @@ describe('Tamreer helpers (integration guide v1.2)', () => {
 
   it('puts the check of a resident into a report: every detail, in order, in both languages', () => {
     const data = { iqamaNumber: '2000000001', visaNumber: '10002', fullName: 'AHMED OMAR', status: { ar: 'سارية', en: 'Active', code: '2' }, passportNumber: 'AA1234561', type: null, duration: 1, returnBeforeGre: '2030-07-21', returnBeforeHij: 14520301, insideKingdom: false, issueDateGre: '2030-01-22', issueDateHij: 14510917, birthDateGre: '1999-01-02', birthDateHij: 14190914, iqamaExpiryGre: '2030-12-28', iqamaExpiryHij: null, premium: true };
-    const r = visaReport(normalizeTamreer('er', { success: true, message: null, permittedToEnter: true, data }), { reference: 'VC1', at: Date.UTC(2026, 11, 25, 21, 30), test: false, offices: [{ name: { en: 'UK', ar: 'بريطانيا' }, phones: ['+44 1'] }, { name: { en: 'Empty', ar: '' }, phones: [] }], website: 'https://gracelinktravel.com/' });
-    expect(r).toMatchObject({ kind: 'er', reference: 'VC1', permitted: true, verdict: { en: 'Permitted to Enter' }, test: null, website: 'gracelinktravel.com' });
+    const r = visaReport(normalizeTamreer('er', { success: true, message: null, permittedToEnter: true, data }), { reference: 'VC1', at: Date.UTC(2026, 11, 25, 21, 30), test: false, offices: [{ name: { en: 'UK', ar: 'بريطانيا' }, phones: ['+44 1'] }, { name: { en: 'Empty', ar: '' }, phones: [] }], website: 'https://trypora.example.invalid/' });
+    expect(r).toMatchObject({ kind: 'er', reference: 'VC1', permitted: true, verdict: { en: 'Permitted to Enter' }, test: null, website: 'trypora.example.invalid' });
     expect(r.rows.map((x) => `${x.label.en}: ${x.value.en}`)).toEqual(['Iqama Number: 2000000001', 'Visa Number: 10002', 'Full Name: AHMED OMAR', 'Passport Number: AA1234561', 'Duration: 1 day', 'Return Before Gre: 2030-07-21', 'Return Before Hij: 1452-03-01', 'Inside Kingdom: No', 'Issue Date Gre: 2030-01-22', 'Issue Date Hij: 1451-09-17', 'Birth Date Gre: 1999-01-02', 'Birth Date Hij: 1419-09-14', 'Iqama Expiry Gre: 2030-12-28', 'Iqama Expiry Hij: –', 'Premium: Yes', 'Visa Status: Active']);
     expect(r.rows.every((x) => x.label.ar && x.value.ar)).toBe(true);
     expect(r.checked.en).toContain('26 December 2026'); // half past midnight in Riyadh
@@ -117,7 +117,7 @@ describe('Tamreer helpers (integration guide v1.2)', () => {
 
     it('asks for help with the reference and the decision only', () => {
       const r = visaReport(normalizeTamreer('er', { success: true, permittedToEnter: false, data: { fullName: 'AHMED OMAR', passportNumber: 'AA1234567', iqamaNumber: '2000000000' } }), { reference: 'VC1', at, test: false });
-      expect(reportHelpMessage(r, 'en')).toBe('Hello GraceLink Travel, I need help with my visa check.\nResult: Not Permitted to Enter\nReference: VC1');
+      expect(reportHelpMessage(r, 'en')).toBe('Hello TryPora, I need help with my visa check.\nResult: Not Permitted to Enter\nReference: VC1');
       expect(reportHelpMessage(r, 'ar')).toContain('VC1');
     });
   });

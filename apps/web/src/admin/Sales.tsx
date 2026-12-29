@@ -20,7 +20,7 @@ export function SalesOverview() {
   return (
     <div>
       <header class="ph">
-        <div><h1>Sales</h1><p class="muted">Flights and hotels GraceLink sold itself (paid by card on the site, or to your team). Affiliate clicks and commission are under Revenue &amp; analytics.</p></div>
+        <div><h1>Sales</h1><p class="muted">Flights and hotels TryPora sold itself (paid by card on the site, or to your team). Affiliate clicks and commission are under Revenue &amp; analytics.</p></div>
         <ModeSwitch mode={mode} set={setMode} n={modes} />
       </header>
       <TestNote mode={mode} />

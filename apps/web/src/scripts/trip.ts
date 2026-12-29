@@ -1,5 +1,5 @@
 /** What the checkout, the tour page and the booking page have in common: the trip as people booked it, and its booking. */
-import type { NormalizedOffer, SearchResponse } from '@gracelink/core/schema';
+import type { NormalizedOffer, SearchResponse } from '@trypora/core/schema';
 import { api, dateLabel, duration, esc, listed, localeHref, moneyAs, t, timeOf } from './common';
 import { airlineHtml, byHtml, flightsOf, numberHtml, otherBack, stopsText, type Flight } from './pass';
 import { cancelBadge, payAtHotel } from './stay';

@@ -8,7 +8,7 @@ import { join } from 'node:path';
 const email = (process.argv[2] || '').trim().toLowerCase();
 if (!email) { console.error('Which email address? Usage: two-step-off.sh <email>'); process.exit(1); }
 
-const db = new DatabaseSync(join(process.env.DATA_DIR || '/data', 'gracelink.sqlite'));
+const db = new DatabaseSync(join(process.env.DATA_DIR || '/data', 'trypora.sqlite'));
 db.exec('PRAGMA busy_timeout = 5000; PRAGMA foreign_keys = ON;');
 const user = db.prepare('SELECT id, totp_enc IS NOT NULL AS two_step FROM users WHERE email=?').get(email) as { id: string; two_step: number } | undefined;
 if (!user) { console.error(`There is no admin with the email address ${email}.`); process.exit(1); }

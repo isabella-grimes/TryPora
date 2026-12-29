@@ -1,6 +1,6 @@
 import { track } from './analytics';
 /** Search form: category tabs, visa and general services, autocomplete combobox, travellers popover, multi-city legs, validation. */
-import { exactCountry, findCountries } from '@gracelink/core/countries';
+import { exactCountry, findCountries } from '@trypora/core/countries';
 import { addDays, esc, getJson, isoDate, locale, localeHref, t } from './common';
 import { familyForm } from './family';
 import { startSearch } from './search-query';

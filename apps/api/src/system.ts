@@ -1,11 +1,11 @@
 /**
- * The parts GraceLink is made of, and whether each one works right now, in words that say what to do. Shown on
+ * The parts TryPora is made of, and whether each one works right now, in words that say what to do. Shown on
  * Admin → Dashboard, and saved every 15 minutes (monitor.ts) for the row of the last 24 hours.
  *
  * Nothing here calls another service: it reads what the last real calls, the test calls every 15 minutes, the last backup
  * and so on have left behind. So it costs nothing and is safe to ask for again and again.
  */
-import { SUPPLIER_CATALOG, VisaSetupSchema } from '@gracelink/core';
+import { SUPPLIER_CATALOG, VisaSetupSchema } from '@trypora/core';
 import { backupRunning, getBackupSetup, getBackupState } from './backups';
 import { exchangeStatus } from './exchange';
 import { protectionState } from './human';

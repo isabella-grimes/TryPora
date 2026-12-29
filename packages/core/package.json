@@ -1,5 +1,5 @@
 {
-  "name": "@gracelink/core",
+  "name": "@trypora/core",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -21,7 +21,8 @@
     "./pricing": "./src/booking/pricing.ts",
     "./booking": "./src/booking/index.ts",
     "./passenger": "./src/booking/passenger.ts",
-    "./tour": "./src/booking/tour.ts"
+    "./tour": "./src/booking/tour.ts",
+    "./studio": "./src/studio.ts"
   },
   "dependencies": {
     "@xmldom/xmldom": "^0.9.6",

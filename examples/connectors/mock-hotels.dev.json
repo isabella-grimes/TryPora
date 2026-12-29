@@ -1,5 +1,5 @@
 {
-  "format": "gracelink-connector",
+  "format": "trypora-connector",
   "formatVersion": 1,
   "kind": "generic",
   "builtin": null,

@@ -17,10 +17,10 @@ function Qr({ text }: { text: string }) {
 function RecoveryCodes({ codes, email, onDone }: { codes: string[]; email: string; onDone: () => void }) {
   const [saved, setSaved] = useState(false);
   const [copied, setCopied] = useState(false);
-  const text = `GraceLink Admin: recovery codes for ${email}\r\nMade on ${new Date().toISOString().slice(0, 10)}. Each code works once, instead of the code from your app.\r\n\r\n${codes.join('\r\n')}\r\n`;
+  const text = `TryPora Admin: recovery codes for ${email}\r\nMade on ${new Date().toISOString().slice(0, 10)}. Each code works once, instead of the code from your app.\r\n\r\n${codes.join('\r\n')}\r\n`;
   const download = () => {
     const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
-    const a = Object.assign(document.createElement('a'), { href: url, download: 'gracelink-recovery-codes.txt' });
+    const a = Object.assign(document.createElement('a'), { href: url, download: 'trypora-recovery-codes.txt' });
     a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); setSaved(true);
   };
   return (
@@ -67,7 +67,7 @@ export function TwoStepSetup({ user, moving, onDone, onCancel }: { user: User; m
           <p><strong>1.</strong> Open your authenticator app, add an account and scan this code.</p>
           <p class="small muted">On this phone already? <a href={setup.uri}>Open it in my app</a>. Cannot scan? Type this key:</p>
           <code class="secret">{setup.secret.match(/.{4}/g)!.join(' ')}</code>
-          <p><strong>2.</strong> Enter the 6 digits the app shows for “GraceLink Admin”.</p>
+          <p><strong>2.</strong> Enter the 6 digits the app shows for “TryPora Admin”.</p>
         </div>
       </div>
       <CodeField value={code} onInput={setCode} focus />

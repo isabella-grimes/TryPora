@@ -1,5 +1,5 @@
 /**
- * Booking suppliers: providers GraceLink books through and sells itself (Duffel, LiteAPI and Viator today;
+ * Booking suppliers: providers TryPora books through and sells itself (Duffel, LiteAPI and Viator today;
  * Amadeus, Sabre and others plug in here once their contracts are signed). A booking supplier is also a
  * normal ProviderAdapter for search, so search, normalise and health check work the same as for
  * every other connector; these extra methods cover re-pricing, ordering and cancelling.
@@ -20,7 +20,7 @@ export interface HostedPayment {
   /** what the customer pays, everything included */
   amount_minor: number;
   currency: string;
-  /** GraceLink's commission, when the supplier states it */
+  /** TryPora's commission, when the supplier states it */
   commission_minor: number | null;
 }
 
@@ -69,7 +69,7 @@ export interface SupplierOrderInput {
   /** `session_id` of the offer that was just re-checked */
   session_id?: string;
   contact: ContactInput;
-  /** GraceLink booking reference, stored with the supplier order */
+  /** TryPora booking reference, stored with the supplier order */
   reference: string;
   /** the customer already paid the supplier with this prepared payment; `token`: their card, as the supplier's own form handed it over */
   paid?: { prebook_id: string; transaction_id: string; token?: string };
@@ -90,7 +90,7 @@ export interface SupplierOrder {
   cancelled: boolean;
   /** ordered, but the airline or hotel has not confirmed yet: ask again later, never order again */
   pending?: boolean;
-  /** refund to GraceLink, when the supplier reports it on a cancelled order */
+  /** refund to TryPora, when the supplier reports it on a cancelled order */
   refund_minor?: number;
   refund_currency?: string;
   test_mode: boolean;
@@ -101,7 +101,7 @@ export interface SupplierOrder {
   next_check_at?: number;
   /** pending: the supplier has no booking with this id (yet); it may never have been made */
   missing?: boolean;
-  /** what the supplier says GraceLink earns, when it repeats it with the order */
+  /** what the supplier says TryPora earns, when it repeats it with the order */
   commission_minor?: number;
 }
 
@@ -111,7 +111,7 @@ export interface CancelQuote {
   order_id: string;
   refund_minor: number;
   currency: string;
-  /** where the supplier sends the refund: "balance" (prepaid), "account" (GraceLink's card or credit line), "voucher", … */
+  /** where the supplier sends the refund: "balance" (prepaid), "account" (TryPora's card or credit line), "voucher", … */
   refund_to: string;
   expires_at?: string;
   /** the supplier confirms the final refund only once the cancellation is done */
@@ -131,7 +131,7 @@ export class SupplierRefusedError extends Error {
 export interface BookingSupplier {
   isSandbox?(ctx: AdapterContext): boolean;
   readonly supplier: string;
-  /** the supplier takes the customer's card itself, so GraceLink cannot order without the customer */
+  /** the supplier takes the customer's card itself, so TryPora cannot order without the customer */
   readonly hosted?: boolean;
   /** time allowed for re-pricing and booking calls, when longer than for a search */
   readonly bookingTimeoutMs?: number;
@@ -143,7 +143,7 @@ export interface BookingSupplier {
   preparePayment?(input: SupplierOrderInput, ctx: AdapterContext): Promise<HostedPayment>;
   createOrder(input: SupplierOrderInput, ctx: AdapterContext): Promise<SupplierOrder>;
   getOrder(orderId: string, ctx: AdapterContext): Promise<SupplierOrder>;
-  /** The order made with GraceLink's reference, if the supplier can look it up (null = none found). */
+  /** The order made with TryPora's reference, if the supplier can look it up (null = none found). */
   findOrder?(reference: string, ctx: AdapterContext): Promise<SupplierOrder | null>;
   quoteCancel(orderId: string, ctx: AdapterContext): Promise<CancelQuote>;
   /** Confirms a cancellation quote, after checking it belongs to `orderId`. */
@@ -183,6 +183,6 @@ export function isBookingSupplier(a: ProviderAdapter): a is BookableAdapter {
   return typeof (a as Partial<BookingSupplier>).createOrder === 'function' && typeof (a as Partial<BookingSupplier>).getOffer === 'function';
 }
 
-/** Suppliers paid from money GraceLink deposited beforehand; all others charge GraceLink's card or credit line. */
+/** Suppliers paid from money TryPora deposited beforehand; all others charge TryPora's card or credit line. */
 const PREPAID_SUPPLIERS = new Set(['duffel', 'duffel_stays']);
 export const isPrepaidSupplier = (supplier: string): boolean => PREPAID_SUPPLIERS.has(supplier);

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import type { NormalizedOffer } from '@gracelink/core';
+import type { NormalizedOffer } from '@trypora/core';
 import { DICTS } from '../src/lib/i18n';
 import { money } from '../src/scripts/common';
 import { payAtHotel } from '../src/scripts/stay';

@@ -8,7 +8,7 @@
 import {
   assertSafeDestination, normalizeTamreer, parseTamreerToken, safeFetch, sha256Hex, tamreerBody, tamreerError, tamreerUrls,
   lastFour, type TamreerError, type TamreerResult, type TamreerSettings, type VisaCheckInput,
-} from '@gracelink/core';
+} from '@trypora/core';
 import type { AppContext, Db } from './platform';
 import { decryptSecret, encryptSecret, shortId } from './security';
 import { allowPrivate, rateLimitAllow } from './search';

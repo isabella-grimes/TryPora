@@ -17,7 +17,7 @@ export const QUERY_VARIABLES = [
   'one_way', 'nights', 'occupancies',
 ] as const;
 
-/** Variables whose value is JSON built by GraceLink itself, so they may be inserted raw into a JSON body. */
+/** Variables whose value is JSON built by TryPora itself, so they may be inserted raw into a JSON body. */
 export const JSON_VARIABLES = ['occupancies'] as const;
 
 export const RUNTIME_VARIABLES = ['timestamp', 'timestamp_ms', 'nonce', 'uuid', 'page', 'page_size', 'offset', 'cursor', 'search_id', 'marker', 'affiliate_id', 'request_method', 'request_path', 'request_body'] as const;
@@ -170,7 +170,7 @@ export function renderJson(template: string, vars: TemplateVars, secrets: Record
         if (inString) out += escapeValue(val, 'json-string');
         else if (t.filters.some((f) => f.name === 'json')) out += val;
         else if (t.filters.some((f) => f.name === 'raw')) {
-          // only JSON that GraceLink builds itself; never traveller input
+          // only JSON that TryPora builds itself; never traveller input
           if (!(JSON_VARIABLES as readonly string[]).includes(t.name)) throw new TemplateError(`The raw filter only works with ${JSON_VARIABLES.join(', ')}`);
           out += val || 'null';
         }

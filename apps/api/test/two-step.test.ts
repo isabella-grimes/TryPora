@@ -7,7 +7,7 @@ import { NodeDb } from '../dev/node-db';
 import { codeAt, fromBase32, matchStep, stepAt, toBase32 } from '../src/two-step';
 
 const db = new NodeDb(':memory:');
-const env = { ENCRYPTION_KEY: randomBytes(32).toString('base64'), SETUP_TOKEN: 'setup-123', IP_HASH_SALT: 'salt', PUBLIC_SITE_URL: 'https://www.gracelink.example', ENVIRONMENT: 'production' } as unknown as Env;
+const env = { ENCRYPTION_KEY: randomBytes(32).toString('base64'), SETUP_TOKEN: 'setup-123', IP_HASH_SALT: 'salt', PUBLIC_SITE_URL: 'https://www.trypora.example', ENVIRONMENT: 'production' } as unknown as Env;
 const pending: Promise<unknown>[] = [];
 const ctx: AppContext = { db, cache: new MemoryCache(), env, defer: (p) => { pending.push(p.catch(() => {})); }, isDev: false };
 const app = createApp(() => ctx);
@@ -26,7 +26,7 @@ class Browser {
     if (json?.csrfToken) this.csrf = json.csrfToken;
     return { status: r.status, json, headers: r.headers };
   }
-  login(email = 'owner@gracelink.example', password = PW) { return this.call('POST', '/login', { email, password }); }
+  login(email = 'owner@trypora.example', password = PW) { return this.call('POST', '/login', { email, password }); }
 }
 
 /** Moves the clock to the next code: a code works only once. */
@@ -40,7 +40,7 @@ let secret = '';
 let recovery: string[] = [];
 
 beforeAll(async () => {
-  expect((await owner.call('POST', '/setup', { setupToken: 'setup-123', email: 'owner@gracelink.example', password: PW })).status).toBe(200);
+  expect((await owner.call('POST', '/setup', { setupToken: 'setup-123', email: 'owner@trypora.example', password: PW })).status).toBe(200);
   expect((await owner.login()).json.twoStep).toMatchObject({ on: false, required: false });
 });
 
@@ -65,7 +65,7 @@ describe('two-step login', () => {
     const s = await owner.call('POST', '/me/two-step/start', { password: PW });
     secret = s.json.secret;
     expect(secret).toMatch(/^[A-Z2-7]{32}$/);
-    expect(s.json.uri).toBe(`otpauth://totp/GraceLink%20Admin:owner%40gracelink.example?secret=${secret}&issuer=GraceLink%20Admin&algorithm=SHA1&digits=6&period=30`);
+    expect(s.json.uri).toBe(`otpauth://totp/TryPora%20Admin:owner%40trypora.example?secret=${secret}&issuer=TryPora%20Admin&algorithm=SHA1&digits=6&period=30`);
     const row = (await db.first<any>('SELECT totp_pending, totp_enc FROM users'))!;
     expect(row.totp_pending).toMatch(/^v1:/); expect(row.totp_pending).not.toContain(secret); expect(row.totp_enc).toBeNull();
     // not on yet: a set-up left half way locks nobody out
@@ -167,10 +167,10 @@ describe('two-step login', () => {
   it('can be required for everyone, and reset by a super admin', async () => {
     clock += 20 * 60_000; nextCode();
     const b = new Browser('198.51.100.50'); await b.login(); await b.call('POST', '/login/code', { code: await code(secret) });
-    const staff = await b.call('POST', '/users', { email: 'staff@gracelink.example', role: 'manager', password: 'staff password 123' });
+    const staff = await b.call('POST', '/users', { email: 'staff@trypora.example', role: 'manager', password: 'staff password 123' });
     expect(staff.status).toBe(201);
     const m = new Browser('198.51.100.51');
-    expect((await m.login('staff@gracelink.example', 'staff password 123')).status).toBe(200);
+    expect((await m.login('staff@trypora.example', 'staff password 123')).status).toBe(200);
     expect((await m.call('PUT', '/two-step/required', { required: true })).status).toBe(403);
     expect((await b.call('PUT', '/two-step/required', { required: true })).json).toEqual({ required: true });
     // staff: nothing but setting it up
@@ -184,7 +184,7 @@ describe('two-step login', () => {
     expect((await m.call('PUT', `/users/${staff.json.id}`, { reset_two_step: true })).status).toBe(403);
     expect((await b.call('PUT', `/users/${staff.json.id}`, { reset_two_step: true })).status).toBe(200);
     expect((await m.call('GET', '/me')).status).toBe(401);
-    expect((await new Browser('198.51.100.52').login('staff@gracelink.example', 'staff password 123')).json.twoStep).toMatchObject({ on: false, required: true });
+    expect((await new Browser('198.51.100.52').login('staff@trypora.example', 'staff password 123')).json.twoStep).toMatchObject({ on: false, required: true });
     expect((await b.call('PUT', '/two-step/required', { required: false })).json).toEqual({ required: false });
     nextCode();
     expect((await b.call('POST', '/me/two-step/off', { password: PW, code: await code(secret) })).status).toBe(200);

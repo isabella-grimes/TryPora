@@ -9,7 +9,7 @@ import { NodeDb } from '../dev/node-db';
 import { createBookingMock } from '../dev/mock-booking';
 import { holdClock } from './clock';
 
-const env = { ENCRYPTION_KEY: Buffer.alloc(32, 5).toString('base64'), SETUP_TOKEN: 'setup-xyz', IP_HASH_SALT: 's', ENVIRONMENT: 'production', PUBLIC_SITE_URL: 'https://gracelink.example' } as unknown as Env;
+const env = { ENCRYPTION_KEY: Buffer.alloc(32, 5).toString('base64'), SETUP_TOKEN: 'setup-xyz', IP_HASH_SALT: 's', ENVIRONMENT: 'production', PUBLIC_SITE_URL: 'https://trypora.example' } as unknown as Env;
 const db = new NodeDb(':memory:');
 const pending: Promise<unknown>[] = [];
 const cache = new MemoryCache();
@@ -68,8 +68,8 @@ const rows = (sql: string, ...p: unknown[]) => db.all<any>(sql, ...p);
 const names = (u: any) => u.result.offers.map((o: any) => o.airline_name ?? o.hotel_name);
 
 beforeAll(async () => {
-  expect((await admin('POST', '/api/admin/setup', { setupToken: 'setup-xyz', email: 'owner@gracelink.example', password: 'correct horse battery staple' })).status).toBe(200);
-  const r = await post('/api/admin/login', { email: 'owner@gracelink.example', password: 'correct horse battery staple' });
+  expect((await admin('POST', '/api/admin/setup', { setupToken: 'setup-xyz', email: 'owner@trypora.example', password: 'correct horse battery staple' })).status).toBe(200);
+  const r = await post('/api/admin/login', { email: 'owner@trypora.example', password: 'correct horse battery staple' });
   cookie = (r.headers.get('set-cookie') || '').split(';')[0]; csrf = ((await r.json()) as any).csrfToken;
   expect((await admin('PUT', '/api/admin/payments/stripe', { secretKey: 'sk_test_51AbCdEfGhIjKl', webhookSecret: 'whsec_test_0123456789abcdef' })).status).toBe(200);
   const sel = await admin('GET', '/api/admin/selling');

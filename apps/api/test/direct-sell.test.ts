@@ -5,7 +5,7 @@
  * then the customer's booking page, refunds, cancellation, failure paths and accounting.
  */
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { signStripePayload } from '@gracelink/core';
+import { signStripePayload } from '@trypora/core';
 import { createApp } from '../src/app';
 import { bookingHousekeeping, retryMail, sendBookingEmail, getBooking } from '../src/booking';
 import { MemoryCache, type AppContext, type Env } from '../src/platform';
@@ -17,8 +17,8 @@ import { pdfText } from './pdf-text';
 const KEY = Buffer.alloc(32, 9).toString('base64');
 const sent: any[] = [];
 const env = {
-  ENCRYPTION_KEY: KEY, SETUP_TOKEN: 'setup-xyz', IP_HASH_SALT: 's', ENVIRONMENT: 'production', PUBLIC_SITE_URL: 'https://gracelink.example',
-  EMAIL_FROM: 'bookings@gracelink.example', EMAIL: { send: async (m: unknown) => { sent.push(m); return { messageId: 'm1' }; } },
+  ENCRYPTION_KEY: KEY, SETUP_TOKEN: 'setup-xyz', IP_HASH_SALT: 's', ENVIRONMENT: 'production', PUBLIC_SITE_URL: 'https://trypora.example',
+  EMAIL_FROM: 'bookings@trypora.example', EMAIL: { send: async (m: unknown) => { sent.push(m); return { messageId: 'm1' }; } },
 } as unknown as Env;
 const db = new NodeDb(':memory:');
 const pending: Promise<unknown>[] = [];
@@ -70,7 +70,7 @@ const adult = (over: Record<string, unknown> = {}) => ({
   type: 'adult', title: 'mr', given_name: 'Adam', family_name: 'Khan', gender: 'm', born_on: '1988-04-12',
   document: { type: 'passport', number: 'P1234567', issuing_country: 'GB', expires_on: future(900) }, ...over,
 });
-const contact = { email: 'Adam.Khan@Example.com', phone: '+447350490078' };
+const contact = { email: 'Adam.Khan@Example.com', phone: '+447700900011' };
 
 async function stripeWebhook(event: unknown, secret = WHSEC) {
   const raw = JSON.stringify(event);
@@ -102,8 +102,8 @@ async function bookOne(): Promise<{ id: string; ref: string; token: string; url:
 const status = async (id: string) => (await db.first<{ status: string }>('SELECT status FROM bookings WHERE id=?', id))!.status;
 
 beforeAll(async () => {
-  expect((await call('POST', '/api/admin/setup', { setupToken: 'setup-xyz', email: 'owner@gracelink.example', password: 'correct horse battery staple' })).status).toBe(200);
-  ({ cookie, csrf } = await login('owner@gracelink.example', 'correct horse battery staple'));
+  expect((await call('POST', '/api/admin/setup', { setupToken: 'setup-xyz', email: 'owner@trypora.example', password: 'correct horse battery staple' })).status).toBe(200);
+  ({ cookie, csrf } = await login('owner@trypora.example', 'correct horse battery staple'));
 });
 const count = async (sql: string, ...p: unknown[]) => (await db.first<{ n: number }>(`SELECT COUNT(*) AS n FROM ${sql}`, ...p))!.n;
 
@@ -147,7 +147,7 @@ describe('direct selling: setup', () => {
     expect(p.text).not.toContain('sk_test_51AbCdEfGhIjKl');
     expect(p.text).not.toContain(WHSEC);
     const pay = await call('GET', '/api/admin/payments');
-    expect(pay.json.webhookUrl).toBe('https://gracelink.example/api/payments/stripe/webhook');
+    expect(pay.json.webhookUrl).toBe('https://trypora.example/api/payments/stripe/webhook');
     expect((await call('POST', '/api/admin/payments/stripe/test')).json).toMatchObject({ ok: true, livemode: false });
     const stored = await db.all<{ ciphertext: string }>('SELECT ciphertext FROM app_secrets');
     expect(stored.every((s) => !s.ciphertext.includes('sk_test_51AbCdEfGhIjKl'))).toBe(true);
@@ -172,7 +172,7 @@ describe('direct selling: setup', () => {
       const bad = await call('PUT', '/api/admin/selling', { ...setup, checkout: { ...setup.checkout, termsUrl } });
       expect(bad.status, termsUrl).toBe(400);
     }
-    expect((await call('PUT', '/api/admin/selling', { ...setup, checkout: { ...setup.checkout, termsUrl: 'https://gracelinktravel.com/legal/terms' } })).status).toBe(200);
+    expect((await call('PUT', '/api/admin/selling', { ...setup, checkout: { ...setup.checkout, termsUrl: 'https://trypora.example.invalid/legal/terms' } })).status).toBe(200);
     expect((await call('PUT', '/api/admin/selling', setup)).status).toBe(200);
     expect(await payLogos()).toEqual(['visa', 'mastercard', 'applepay', 'googlepay']);
   });
@@ -199,10 +199,10 @@ describe('direct selling: customer journey', () => {
     expect(r.text).not.toContain('duffel_test_token');
   });
 
-  it('sends "Book" clicks to GraceLink checkout, not to a partner', async () => {
+  it('sends "Book" clicks to TryPora checkout, not to a partner', async () => {
     const r = await call('GET', `/api/go/${searchId}/${offer.id}`, undefined, { auth: false });
     expect(r.status).toBe(302);
-    expect(r.headers.get('location')).toBe(`https://gracelink.example/checkout/?s=${searchId}&o=${offer.id}`);
+    expect(r.headers.get('location')).toBe(`https://trypora.example/checkout/?s=${searchId}&o=${offer.id}`);
   });
 
   it('re-checks the fare with the airline before the passenger form', async () => {
@@ -254,7 +254,7 @@ describe('direct selling: customer journey', () => {
     expect((await db.first<any>('SELECT response_enc FROM checkout_attempts')).response_enc).not.toContain(r.json.token);
     expect(r.status, r.text).toBe(200);
     booking = r.json;
-    expect(booking.ref).toMatch(/^GL[A-Z0-9]{8}$/);
+    expect(booking.ref).toMatch(/^TP[A-Z0-9]{8}$/);
     expect(booking.url).toMatch(/^https:\/\/mock\.test\/stripe\/pay\/cs_test_/);
     const row = (await db.first<any>('SELECT * FROM bookings WHERE ref=?', booking.ref))!;
     bookingId = row.id;
@@ -264,7 +264,7 @@ describe('direct selling: customer journey', () => {
     const cs = mock.state.calls.find((c) => c.path === '/stripe/v1/checkout/sessions' && c.body?.mode === 'payment')!.body;
     expect(cs).toMatchObject({ mode: 'payment', client_reference_id: bookingId, payment_intent_data: { capture_method: 'manual' } });
     expect(cs.line_items[0].price_data).toMatchObject({ currency: 'gbp', unit_amount: '24700' });
-    expect(cs.success_url).toBe(`https://gracelink.example/booking/?ref=${booking.ref}&paid=1`);
+    expect(cs.success_url).toBe(`https://trypora.example/booking/?ref=${booking.ref}&paid=1`);
   });
 
   it('ignores webhooks with a bad signature', async () => {
@@ -286,7 +286,7 @@ describe('direct selling: customer journey', () => {
     const order = mock.state.calls.find((c) => c.path === '/duffel/air/orders')!.body;
     expect(order.payments).toEqual([{ type: 'balance', amount: '225.00', currency: 'GBP' }]);
     expect(order.passengers[0]).toMatchObject({ given_name: 'Adam', family_name: 'Khan', identity_documents: [{ type: 'passport', unique_identifier: 'P1234567', issuing_country_code: 'GB' }] });
-    expect(order.metadata).toEqual({ gracelink_ref: booking.ref });
+    expect(order.metadata).toEqual({ trypora_ref: booking.ref });
     const capture = mock.state.calls.find((c) => /\/capture$/.test(c.path));
     expect(capture).toBeTruthy();
     expect(await db.first('SELECT status, fee_minor FROM payments WHERE booking_id=?', bookingId)).toEqual({ status: 'captured', fee_minor: Math.round(24700 * 0.015) + 20 });
@@ -344,7 +344,7 @@ describe('direct selling: customer journey', () => {
     for (const t of [number, 'GB123456789', 'Booking service fee', '£247.00', 'TEST: not a real sale']) expect(inv).toContain(t);
 
     const c = await paper('/api/booking/pdf', { ref: booking.ref, email: 'adam.khan@example.com' });
-    expect(c.headers.get('content-disposition')).toBe(`attachment; filename="GraceLink-booking-${booking.ref}.pdf"`);
+    expect(c.headers.get('content-disposition')).toBe(`attachment; filename="TryPora-booking-${booking.ref}.pdf"`);
     const conf = (await pdfText(await c.arrayBuffer())).text;
     for (const t of ['Booking confirmation', booking.ref, 'MR Adam Khan', '£247.00']) expect(conf).toContain(t);
     // each flight with its number and who really flies: the first part of the way out is flown by another airline
@@ -357,7 +357,7 @@ describe('direct selling: customer journey', () => {
   it('gives no paper to anybody else, and not without end', async () => {
     holdClock();
     for (const path of ['/api/booking/invoice', '/api/booking/pdf']) {
-      for (const form of [{ ref: booking.ref, email: 'someone@else.com' }, { ref: booking.ref, token: 'x'.repeat(32) }, { ref: booking.ref }, { ref: 'GLAAAAAAAA', email: 'adam.khan@example.com' }, { ref: "GL' OR 1=1" }] as Record<string, string>[]) {
+      for (const form of [{ ref: booking.ref, email: 'someone@else.com' }, { ref: booking.ref, token: 'x'.repeat(32) }, { ref: booking.ref }, { ref: 'TPAAAAAAAA', email: 'adam.khan@example.com' }, { ref: "GL' OR 1=1" }] as Record<string, string>[]) {
         expect((await paper(path, form, '198.51.100.42')).status, `${path} ${JSON.stringify(form)}`).toBe(404);
       }
     }
@@ -378,7 +378,7 @@ describe('direct selling: customer journey', () => {
     expect((await pdf(`/invoices/${inv.id}/pdf`)).text).toContain(inv.number);
     expect((await pdf(`/bookings/${bookingId}/pdf`)).text).toContain(booking.ref);
     const list = await pdf('/invoices?mode=test&format=pdf');
-    expect(list.name).toMatch(/^attachment; filename="gracelink-invoices-\d{4}-\d\d-\d\d-to-\d{4}-\d\d-\d\d\.pdf"$/);
+    expect(list.name).toMatch(/^attachment; filename="trypora-invoices-\d{4}-\d\d-\d\d-to-\d{4}-\d\d-\d\d\.pdf"$/);
     expect(list.text.replace(/\s/g, '')).toContain(inv.number);
     const sales = await pdf('/sales/summary?mode=test&format=pdf');
     for (const t of ['Sales report', '£247.00', '£22.00', 'Duffel']) expect(sales.text).toContain(t);
@@ -437,9 +437,9 @@ describe('direct selling: customer journey', () => {
   });
 
   it('refunds part of the payment with a credit note, never more than was paid', async () => {
-    const viewer = await call('POST', '/api/admin/users', { email: 'viewer@gracelink.example', role: 'viewer', password: 'viewer password 123' });
+    const viewer = await call('POST', '/api/admin/users', { email: 'viewer@trypora.example', role: 'viewer', password: 'viewer password 123' });
     expect(viewer.status).toBe(201);
-    const v = await login('viewer@gracelink.example', 'viewer password 123');
+    const v = await login('viewer@trypora.example', 'viewer password 123');
     expect((await call('POST', `/api/admin/bookings/${bookingId}/refund`, { amount: '10', reason: 'goodwill' }, { as: v })).status).toBe(403);
     const vd = await call('GET', `/api/admin/bookings/${bookingId}`, undefined, { as: v });
     expect(vd.json.booking.passengers[0].passport).toBeUndefined();
@@ -487,7 +487,7 @@ describe('direct selling: when things go wrong', () => {
     mock.state.priceBump = 15;
     await pay(b.id);
     expect(await status(b.id)).toBe('failed');
-    expect(mock.state.calls.filter((c) => c.path === '/duffel/air/orders' && c.body?.metadata?.gracelink_ref === b.ref)).toHaveLength(0);
+    expect(mock.state.calls.filter((c) => c.path === '/duffel/air/orders' && c.body?.metadata?.trypora_ref === b.ref)).toHaveLength(0);
   });
 
   it('parks the booking for a person when the order outcome is unknown, and lets staff resolve it', async () => {
@@ -511,7 +511,7 @@ describe('direct selling: when things go wrong', () => {
     cs.amount = 100; // e.g. a tampered session
     await pay(b.id);
     expect(await status(b.id)).toBe('failed');
-    expect(mock.state.calls.filter((c) => c.path === '/duffel/air/orders' && c.body?.metadata?.gracelink_ref === b.ref)).toHaveLength(0);
+    expect(mock.state.calls.filter((c) => c.path === '/duffel/air/orders' && c.body?.metadata?.trypora_ref === b.ref)).toHaveLength(0);
   });
 
   it('expires unpaid checkouts', async () => {
@@ -756,7 +756,7 @@ describe('accounting tools', () => {
   it('exports invoices as CSV, safe for spreadsheets', async () => {
     await db.run("UPDATE invoices SET customer_name='=HYPERLINK(\"x\")' WHERE kind='invoice'");
     const r = await call('GET', '/api/admin/invoices?mode=test&format=csv');
-    expect(r.headers.get('content-disposition')).toMatch(/attachment; filename="gracelink-invoices-/);
+    expect(r.headers.get('content-disposition')).toMatch(/attachment; filename="trypora-invoices-/);
     expect(r.text).toContain(`'=HYPERLINK`);
     expect(r.text).not.toMatch(/,=HYPERLINK/);
   });

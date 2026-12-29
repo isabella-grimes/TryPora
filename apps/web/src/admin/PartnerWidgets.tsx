@@ -1,6 +1,6 @@
 /** Content → Official partners: the widgets and banners that pass by under the search box on the home page. */
 import { useState } from 'preact/hooks';
-import { CARD_WIDTHS, readPartnerCode } from '@gracelink/core/partner-widgets';
+import { CARD_WIDTHS, readPartnerCode } from '@trypora/core/partner-widgets';
 import { Area, Badge, Field, Select, Text, Toggle } from './ui';
 
 const KIND = { widget: 'Widget', whitelabel: 'White Label', banner: 'Banner' } as const;

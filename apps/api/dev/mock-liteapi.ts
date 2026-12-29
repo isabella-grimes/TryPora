@@ -1,6 +1,6 @@
 /**
  * In-memory stand-in for LiteAPI (hotels and flights), for tests and local development only.
- * Response shapes follow the published API (https://docs.nuitee.com) for the fields GraceLink reads.
+ * Response shapes follow the published API (https://docs.nuitee.com) for the fields TryPora reads.
  * Both LiteAPI hosts (api. and book.) are answered under the same prefix.
  */
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });

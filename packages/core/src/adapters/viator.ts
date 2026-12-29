@@ -1,10 +1,10 @@
 /**
- * Viator as a booking supplier: tours and activities chosen, answered and paid for on GraceLink's own
+ * Viator as a booking supplier: tours and activities chosen, answered and paid for on TryPora's own
  * page. For Viator partners with "Full Access + Booking Affiliate" access; Basic Access partners use
  * the affiliate connection (examples/connectors/viator-tours.json), which sends travellers to viator.com.
  *
  * Viator takes the customer's card in its own form, is the seller on the card statement, sends the
- * ticket by email and handles refunds. GraceLink earns the commission stated with each hold.
+ * ticket by email and handles refunds. TryPora earns the commission stated with each hold.
  *
  * Endpoints and fields follow Viator's Partner API v2 (https://docs.viator.com/partner-api/technical/):
  *   search        POST /search/freetext              tour page     GET  /products/{code}
@@ -52,11 +52,11 @@ export interface ViatorConfig {
 }
 
 export const VIATOR_DEFAULTS: ViatorConfig = {
-  name: 'Viator tours (booking)', sellerName: 'GraceLink Travel', environment: 'sandbox', fallbackCurrency: 'GBP', resultLimit: 50,
+  name: 'Viator tours (booking)', sellerName: 'TryPora', environment: 'sandbox', fallbackCurrency: 'GBP', resultLimit: 50,
   timeoutMs: 12000, cacheSeconds: 1800, priority: 60, rateLimit: { requests: 60, perSeconds: 60 },
 };
 
-/** Viator charges these for booking affiliates; GraceLink's checkout knows only the first three of them. */
+/** Viator charges these for booking affiliates; TryPora's checkout knows only the first three of them. */
 const CURRENCIES = new Set(['GBP', 'USD', 'EUR']);
 const PRODUCT = /^[A-Za-z0-9_-]{1,40}$/;
 const OPTION = /^[A-Za-z0-9_.-]{1,60}$/;
@@ -145,10 +145,10 @@ export class ViatorAdapter implements ProviderAdapter, BookingSupplier, TourSupp
   isSandbox() { return this.sandbox; }
   private get sandbox(): boolean { return this.cfg.environment !== 'live'; }
 
-  allowedRedirectHosts(): string[] { return []; } // booked on GraceLink's own page, never redirected
+  allowedRedirectHosts(): string[] { return []; } // booked on TryPora's own page, never redirected
 
   async buildDeepLink(_o: NormalizedOffer, _c: ClickContext, _x: AdapterContext): Promise<string> {
-    throw new HttpError('These tours are booked on GraceLink\'s own page, not by redirect');
+    throw new HttpError('These tours are booked on TryPora\'s own page, not by redirect');
   }
 
   supports(q: SearchQuery): boolean { return q.category === 'tours' && !!this.term(q); }

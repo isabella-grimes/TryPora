@@ -2,7 +2,7 @@ type EventName = '$pageview' | 'search_submitted' | 'results_loaded' | 'no_resul
 const preference = 'trypora.metrics.v1';
 const session = 'trypora.session';
 function allowed() {
-  return !/(^|\.)gracelinktravel\.com$/i.test(location.hostname)
+  return (['localhost','127.0.0.1','terminal.local','trypora.frosty-hinny-4806.chatgpt.site'].includes(location.hostname))
     && !/^\/(ar\/)?admin(\/|$)/.test(location.pathname)
     && localStorage.getItem(preference) === 'yes';
 }
@@ -12,11 +12,11 @@ export function track(event: EventName, category?: unknown) {
     const id = sessionStorage.getItem(session) || crypto.randomUUID();
     sessionStorage.setItem(session, id);
     const route = location.pathname.replace(/^\/ar(\/|$)/,'/').split('/')[1] || 'home';
-    const page = ['home','search','flights','destinations','checkout','booking','tour','services','visa','terms'].includes(route) ? route : 'other';
+    const page = ['home','search','flights','destinations','checkout','booking','tour','services','visa','terms','studio'].includes(route) ? route : 'other';
     const product = typeof category === 'string' && ['flights','hotels','tours','transfers','cars'].includes(category) ? category : undefined;
     const properties = {distinct_id:id, $session_id:id, $process_person_profile:false, $geoip_disable:true,
       $pathname:'/'+page, page, product, locale:document.documentElement.lang === 'ar'?'ar':'en',
-      app:'TryPora', environment:document.querySelector('#tp-demo')?'preview':'sandbox'};
+      app:'TryPora', environment:document.querySelector('#tp-demo,[data-studio-link]')?'preview':'sandbox'};
     void fetch('https://us.i.posthog.com/i/v0/e/', {method:'POST', keepalive:true, credentials:'omit',
       referrerPolicy:'no-referrer', headers:{'Content-Type':'text/plain;charset=UTF-8'},
       body:JSON.stringify({api_key:'phc_xCMvQMzaBouVS5EsVpHmzv8c4DknThKJzed7ge8pDB3p',event,properties})}).catch(()=>{});
@@ -24,10 +24,11 @@ export function track(event: EventName, category?: unknown) {
 }
 export function initAnalytics() {
   const panel = document.querySelector<HTMLDialogElement>('#tp-consent')!;
-  document.querySelector('#tp-settings')?.addEventListener('click',()=>panel.showModal());
-  panel.addEventListener('close',()=>{
+  document.querySelector('#tp-settings')?.addEventListener('click',()=>{panel.returnValue='';panel.showModal()});
+  panel?.addEventListener('close',()=>{
     try {
       const prior = allowed();
+      if (!panel.returnValue) return;
       if (panel.returnValue === 'yes') {
         localStorage.setItem(preference,'yes');
         if (!prior) track('$pageview');
@@ -46,3 +47,4 @@ export function initAnalytics() {
     if (a.pathname.includes('/api/go/')) track('offer_selected');
   },true);
 }
+

@@ -161,7 +161,7 @@ export default function Partners({ user, open, category = '' }: { user: User; op
             </div>
             <div class="card option">
               <strong>Import a connector file</strong>
-              <p class="small">A file exported from another GraceLink panel, or prepared for you by a developer. Keys are never in these files; you add them after importing.</p>
+              <p class="small">A file exported from another TryPora panel, or prepared for you by a developer. Keys are never in these files; you add them after importing.</p>
               <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = (e.target as HTMLInputElement).files?.[0]; if (f) importFile(f); (e.target as HTMLInputElement).value = ''; }} />
               <button class="b" disabled={a.busy} onClick={() => fileRef.current?.click()}>Choose file…</button>
             </div>

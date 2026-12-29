@@ -1,6 +1,6 @@
 import { track } from './analytics';
 /** The customer's booking page: status (updates while the ticket is issued), tickets, and the confirmation and invoice as PDF. */
-import type { SearchResponse } from '@gracelink/core/schema';
+import type { SearchResponse } from '@trypora/core/schema';
 import { api, esc, t, WA_ICON } from './common';
 import { tc } from './stay';
 import { completeBooking, moneyExact, tripHtml } from './trip';
@@ -17,14 +17,13 @@ interface PublicBooking {
 }
 
 const PENDING = new Set(['awaiting_payment', 'authorized', 'booking']);
-const REF = /^GL[A-Z0-9]{8}$/;
+const REF = /^TP[A-Z0-9]{8}$/;
 
 function storedToken(ref: string): string | null {
   try { return JSON.parse(localStorage.getItem('gl_bookings') || '{}')[ref] || null; } catch { return null; }
 }
 
 export function initBooking() {
-  let observed = false;
   const root = document.querySelector<HTMLElement>('[data-booking]')!;
   const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const params = new URLSearchParams(location.search);
@@ -35,8 +34,9 @@ export function initBooking() {
   let polls = 0;
   let timer: number | undefined;
 
+  let observed=false;
   const render = (b: PublicBooking) => {
-    if (!observed && b.status === 'confirmed') { track('booking_confirmed_viewed', b.category); observed = true; }
+    if(!observed&&b.status==='confirmed'){track('booking_confirmed_viewed',b.category);observed=true}
     const pending = PENDING.has(b.status), open = b.status === 'requested';
     const tone = b.status === 'confirmed' ? 'ok' : b.status === 'failed' || b.status === 'expired' ? 'err' : 'warn';
     const c = b.category;

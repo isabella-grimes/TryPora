@@ -1,4 +1,4 @@
-import { sha256Hex } from '@gracelink/core';
+import { sha256Hex } from '@trypora/core';
 import { CheckoutError } from './booking';
 import type { AppContext } from './platform';
 import { now } from './repo';

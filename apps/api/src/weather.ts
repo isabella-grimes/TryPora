@@ -40,7 +40,7 @@ export async function currentWeather(app: AppContext, lat: number, lon: number):
   let w: Weather | null = null, ttl = 300; // a failure is remembered for 5 minutes
   try {
     const r = await fetch(`${URL_BASE}?lat=${la}&lon=${lo}`, {
-      headers: { 'user-agent': `GraceLinkTravel/1.0 (+${app.env.PUBLIC_SITE_URL || 'travel website'})`, accept: 'application/json' },
+      headers: { 'user-agent': `TryPoraTravel/1.0 (+${app.env.PUBLIC_SITE_URL || 'travel website'})`, accept: 'application/json' },
       redirect: 'manual', signal: AbortSignal.timeout(6000),
     });
     if (r.ok) {

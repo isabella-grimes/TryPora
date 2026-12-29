@@ -1,7 +1,7 @@
 /**
  * Who is on the site: IP address, approximate location and device of a request, and the visitor log.
  *
- * The location comes from Cloudflare (request.cf) or, on GraceLink's own server, from a database file
+ * The location comes from Cloudflare (request.cf) or, on TryPora's own server, from a database file
  * on that server (server/geo-ip.ts): a visitor's address is never sent to anyone to look it up.
  * IP address + location are personal data, so entries are erased after `visitorLogDays` (Admin → Settings)
  * and viewers see shortened addresses.

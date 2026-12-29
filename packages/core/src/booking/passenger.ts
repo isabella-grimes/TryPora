@@ -4,7 +4,7 @@
  */
 export const NAME = /^[A-Za-z][A-Za-z' -]{0,48}[A-Za-z]$|^[A-Za-z]$/;
 export const PASSPORT = /^[A-Z0-9]{5,20}$/i;
-/** E.164, e.g. +447350490078 */
+/** E.164, e.g. +447700900011 */
 export const PHONE = /^\+[1-9]\d{6,14}$/;
 
 /** Age in whole years on a given day (for checking passenger types against dates of birth). */

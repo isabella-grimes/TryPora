@@ -1,5 +1,5 @@
 /**
- * Approximate place of an IP address on GraceLink's own server, from a free database file kept in
+ * Approximate place of an IP address on TryPora's own server, from a free database file kept in
  * DATA_DIR: "IP to City Lite" by DB-IP (https://db-ip.com, CC BY 4.0; credited on the site's terms
  * page). Looking an address up happens in this process: visitors' addresses are never sent anywhere.
  *

@@ -15,7 +15,7 @@ import { pipeline } from 'node:stream/promises';
 import { createGunzip, createGzip } from 'node:zlib';
 import { fromBase32, toBase32 } from '../../src/two-step';
 
-const FORMAT = 'GRACELINK BACKUP 1\n';
+const FORMAT = 'TRYPORA BACKUP 1\n';
 const SEAL = 16;
 
 /** A reason to show to people as it is. */
@@ -35,7 +35,7 @@ export interface Contents {
 interface Head { at: string; to: string; from: string }
 
 // ---------- keys ----------
-const derive = (secret: Uint8Array, salt: Uint8Array, use: string, bytes: number) => Buffer.from(hkdfSync('sha256', secret, salt, `gracelink backup 1 ${use}`, bytes));
+const derive = (secret: Uint8Array, salt: Uint8Array, use: string, bytes: number) => Buffer.from(hkdfSync('sha256', secret, salt, `trypora backup 1 ${use}`, bytes));
 const privateKey = (raw: Buffer) => createPrivateKey({ key: Buffer.concat([Buffer.from('302e020100300506032b656e04220420', 'hex'), raw]), format: 'der', type: 'pkcs8' });
 const publicKey = (raw: Buffer) => createPublicKey({ key: Buffer.concat([Buffer.from('302a300506032b656e032100', 'hex'), raw]), format: 'der', type: 'spki' });
 const rawPublic = (k: KeyObject) => k.export({ format: 'der', type: 'spki' }).subarray(-32);
@@ -105,7 +105,7 @@ export async function open(source: AsyncIterable<Uint8Array>, keyFor: (h: Head) 
     const n = await chunks.next();
     if (n.done) throw damaged();
     start = Buffer.concat([start, n.value]);
-    if (start.subarray(0, FORMAT.length).toString() !== FORMAT.slice(0, start.length)) throw new BackupError('This is not a GraceLink backup');
+    if (start.subarray(0, FORMAT.length).toString() !== FORMAT.slice(0, start.length)) throw new BackupError('This is not a TryPora backup');
     end = start.indexOf('\n', FORMAT.length);
     if (end < 0 && start.length > 2000) throw damaged();
   }

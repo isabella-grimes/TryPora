@@ -1,8 +1,10 @@
-# GraceLink Travel & Tourism: online travel agency and metasearch
+> **TryPora sandbox:** See [TRYPORA.md](TRYPORA.md) for the independent preview, 10 trip studio features and separate test storage. The following documents the retained full OTA engine. The studio never initiates external bookings or payments.
 
-GraceLink Travel is two things on one site, run by Grace Link Travel & Tourism Company Ltd. (UK):
-- **An online travel agency.** Customers book and pay for flights, hotels and tours on gracelinktravel.com. GraceLink orders them from a booking supplier (Duffel and LiteAPI for flights and hotels and Viator for tours are built in; Amadeus and Sabre slot in once their contracts exist), takes the payment by card through Stripe, issues the invoice, and keeps the books.
-- **A metasearch site.** Results from affiliate partners are shown next to GraceLink's own fares; the traveller is redirected to the partner to book, and GraceLink earns commission. Partners are connected from the admin panel without code changes or redeploys. Travelpayouts widgets have their own place, the **Our official partners** section on the home page.
+# TryPora: online travel agency and metasearch
+
+TryPora combines two travel business models:
+- **An online travel agency.** Customers book and pay for flights, hotels and tours on trypora.example.invalid. TryPora orders them from a booking supplier (Duffel and LiteAPI for flights and hotels and Viator for tours are built in; Amadeus and Sabre slot in once their contracts exist), takes the payment by card through Stripe, issues the invoice, and keeps the books.
+- **A metasearch site.** Results from affiliate partners are shown next to TryPora's own fares; the traveller is redirected to the partner to book, and TryPora earns commission. Partners are connected from the admin panel without code changes or redeploys. Travelpayouts widgets have their own place, the **Our official partners** section on the home page.
 
 The admin panel opens on a [dashboard](#dashboard-errors-and-monitoring) that shows what sells, what waits for the team, what went wrong and whether every part works. It has sales reports, bookings with staff actions, invoices and credit notes, double-entry accounting with VAT and profit-and-loss reports, pricing rules, and everything for partners and site content.
 
@@ -22,7 +24,7 @@ See [REPORT.md](REPORT.md) for the stack decision, the normalized schema, how Tr
 
 ```
 Browser ──► Cloudflare Pages (static pages + /admin)
-              └─ /api/*  Pages Function ──(service binding, same origin)──► Worker "gracelink-api"
+              └─ /api/*  Pages Function ──(service binding, same origin)──► Worker "trypora-api"
                                                                               ├─ D1 (connectors, encrypted secrets, clicks, conversions, logs, CMS,
                                                                               │      bookings, payments, invoices, ledger)
                                                                               ├─ Cache API (search + provider caches)
@@ -36,14 +38,14 @@ Browser ──► Cloudflare Pages (static pages + /admin)
 - `POST /api/search/start` is sent the moment a visitor presses Search, while the results page is still loading. On the home page the take-off asks `POST /api/search?part=first` instead, and the results page gets the rest of the same search with `?part=rest`. See [How fast a search is](#how-fast-a-search-is).
 - `GET /api/go/:searchId/:offerId` builds the partner deep link on the server with a fresh sub-ID, checks the host against the connector's allow-list, logs the click and answers with a 302. Failed redirects are logged and sent to `/redirect-error/`.
 - `GET|POST /api/postback/:connectorId/:token` receives conversion and commission postbacks and matches them to clicks by sub-ID.
-- `GET /api/checkout/quote` re-prices a GraceLink fare with the supplier; `POST /api/checkout/book` stores the passengers (encrypted) and opens a Stripe Checkout page; `POST /api/payments/stripe/webhook` moves the booking on once the card is authorised. See [Direct selling](#direct-selling-own-ota).
+- `GET /api/checkout/quote` re-prices a TryPora fare with the supplier; `POST /api/checkout/book` stores the passengers (encrypted) and opens a Stripe Checkout page; `POST /api/payments/stripe/webhook` moves the booking on once the card is authorised. See [Direct selling](#direct-selling-own-ota).
 - `POST /api/booking/lookup`, `POST /api/booking/pdf` and `POST /api/booking/invoice` let customers see their booking and download its confirmation and invoice as PDF, with their reference and email.
 - `GET /api/admin/overview` fills the admin dashboard in one answer; `POST /api/oops` takes reports of errors in the site's own scripts. See [Dashboard, errors and monitoring](#dashboard-errors-and-monitoring).
 - A cron trigger every 15 minutes updates connector health, saves how every part of the platform is doing, finishes bookings whose webhook never came, expires unpaid checkouts, erases passport details after the retention period and prunes old logs.
 
 ### How fast a search is
 
-Almost all of the waiting is for the partner: a full LiteAPI flight search took 4 to 14 seconds in December 2026, GraceLink's own server adds about 0.2 seconds. So the site does this:
+Almost all of the waiting is for the partner: a full LiteAPI flight search took 4 to 14 seconds in December 2026, TryPora's own server adds about 0.2 seconds. So the site does this:
 
 - **It starts at once.** Pressing Search starts the search on the server while the results page is still loading, and the page then joins it. This works on your own server; on Cloudflare one request cannot wait for the work of another, so there the results page starts the search.
 - **The take-off is the loading screen.** On the home page the camera climbs into space while every partner is searching, and stays there until all have answered. The flight takes about 6 seconds, less when the search is complete early. Then the results page opens by itself, with all results in their order. When a partner is very slow, it opens after 10 seconds with what has come (after 15 if nothing has) and gets the rest there. On your own server it joins the same search for that, which counts as one search in the statistics and the limits; on Cloudflare it asks again, and gets the kept results if the search has finished by then.
@@ -73,7 +75,7 @@ The first result stands as high as it can: above it there are only the route and
 
 Every flight result is drawn as a boarding pass in the look of its airline: the logo, the airline's two colours, the flights, and a stub with the price and the buttons. When another airline flies the way back, that flight gets a strip of its own. The checkout and the booking page show the trip with the same strip.
 
-- **Colours, logos and names** are in `packages/core/src/airlines.ts`, one line for each of about 790 airlines, for example `EK d71921 c5a253 = Emirates`: code, main colour, second colour, logo, name. The top of the file explains each part. To change an airline or add one, edit its line, run `npm test` (it checks that the text on every strip is easy to read) and deploy. An airline that is not listed gets GraceLink's colours and its name.
+- **Colours, logos and names** are in `packages/core/src/airlines.ts`, one line for each of about 790 airlines, for example `EK d71921 c5a253 = Emirates`: code, main colour, second colour, logo, name. The top of the file explains each part. To change an airline or add one, edit its line, run `npm test` (it checks that the text on every strip is easy to read) and deploy. An airline that is not listed gets TryPora's colours and its name.
 - **Logos** come from `pics.avs.io`, Aviasales' logo service. A few airlines are printed by name instead, because the service still has the picture of the airline that used their code before. To show any airline by name, put `x` in its line.
 - **City names** below the airport codes are in `packages/core/src/cities.ts`, in English and Arabic.
 - **It shows only what is known.** Nothing is booked yet, so there is no passenger, gate or seat on it, and the bars are only drawn: they cannot be scanned. What a partner does not send is left out.
@@ -121,9 +123,9 @@ Non-secret variables (`vars`):
 | Variable | Example | Purpose |
 |---|---|---|
 | `ENVIRONMENT` | `production` | `development` relaxes cookie names for localhost only |
-| `PUBLIC_SITE_URL` | `https://gracelinktravel.com` | Origin of the public site: used in postback URLs, redirect-error links and the admin Origin check. **Set your real domain.** |
+| `PUBLIC_SITE_URL` | `https://trypora.example.invalid` | Origin of the public site: used in postback URLs, redirect-error links and the admin Origin check. **Set your real domain.** |
 | `ALLOWED_ORIGINS` | *(empty)* | Comma-separated extra origins allowed for CORS. Leave empty when the site calls the API through the Pages proxy (recommended). |
-| `EMAIL_FROM` | `bookings@gracelinktravel.com` | Sender for the Worker's own email binding. Its domain must be onboarded to Cloudflare Email Service (see Deployment). The address in **Admin → Email** is used instead once that connection is on. |
+| `EMAIL_FROM` | `bookings@trypora.example.invalid` | Sender for the Worker's own email binding. Its domain must be onboarded to Cloudflare Email Service (see Deployment). The address in **Admin → Email** is used instead once that connection is on. |
 | `BOT_CHECK` | *(empty)* | `off` switches the [bot protection](#bot-protection) off everywhere, whatever the admin panel says: the way back in when it keeps you out. |
 
 Secrets (set with `wrangler secret put`, never in files):
@@ -144,8 +146,8 @@ Build-time variables (Cloudflare Pages → Settings → Variables, or your shell
 
 | Variable | Example | Purpose |
 |---|---|---|
-| `SITE_URL` | `https://gracelinktravel.com` | Canonical URLs, sitemap, hreflang |
-| `API_BUILD_URL` | `https://gracelink-api.<account>.workers.dev` | Where the build reads CMS content, popular routes and partner widgets for pre-rendered pages. Without it the build uses the default content in `packages/core/src/content-defaults.ts`. |
+| `SITE_URL` | `https://trypora.example.invalid` | Canonical URLs, sitemap, hreflang |
+| `API_BUILD_URL` | `https://trypora-api.<account>.workers.dev` | Where the build reads CMS content, popular routes and partner widgets for pre-rendered pages. Without it the build uses the default content in `packages/core/src/content-defaults.ts`. |
 | `PUBLIC_API_BASE` | *(empty)* | Only if the browser must call the API on another origin. Leave empty to use the same-origin `/api` proxy. |
 | `API_DEV_URL` | `http://localhost:8787` | Local dev proxy target |
 
@@ -155,7 +157,7 @@ Build-time variables (Cloudflare Pages → Settings → Variables, or your shell
 - All other public pages keep their own small stylesheet, `src/styles/global.css`.
 - Tailwind only knows the colours by name (`bg-card`, `text-muted`), and each name follows the light and the dark theme.
 
-**Logo.** The GraceLink Travel & Tourism logo (English only, without the Arabic line) lives in `apps/web/public/brand/`. The globe and plane are animated: the earth turns slowly and the plane flies round it with its gold trail streaming out behind it, passing behind the globe and back in front. The page first shows a still picture (`mark-gold.webp` or `mark-blue.webp`), then a small canvas draws the moving one over it (`apps/web/src/lib/logo-mark.ts`, `src/styles/logo-mark.css`). It draws about 30 pictures a second and only while the logo is on screen, which costs a phone far less work than an animated SVG. For visitors whose device asks for reduced motion, the still picture stays. Speeds: the globe turns once in 60 s (`SPIN` in `logo-mark.ts`) and the plane and its trail circle once in 16 s (`ROUND`; `TRAIL_LEN` and `TRAIL_WIDTH` set the trail's length and thickness).
+**Logo.** The TryPora logo (English only, without the Arabic line) lives in `apps/web/public/brand/`. The globe and plane are animated: the earth turns slowly and the plane flies round it with its gold trail streaming out behind it, passing behind the globe and back in front. The page first shows a still picture (`mark-gold.webp` or `mark-blue.webp`), then a small canvas draws the moving one over it (`apps/web/src/lib/logo-mark.ts`, `src/styles/logo-mark.css`). It draws about 30 pictures a second and only while the logo is on screen, which costs a phone far less work than an animated SVG. For visitors whose device asks for reduced motion, the still picture stays. Speeds: the globe turns once in 60 s (`SPIN` in `logo-mark.ts`) and the plane and its trail circle once in 16 s (`ROUND`; `TRAIL_LEN` and `TRAIL_WIDTH` set the trail's length and thickness).
 
 **Texts on the page.** All texts are in `apps/web/src/lib/i18n.ts` and `tour-i18n.ts`. Each page carries only the texts its own scripts use: `src/lib/page-texts.ts` finds them when the site is built, by reading which keys the page's scripts name. So write keys in full in a script (`t('results.sort')`), or at least their beginning (`t('va.e.' + code)`).
 
@@ -164,10 +166,10 @@ Build-time variables (Cloudflare Pages → Settings → Variables, or your shell
 | `earth-gold.webp`, `earth-white.webp` | The turning world map inside the globe (gold for dark backgrounds, white for the blue version). Natural Earth map data, public domain. |
 | `plane-gold.webp`, `plane-blue.webp` | The orbiting plane, pointing right |
 | `mark-gold.webp`, `mark-blue.webp` | The still globe, plane and trail, shown until the moving one starts |
-| `wordmark-gold.webp` | "TRAVEL & TOURISM / GRACELINK" next to the globe: site header and admin sidebar |
+| `wordmark-gold.webp` | "TRAVEL & TOURISM / TRYPORA" next to the globe: site header and admin sidebar |
 | `wordmark-gold-tag.webp` | The same with "THE NAME YOU CAN TRUST": site footer |
 | `wordmark-blue-tag.webp` | Blue and gold text: admin sign-in, with the blue globe |
-| `gracelink-logo.png` | Still logo for search engines (structured data) |
+| `trypora-logo.png` | Still logo for search engines (structured data) |
 | `favicon-32.png`, `favicon-192.png`, `apple-touch-icon.png` | Browser tab and home-screen icons |
 | `pay-logos.svg` | Payment logos in the footer (shapes from [Simple Icons](https://simpleicons.org/), CC0; the marks belong to their owners) |
 
@@ -190,7 +192,7 @@ The menu bar stays fixed at the top of the screen on every page. Over the sky it
 - **The sky:** on the home page the Sun stands at its real height for the visitor: dawn and dusk glow orange and rose, night has stars. Clouds cover as much of the sky as they do there now, with rain, snow, fog or thunderstorms (one soft flash every 7 to 16 seconds) and clouds drifting with the wind.
 - **The Moon:** clear and cloudy nights show the Moon in its real shape for that date, worked out from the positions of the Sun and Moon (`packages/core/src/moon.ts`, checked against known new and full moons). It grows and shrinks through the month, is tilted by the visitor's latitude, and is upside down south of the equator, as it really looks there. It is placed from the page's own layout (`placeOf` in `scripts/place.ts`, tested with the measures of 12 real screens), clear of the menu bar and every line of text above the box: beside them where they end (on the left in Arabic), above those that are as wide as the box, and otherwise low over the sea, through the clear glass. It shows on every clear night, even when the real Moon is below the horizon. It fades behind thick cloud, rain and fog, and lights a path on the sea; around new Moon the sky is dark. The ball itself turns slowly, once in three minutes, while its lit shape stays the real one.
 - **Shooting stars:** every 5 to 14 seconds one crosses the night sky when it is not overcast (`newMeteor` in `space-scene.ts`). `?theme=night&meteor=0.5` holds one still.
-- **Airliners and birds:** behind the search box an airliner with GraceLink's logo passes (white with the blue logo in the light theme, navy with the golden one in the dark theme: `paintLivery` in `scripts/sky-life-models.ts`), close by or high up with a vapour trail behind the clouds; and a flock of gulls (`scripts/sky-life.ts`). They take turns and are never in the sky together: airliner, 7 to 16 seconds of empty sky, birds, another pause, and so on (`scripts/sky-turns.ts`, tested in `apps/web/test/sky-turns.test.ts`). They take the light of the sky: sunlit by day, orange at dawn and dusk, and at night dark, with lit windows, a lit tail and softly blinking lamps. They keep to the part of the sky that shows between the header and the search box. No birds in storms or heavy rain and snow, no high flights under thick cloud, and nothing in fog. The shapes are made in code and the logo's pictures are those of the header and footer (`public/brand`); all of it is loaded last. While something flies past, a kept copy of the sky lies behind it, of which one half is drawn again per frame, so every frame takes about the same time and the movement stays even; the sea waits with changing its sharpness (`scripts/pace.ts`). The pauses are `PAUSE` in `sky-life.ts`. For testing, `?fly=plane:0.5` (or `high:0.5`, `birds:0.5`) holds one that far along its way, and `?fly=plane:0.5,go` lets it fly on from there.
+- **Airliners and birds:** behind the search box an airliner with TryPora's logo passes (white with the blue logo in the light theme, navy with the golden one in the dark theme: `paintLivery` in `scripts/sky-life-models.ts`), close by or high up with a vapour trail behind the clouds; and a flock of gulls (`scripts/sky-life.ts`). They take turns and are never in the sky together: airliner, 7 to 16 seconds of empty sky, birds, another pause, and so on (`scripts/sky-turns.ts`, tested in `apps/web/test/sky-turns.test.ts`). They take the light of the sky: sunlit by day, orange at dawn and dusk, and at night dark, with lit windows, a lit tail and softly blinking lamps. They keep to the part of the sky that shows between the header and the search box. No birds in storms or heavy rain and snow, no high flights under thick cloud, and nothing in fog. The shapes are made in code and the logo's pictures are those of the header and footer (`public/brand`); all of it is loaded last. While something flies past, a kept copy of the sky lies behind it, of which one half is drawn again per frame, so every frame takes about the same time and the movement stays even; the sea waits with changing its sharpness (`scripts/pace.ts`). The pauses are `PAUSE` in `sky-life.ts`. For testing, `?fly=plane:0.5` (or `high:0.5`, `birds:0.5`) holds one that far along its way, and `?fly=plane:0.5,go` lets it fly on from there.
 - **The page:** its ground colour is tinted at dawn and dusk (within 6° of the horizon) and turns a cooler grey in bad weather. Text colours stay readable throughout. The tints are in `global.css` under `data-phase` and `data-weather`.
 - **Where the weather comes from:** [MET Norway](https://api.met.no/) (CC BY 4.0, commercial use allowed, no key; the credit is on the terms page, linked from the footer, and must stay). The browser asks this site's `/api/weather` every half hour, and only the server contacts MET Norway, with the place rounded to half a degree (about 50 km). Answers are cached until MET Norway says they expire. See `apps/api/src/weather.ts`.
 - **The sea:** the horizon lies behind the clear glass of the search box (`BEHIND` in `scripts/place.ts`), so the water comes right up to it and under it. Breakers roll in, green where light shines through them, and break into foam of big and small bubbles that casts a shadow in the water; in the shallows the light draws threads on the sand below, and foam washes over the narrow beach that the slim footer stands on (`Coast.astro`, `scripts/coast.ts`, `scripts/coast-shader.ts`; `--beach` in `global.css` is its height). It is drawn live like the sky, with the same light and weather: orange at dawn and dusk, dark at night, grey under cloud, hazy in fog, with rain or snow, and higher waves in more wind. The water's surface is 40 real waves of different lengths, each moving at its natural speed, worked out once per picture into a small tile (`RIPPLES` in `coast-shader.ts`) that the picture then uses at several sizes. Nothing is downloaded for it, and it runs only while on screen. Before anybody sees it, a few small pictures tell how sharp this device can start (`fitting` in `scripts/pace.ts`, tested in `apps/web/test/pace.test.ts`), so the page opens smoothly on a slow phone too. Then it goes on timing the graphics chip, and goes up to every pixel of the screen (4K at most) where there is time for it, or down where there is not; the slowest devices get a still picture. With reduced motion it is a still picture; without WebGL2 the page's first picture of it stays (see below). The visa banner and home page widgets float over the water. Other pages have the same slim footer on navy. The colours for every height of the Sun are in `apps/web/src/lib/light.ts`; the sand is light with dark text in the light theme and dark with light text in the dark theme, so the footer stays readable.
@@ -216,7 +218,7 @@ The menu bar stays fixed at the top of the screen on every page. Over the sky it
 
 ## Deployment
 
-The recommended home is **Cloudflare on gracelinktravel.com**, described below. It uses:
+The recommended home is **Cloudflare on trypora.example.invalid**, described below. It uses:
 
 | Cloudflare product | What it does here |
 |---|---|
@@ -231,8 +233,8 @@ The recommended home is **Cloudflare on gracelinktravel.com**, described below. 
 **On your own Linux server** (like labayak.com), one command installs everything, including Docker:
 
 ```bash
-git clone --branch main https://github.com/isabella-grimes/Gracelink_ota.git && cd Gracelink_ota
-sudo deploy/server/install.sh test.gracelinktravel.com --test     # a test server; drop --test for the real site
+git clone --branch main https://github.com/isabella-grimes/TryPora.git && cd TryPora
+sudo deploy/server/install.sh test.trypora.example.invalid --test     # a test server; drop --test for the real site
 ```
 
 See [deploy/server/README.md](deploy/server/README.md) for DNS, updates, back-ups and connecting your APIs. Connect Cloudflare under **Admin → Email** for emails to customers; no SMTP is needed.
@@ -242,12 +244,12 @@ See [deploy/server/README.md](deploy/server/README.md) for DNS, updates, back-up
 ```bash
 cd apps/api
 npx wrangler login
-npx wrangler d1 create gracelink            # copy the database_id into wrangler.jsonc
+npx wrangler d1 create trypora            # copy the database_id into wrangler.jsonc
 npm run db:migrate:remote
 npx wrangler secret put ENCRYPTION_KEY      # openssl rand -base64 32  (keep a safe copy)
 npx wrangler secret put SETUP_TOKEN         # a long random string
 npx wrangler secret put IP_HASH_SALT        # another random string
-# "vars" in wrangler.jsonc already use https://gracelinktravel.com and bookings@gracelinktravel.com
+# "vars" in wrangler.jsonc already use https://trypora.example.invalid and bookings@trypora.example.invalid
 npm run deploy
 ```
 
@@ -256,11 +258,11 @@ npm run deploy
 The Worker sends through its `send_email` binding, or through the connection made under **Admin → Email** when that is switched on (see [Email](#email)). The sender domain has to be onboarded once:
 
 ```bash
-npx wrangler email sending enable gracelinktravel.com
-npx wrangler email sending list             # gracelinktravel.com should be listed
+npx wrangler email sending enable trypora.example.invalid
+npx wrangler email sending list             # trypora.example.invalid should be listed
 ```
 
-This adds the DNS records Cloudflare needs to send for the domain. If gracelinktravel.com already sends email through another service (for example a Hostinger mailbox), check the domain's SPF record afterwards: there must be a single SPF record that includes both senders.
+This adds the DNS records Cloudflare needs to send for the domain. If trypora.example.invalid already sends email through another service (for example a Hostinger mailbox), check the domain's SPF record afterwards: there must be a single SPF record that includes both senders.
 
 ### 3. Site: Cloudflare Pages
 
@@ -270,8 +272,8 @@ Direct upload (simplest):
 
 ```bash
 npm install
-SITE_URL=https://gracelinktravel.com API_BUILD_URL=https://gracelink-api.<account>.workers.dev npm run build:web
-cd apps/web && npx wrangler pages deploy dist --project-name gracelink-web --branch main
+SITE_URL=https://trypora.example.invalid API_BUILD_URL=https://trypora-api.<account>.workers.dev npm run build:web
+cd apps/web && npx wrangler pages deploy dist --project-name trypora-web --branch main
 ```
 
 Git integration (needed for the admin "Rebuild site" button, because Pages deploy hooks only exist for Git-connected projects):
@@ -280,30 +282,30 @@ Git integration (needed for the admin "Rebuild site" button, because Pages deplo
 - Build command: `cd ../.. && npm ci && npm run build:web`
 - Build output directory: `dist`
 - Production branch: `main`
-- Variables: `SITE_URL=https://gracelinktravel.com`, `API_BUILD_URL`, and `NODE_VERSION=22`
-- Service binding: Settings → Bindings → Service binding `API` → `gracelink-api` (or keep it in `wrangler.toml`)
+- Variables: `SITE_URL=https://trypora.example.invalid`, `API_BUILD_URL`, and `NODE_VERSION=22`
+- Service binding: Settings → Bindings → Service binding `API` → `trypora-api` (or keep it in `wrangler.toml`)
 - Then create a deploy hook (Settings → Builds → Deploy hooks) and paste it in **Admin → Settings → Site rebuild**.
 
 Builds of other branches are preview builds: they get `noindex` on every page and a `robots.txt` that blocks everything, so they never compete with the real site in search engines. They use the same API, so treat them as internal.
 
-### 4. Domain: gracelinktravel.com
+### 4. Domain: trypora.example.invalid
 
-In the Pages project, open **Custom domains** and add `gracelinktravel.com` and `www.gracelinktravel.com`. Cloudflare then points the domain at the new site.
+In the Pages project, open **Custom domains** and add `trypora.example.invalid` and `www.trypora.example.invalid`. Cloudflare then points the domain at the new site.
 
-**Today gracelinktravel.com shows a website hosted at Hostinger.** Adding the domain to Pages replaces the records for `gracelinktravel.com` and `www`, so that site stops being shown there. Email (MX) records are not changed. Do this step when you are ready to switch.
+**Today trypora.example.invalid shows a website hosted at Hostinger.** Adding the domain to Pages replaces the records for `trypora.example.invalid` and `www`, so that site stops being shown there. Email (MX) records are not changed. Do this step when you are ready to switch.
 
-Optional extra lock on the admin panel: Cloudflare Zero Trust → Access → add a self-hosted application for `gracelinktravel.com/admin` and `gracelinktravel.com/api/admin`, allowing only your team's email addresses. Do not put `/api/payments/stripe/webhook` behind Access, or Stripe cannot reach it.
+Optional extra lock on the admin panel: Cloudflare Zero Trust → Access → add a self-hosted application for `trypora.example.invalid/admin` and `trypora.example.invalid/api/admin`, allowing only your team's email addresses. Do not put `/api/payments/stripe/webhook` behind Access, or Stripe cannot reach it.
 
 ### 5. First configuration in the admin panel
 
-Open `https://gracelinktravel.com/admin/`, enter `SETUP_TOKEN` and create the super admin. Then:
+Open `https://trypora.example.invalid/admin/`, enter `SETUP_TOKEN` and create the super admin. Then:
 
 1. **API connections → Partners**: connect the referral partners you have a key for. See [API connections](#api-connections) and [Partners](#partners). Travelpayouts widgets go in **Content → Official partners** instead: see [Our official partners](#our-official-partners).
 2. In **Settings**, review manual fallback rates and optionally enable automatic display rates. See the [Phase 2 checks](PHASE2.md) before enabling sales.
 3. **Content**: review contacts, popular routes (shown as related routes on route pages) and destinations (their own pages), add your partner widgets under **Official partners**, then **Rebuild site**. The home page does not list popular routes or destinations.
 4. **My account** (bottom of the menu): set up your authenticator app. Then **Users & audit**: add managers (manage connectors, content, settings, bookings) and viewers (read-only), and switch on **Everyone must use an authenticator app**. See [Two-step login](#two-step-login-authenticator-app).
 5. **Direct selling** (to sell tickets and rooms yourself): Duffel and/or LiteAPI, Stripe, company and VAT details, pricing, then switch on online booking. See [Direct selling](#direct-selling-own-ota).
-6. **GraceLink fares** (optional): flights your own team issues, booked over WhatsApp. See [GraceLink fares](#gracelink-fares-flights-issued-by-your-team-booked-over-whatsapp).
+6. **TryPora fares** (optional): flights your own team issues, booked over WhatsApp. See [TryPora fares](#trypora-fares-flights-issued-by-your-team-booked-over-whatsapp).
 7. **Visa services** (optional): KSA exit/re-entry and related requests, sent to your team on WhatsApp, and instant visa checks through Muqeem's Tamreer API. See [Visa services](#visa-services-ksa-visa-requests-on-whatsapp-and-instant-visa-checks).
 8. **Hotel partners** (optional): LiteAPI, or any other hotel API with the wizard, both under **Partners**. See [Hotel partners](#hotel-partners).
 
@@ -316,7 +318,7 @@ Updating an existing deployment: run `npm run db:migrate:remote` in `apps/api` b
 - **Send the booking to the team (the default).** No card payment. The customer fills in the travellers, and the booking is saved and sent to your WhatsApp. See [Booking requests](#booking-requests-send-booking-instead-of-payment).
 - **Pay by card.** The customer pays on the site, and the ticket or room is ordered straight away. This is what the rest of this chapter describes. It needs Stripe.
 
-GraceLink sells flights and hotels itself: the customer pays GraceLink, GraceLink buys the ticket or room from a booking supplier and keeps the difference as its margin. Tours work differently: the customer books on GraceLink's site but pays Viator, and GraceLink earns a commission (see [Viator as a booking supplier](#viator-as-a-booking-supplier)).
+TryPora sells flights and hotels itself: the customer pays TryPora, TryPora buys the ticket or room from a booking supplier and keeps the difference as its margin. Tours work differently: the customer books on TryPora's site but pays Viator, and TryPora earns a commission (see [Viator as a booking supplier](#viator-as-a-booking-supplier)).
 
 ### The passenger form
 
@@ -338,7 +340,7 @@ This is how a new site starts, and how a site that never switched online booking
 4. The booking page shows the reference and a **Send booking** button. It opens WhatsApp with the reference, trip, name and total. Passport and contact details are never in the message.
 5. In **Bookings** it appears as **Booking request** ("sent on WhatsApp" once the button was pressed). Open it to:
    - read the full traveller details and passport pictures (managers; each look is written to the audit log);
-   - **Book with the supplier here:** check today's price, enter what the customer paid and how, and order. Offers run out quickly, so GraceLink searches the same flights or room again when needed. The ticket is paid from your supplier balance;
+   - **Book with the supplier here:** check today's price, enter what the customer paid and how, and order. Offers run out quickly, so TryPora searches the same flights or room again when needed. The ticket is paid from your supplier balance;
    - **I booked it myself:** enter your reference, cost and ticket numbers;
    - close it with a reason.
 6. A completed booking gets its invoice, accounting entries and confirmation like any other. The money is entered as received in your bank account, not from Stripe. Refunds are paid back by you and recorded here.
@@ -349,14 +351,14 @@ Requests nobody completes close by themselves when the trip has started, or afte
 
 ### How a booking goes when customers pay by card
 
-1. Search results show GraceLink's own offers (from Duffel and LiteAPI) marked "Sold by GraceLink" with a **Book now** button, next to partner results with **Book on [partner]**.
+1. Search results show TryPora's own offers (from Duffel and LiteAPI) marked "Sold by TryPora" with a **Book now** button, next to partner results with **Book on [partner]**.
 2. **Checkout** (`/checkout/`): the price is checked again with the supplier, the customer enters passengers (names as in the passport; passport details when the airline needs them) or one lead guest per hotel room, contact details and accepts the terms.
-3. **Payment**: the customer pays on Stripe's own page. The card is only **authorised** (held), not charged yet. Card numbers never reach GraceLink.
-4. **Booking**: when Stripe reports the authorisation (webhook), GraceLink orders the ticket or room from the supplier.
+3. **Payment**: the customer pays on Stripe's own page. The card is only **authorised** (held), not charged yet. Card numbers never reach TryPora.
+4. **Booking**: when Stripe reports the authorisation (webhook), TryPora orders the ticket or room from the supplier.
    - The supplier confirms: the card is charged, the invoice is issued, the sale is entered in the books and the customer gets a confirmation email.
    - The supplier refuses (sold out, higher price, worse hotel cancellation terms or meals): the hold on the card is released. The customer pays nothing.
-   - The outcome is unclear (timeout, network error): the booking goes to **Needs attention** and nobody is charged until a person checks. For LiteAPI, **Ask the supplier and finish** looks the booking up by reference. GraceLink never orders twice by guessing.
-   - The supplier has the order but the airline has not confirmed it yet (LiteAPI flights): the card stays on hold and GraceLink keeps asking. After a day it goes to **Needs attention**.
+   - The outcome is unclear (timeout, network error): the booking goes to **Needs attention** and nobody is charged until a person checks. For LiteAPI, **Ask the supplier and finish** looks the booking up by reference. TryPora never orders twice by guessing.
+   - The supplier has the order but the airline has not confirmed it yet (LiteAPI flights): the card stays on hold and TryPora keeps asking. After a day it goes to **Needs attention**.
 5. **Manage booking** (`/booking/`): the customer sees the booking and tickets, and downloads the confirmation (English or Arabic) and the invoice as PDF, with the booking reference (GL + 8 characters) and their email.
 
 Each booking moves through these statuses, each move checked against the current one so two processes can never both act on a booking:
@@ -379,8 +381,8 @@ Each booking moves through these statuses, each move checked against the current
    - **Viator (tours):** see [Viator as a booking supplier](#viator-as-a-booking-supplier).
    - **Duffel Stays (hotels): Direct selling → Duffel Stays → Set up.** It uses the same token as the flights: press **Use the token saved for Duffel flights**. Duffel gives access to hotels on request ([duffel.com/contact-us](https://duffel.com/contact-us), "Get access to Duffel Stays"); **Test health check** says when it is missing. With a test token every search shows Duffel's own test hotels, whatever city is searched. Each hotel shows its cheapest room that is paid in advance. Several rooms are searched only when each has the same number of guests.
    - **Duffel (flights): Direct selling → Duffel → Set up.** Save an access token from the Duffel dashboard (Developers → Access tokens). A `duffel_test_` token books test flights only; use it until the whole flow works. In test mode Duffel mostly offers its made-up airline "Duffel Airways" (ZZ), so expect few flights, without real times or prices. Run **Test request**, then switch it on. For real tickets you need a live token and enough money in your Duffel balance.
-2. **Payments.** Super admins save the Stripe **secret key** and **webhook signing secret**. Use a limited key (`rk_…`) with only these permissions: Checkout Sessions: Write, PaymentIntents: Write, Charges and Refunds: Write, Balance: Read. In the Stripe dashboard (Developers → Webhooks), add the endpoint shown on that page, `https://gracelinktravel.com/api/payments/stripe/webhook`, with these events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`, `refund.created`, `refund.updated`, `refund.failed`, `charge.dispute.created`, `charge.dispute.updated`, `charge.dispute.closed`. **Test Stripe** checks the key and names any missing permission.
-3. **Selling & pricing → Company.** Legal name, address, company number and VAT number as they should appear on invoices. Default: Grace Link Travel & Tourism Company Ltd., base currency GBP.
+2. **Payments.** Super admins save the Stripe **secret key** and **webhook signing secret**. Use a limited key (`rk_…`) with only these permissions: Checkout Sessions: Write, PaymentIntents: Write, Charges and Refunds: Write, Balance: Read. In the Stripe dashboard (Developers → Webhooks), add the endpoint shown on that page, `https://trypora.example.invalid/api/payments/stripe/webhook`, with these events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`, `refund.created`, `refund.updated`, `refund.failed`, `charge.dispute.created`, `charge.dispute.updated`, `charge.dispute.closed`. **Test Stripe** checks the key and names any missing permission.
+3. **Selling & pricing → Company.** Legal name, address, company number and VAT number as they should appear on invoices. Default: TryPora, base currency GBP.
 4. **Selling & pricing → Pricing.** A default markup (percentage, fixed amount per booking, or per passenger or room) and optional rules by airline, route, cabin or supplier, checked in order. The preview shows the customer price, your margin and VAT for any price.
 5. **VAT.** Choose how VAT applies to your margin: "none", or "margin includes VAT" at a rate you set (as in the UK Tour Operators' Margin Scheme). **Your accountant decides which applies**; nothing here is tax advice. VAT can be shown on invoices only once a VAT number is saved.
 6. **Invoices.** Invoice and credit-note prefixes (numbers run without gaps: `GLT-2026-000001`), footer, terms, the terms link shown at checkout, how long passport details are kept after the trip (default 90 days), and the currencies customers can pay in.
@@ -395,7 +397,7 @@ Each booking moves through these statuses, each move checked against the current
 - **Bookings:** every booking by status, with search. A booking shows its trip, passengers (passport numbers masked), payments, invoices, journal entries and full history. Managers can:
   - retry or re-check a booking with the supplier;
   - resolve **Needs attention** by asking the supplier (LiteAPI), attaching the supplier order (then the card is charged) or releasing the card hold;
-  - cancel with the airline or hotel: GraceLink first shows the supplier's refund quote, then confirms it;
+  - cancel with the airline or hotel: TryPora first shows the supplier's refund quote, then confirms it;
   - refund all or part of the payment through Stripe, which issues a credit note;
   - see refunds made by hand in the Stripe dashboard: they are recorded here too, with their credit note and journal entry. If a refund fails later, its credit note is marked void, the journal entry is reversed, and the booking shows an alert until you refund again or mark it as dealt with;
   - see card disputes (chargebacks), with the deadline to reply and a link to Stripe, where the evidence is sent. **Sales overview** and **Bookings** show the open ones at the top. The books are not changed for a dispute: record a lost one under Accounting;
@@ -419,7 +421,7 @@ Each booking moves through these statuses, each move checked against the current
 
 ### LiteAPI as a booking supplier
 
-One LiteAPI (Nuitee) key sells both flights and hotels through GraceLink's own checkout.
+One LiteAPI (Nuitee) key sells both flights and hotels through TryPora's own checkout.
 
 1. **Direct selling → LiteAPI → Set up hotels.** Paste a sandbox key (`sand_…` or `sandbox_…`), keep "Save the same key for LiteAPI flights too" ticked, and press **Save key**.
 2. Press **Test request**, then switch the connector on. Do the same under **Set up flights**.
@@ -428,14 +430,14 @@ One LiteAPI (Nuitee) key sells both flights and hotels through GraceLink's own c
 
 | Who takes the card | What you need | What you earn | Invoice and refunds |
 |---|---|---|---|
-| **You** (saved card or credit line) | Your own Stripe account, plus a card saved in the LiteAPI dashboard or a LiteAPI credit line | Your markup from **Selling & pricing** | GraceLink issues the invoice and refunds the customer |
-| **LiteAPI** (Payment SDK) | The *Payment SDK key* from the same LiteAPI page (`pk_live_…` with a `prod_` key, `pk_test_…` with a sandbox key). No Stripe account of your own | The commission % set on the LiteAPI page; LiteAPI pays it out | LiteAPI charges and refunds the card. GraceLink books the commission and issues no invoice |
+| **You** (saved card or credit line) | Your own Stripe account, plus a card saved in the LiteAPI dashboard or a LiteAPI credit line | Your markup from **Selling & pricing** | TryPora issues the invoice and refunds the customer |
+| **LiteAPI** (Payment SDK) | The *Payment SDK key* from the same LiteAPI page (`pk_live_…` with a `prod_` key, `pk_test_…` with a sandbox key). No Stripe account of your own | The commission % set on the LiteAPI page; LiteAPI pays it out | LiteAPI charges and refunds the card. TryPora books the commission and issues no invoice |
 
 The dashboard also shows a "Secure auth public key". It is only for optional request signing and is not needed.
 
 Good to know:
 - **Money (you take the card):** the customer pays you through Stripe. LiteAPI charges your saved card or credit line for the cost price, so the books show it under *Suppliers payable* until you record paying that card.
-- **Money (LiteAPI takes the card):** the card form opens on GraceLink's checkout, inside a frame from Stripe. Your markup rules are not added; the price already contains your commission. A hotel whose price would be below LiteAPI's public minimum is left out, so if few hotels appear, raise the commission. LiteAPI ignores the commission % for flights unless flight margins are switched on for your account, and may add its own payment fee, which the customer sees before paying. The books show the commission as *Commission receivable (LiteAPI)* until you record the payout. If LiteAPI does not state a commission, nothing is posted.
+- **Money (LiteAPI takes the card):** the card form opens on TryPora's checkout, inside a frame from Stripe. Your markup rules are not added; the price already contains your commission. A hotel whose price would be below LiteAPI's public minimum is left out, so if few hotels appear, raise the commission. LiteAPI ignores the commission % for flights unless flight margins are switched on for your account, and may add its own payment fee, which the customer sees before paying. The books show the commission as *Commission receivable (LiteAPI)* until you record the payout. If LiteAPI does not state a commission, nothing is posted.
 - **Price floor:** with "Never sell below LiteAPI's suggested selling price" on, a hotel is never sold below that price, even if your markup is lower.
 - **Fees at the hotel:** taxes the guest pays on arrival are shown in results, at checkout and on the booking.
 - **Live results:** flights and hotels appear on the page while LiteAPI is still searching. See [How fast a search is](#how-fast-a-search-is).
@@ -445,7 +447,7 @@ Good to know:
 
 ### Viator as a booking supplier
 
-Tours, activities and attraction tickets, booked and paid without leaving gracelinktravel.com. Viator (a Tripadvisor company) takes the card in its own form, sends the ticket by email, looks after the customer and pays refunds. GraceLink earns the commission. No Stripe account of your own is needed for this.
+Tours, activities and attraction tickets, booked and paid without leaving trypora.example.invalid. Viator (a Tripadvisor company) takes the card in its own form, sends the ticket by email, looks after the customer and pays refunds. TryPora earns the commission. No Stripe account of your own is needed for this.
 
 **What the customer does:** searches tours → **See dates and book** → reads the tour page → picks a date and travellers, then a time → answers the operator's questions (names, pickup, flight number, weight and so on, only what that tour needs) → pays → gets the ticket. Some operators confirm by hand: the booking then waits for up to 72 hours and finishes by itself.
 
@@ -459,9 +461,9 @@ Tours, activities and attraction tickets, booked and paid without leaving gracel
 
 **Good to know**
 - **Prices** are Viator's; your markup is not added. Customers pay in GBP, USD or EUR. Visitors with another currency, such as SAR, see converted prices and are charged in the fallback currency; the tour page says so.
-- **The books** show the commission Viator states as *Commission receivable* until you record its payout. If Viator states none, nothing is posted. No GraceLink invoice is issued, because Viator is the seller on the card statement.
+- **The books** show the commission Viator states as *Commission receivable* until you record its payout. If Viator states none, nothing is posted. No TryPora invoice is issued, because Viator is the seller on the card statement.
 - **Viator's name** may not appear on your site, except on tickets and reviews. The site therefore says "our tour partner". Keep it that way in your own texts, and do not put it in the seller name.
-- **Unclear outcome** (for example a timeout after paying): the booking is never sent twice. GraceLink asks Viator what happened, and after a while the booking goes to **Needs attention**.
+- **Unclear outcome** (for example a timeout after paying): the booking is never sent twice. TryPora asks Viator what happened, and after a while the booking goes to **Needs attention**.
 - **Cancelling:** under **Bookings**, "Get cancellation quote" shows what the customer gets back; Viator refunds the card. After the tour date only Viator's support can cancel.
 - **Private answers** (passport, date of birth, weight) are encrypted, never shown to staff, and erased with the other passenger details.
 - **Not included:** Arabic texts (Viator gives affiliates English only), pickup places that Viator lists without a name (tours that need one of those cannot be booked here), and Apple Pay or Google Pay (Viator's second payment option).
@@ -484,10 +486,10 @@ Tours, activities and attraction tickets, booked and paid without leaving gracel
 
 ### While online booking is off: WhatsApp
 
-LiteAPI and Duffel flights and hotels that cannot be paid on the site (online booking is off, or customers should pay by card and that is not set up or not possible in the offer's currency) still appear in the results, with **Book with GraceLink on WhatsApp** instead of **Book now**. The traveller sends the choice to your team with a reference code; nothing is booked or paid on the site.
+LiteAPI and Duffel flights and hotels that cannot be paid on the site (online booking is off, or customers should pay by card and that is not set up or not possible in the offer's currency) still appear in the results, with **Book with TryPora on WhatsApp** instead of **Book now**. The traveller sends the choice to your team with a reference code; nothing is booked or paid on the site.
 
 - The price is the same one online booking would use, so **set your markup first** (**Selling & pricing → Pricing rules**). With no markup, customers see your cost price. The supplier's page warns you about this.
-- Requests are listed under **GraceLink fares → WhatsApp requests**, with the trip, the price the customer saw and, when you take the payment, your cost. They go to the number set there, or to the contact WhatsApp number.
+- Requests are listed under **TryPora fares → WhatsApp requests**, with the trip, the price the customer saw and, when you take the payment, your cost. They go to the number set there, or to the contact WhatsApp number.
 - Offers from a test or sandbox key are not shown, because their prices are not real.
 - To hide a supplier completely, switch its connector off.
 
@@ -520,16 +522,16 @@ Every booking supplier implements one interface (`BookingSupplier` in `packages/
 
 Neither Amadeus nor Sabre publishes its booking API terms openly, so their adapters are written once the contract and documentation arrive. The admin page **Direct selling** lists what each one needs.
 
-## GraceLink fares: flights issued by your team, booked over WhatsApp
+## TryPora fares: flights issued by your team, booked over WhatsApp
 
-[العربية](#بالعربية-أسعار-جريس-لينك-والحجز-عبر-واتساب) · the same guide in Arabic is below.
+[العربية](#بالعربية-أسعار-TryPora-والحجز-عبر-واتساب) · the same guide in Arabic is below.
 
-Some flights can be sold by the GraceLink team instead of a partner. The traveller picks the flight on the site, presses **Book with GraceLink on WhatsApp**, and WhatsApp opens with the flight details and a reference code already written. They press send, and your team takes it from there (confirming the fare, payment and ticketing happen outside the site).
+Some flights can be sold by the TryPora team instead of a partner. The traveller picks the flight on the site, presses **Book with TryPora on WhatsApp**, and WhatsApp opens with the flight details and a reference code already written. They press send, and your team takes it from there (confirming the fare, payment and ticketing happen outside the site).
 
-Set it up in **Admin → GraceLink fares** (managers and super admins):
+Set it up in **Admin → TryPora fares** (managers and super admins):
 
-1. Switch it **on** and enter the WhatsApp number that receives requests (international format, for example `+966 55 043 0050`). Leave it empty to use the WhatsApp number from **Content → Contact details**. Save.
-2. **Own fares**: add the fares you sell. Each fare has an airline, route (airport or city code: `LON` matches `LHR`, `LGW` and so on), round trip or one way, cabin, a window of departure dates, outbound and return flight numbers and times, price per adult (child price optional, infant price optional), currency, baggage and a short note in English and Arabic. On a matching search the fare shows as an offer from **GraceLink Travel** with an **Issued by GraceLink** badge. The total is worked out from the per-traveller prices.
+1. Switch it **on** and enter the WhatsApp number that receives requests (international format, for example `+966 50 000 0012`). Leave it empty to use the WhatsApp number from **Content → Contact details**. Save.
+2. **Own fares**: add the fares you sell. Each fare has an airline, route (airport or city code: `LON` matches `LHR`, `LGW` and so on), round trip or one way, cabin, a window of departure dates, outbound and return flight numbers and times, price per adult (child price optional, infant price optional), currency, baggage and a short note in English and Arabic. On a matching search the fare shows as an offer from **TryPora** with an **Issued by TryPora** badge. The total is worked out from the per-traveller prices.
 3. **Rules**: mark partner results your team can also ticket, by airline, origin and destination (an empty list means any). Matching partner offers keep **Book on [partner]** (you still earn the affiliate commission) and get a second button, **Or book with our team on WhatsApp**.
 4. **WhatsApp requests**: every press of a WhatsApp button is logged with its reference code, the flight, travellers and the price the traveller saw. Find the reference from the WhatsApp chat, then set the status (new, contacted, ticket issued, cancelled) and a note such as the PNR. The dashboard shows the number of requests and how many were issued.
 
@@ -545,14 +547,14 @@ An Arabic version of this section follows.
 
 <div dir="rtl" lang="ar">
 
-### بالعربية: أسعار جريس لينك والحجز عبر واتساب
+### بالعربية: أسعار TryPora والحجز عبر واتساب
 
-يستطيع فريق جريس لينك بيع بعض الرحلات بنفسه بدلاً من الشريك. يختار المسافر الرحلة في الموقع ويضغط زر **احجز مع جريس لينك عبر واتساب**، فيفتح واتساب برسالة جاهزة فيها تفاصيل الرحلة ورقم مرجعي. يضغط المسافر «إرسال»، ثم يتولى فريقكم الباقي. تأكيد السعر والدفع وإصدار التذكرة كلها تتم خارج الموقع.
+يستطيع فريق TryPora بيع بعض الرحلات بنفسه بدلاً من الشريك. يختار المسافر الرحلة في الموقع ويضغط زر **احجز مع TryPora عبر واتساب**، فيفتح واتساب برسالة جاهزة فيها تفاصيل الرحلة ورقم مرجعي. يضغط المسافر «إرسال»، ثم يتولى فريقكم الباقي. تأكيد السعر والدفع وإصدار التذكرة كلها تتم خارج الموقع.
 
-يتم الإعداد من صفحة **GraceLink fares** في لوحة الإدارة، وهي متاحة لحسابات Manager و Super admin. لوحة الإدارة باللغة الإنجليزية، لذلك كُتبت أسماء الحقول والأزرار أدناه كما تظهر فيها.
+يتم الإعداد من صفحة **TryPora fares** في لوحة الإدارة، وهي متاحة لحسابات Manager و Super admin. لوحة الإدارة باللغة الإنجليزية، لذلك كُتبت أسماء الحقول والأزرار أدناه كما تظهر فيها.
 
-1. **التفعيل ورقم واتساب:** شغّل المفتاح في أعلى الصفحة، وأدخل الرقم الذي يستقبل الطلبات في حقل **WhatsApp number for booking requests** بالصيغة الدولية، مثل <span dir="ltr">`+966 55 043 0050`</span>. إذا تركت الحقل فارغاً يُستخدم رقم واتساب المحفوظ في **Content ← Contact details**. ثم اضغط **Save**.
-2. **Own fares (أسعاركم الخاصة):** أضف كل سعر تبيعونه بزر **+ Add**. لكل سعر: شركة الطيران، والمسار (رمز مطار أو مدينة، فرمز `LON` يشمل `LHR` و `LGW` وغيرهما)، وذهاب وعودة أو ذهاب فقط، والدرجة، وفترة تواريخ المغادرة، وأرقام الرحلات وأوقاتها ذهاباً وعودة، وسعر البالغ (سعر الطفل وسعر الرضيع اختياريان)، والعملة، والأمتعة، وملاحظة قصيرة بالعربية والإنجليزية. عند بحث مطابق يظهر السعر عرضاً من **GraceLink Travel** عليه شارة **صادرة من جريس لينك**، ويُحسب الإجمالي من أسعار المسافرين.
+1. **التفعيل ورقم واتساب:** شغّل المفتاح في أعلى الصفحة، وأدخل الرقم الذي يستقبل الطلبات في حقل **WhatsApp number for booking requests** بالصيغة الدولية، مثل <span dir="ltr">`+966 50 000 0012`</span>. إذا تركت الحقل فارغاً يُستخدم رقم واتساب المحفوظ في **Content ← Contact details**. ثم اضغط **Save**.
+2. **Own fares (أسعاركم الخاصة):** أضف كل سعر تبيعونه بزر **+ Add**. لكل سعر: شركة الطيران، والمسار (رمز مطار أو مدينة، فرمز `LON` يشمل `LHR` و `LGW` وغيرهما)، وذهاب وعودة أو ذهاب فقط، والدرجة، وفترة تواريخ المغادرة، وأرقام الرحلات وأوقاتها ذهاباً وعودة، وسعر البالغ (سعر الطفل وسعر الرضيع اختياريان)، والعملة، والأمتعة، وملاحظة قصيرة بالعربية والإنجليزية. عند بحث مطابق يظهر السعر عرضاً من **TryPora** عليه شارة **صادرة من TryPora**، ويُحسب الإجمالي من أسعار المسافرين.
 3. **Rules (القواعد):** حدّد عروض الشركاء التي يستطيع فريقكم إصدارها أيضاً، حسب شركة الطيران ومطار أو مدينة المغادرة والوصول. القائمة الفارغة تعني «أي». يبقى في هذه العروض زر **احجز عبر [اسم الشريك]**، فتبقى عمولة الإحالة محسوبة لكم، ويُضاف زر ثانٍ: **أو احجز مع فريقنا عبر واتساب**.
 4. **WhatsApp requests (طلبات واتساب):** تُسجَّل كل ضغطة على زر واتساب مع رقمها المرجعي والرحلة وعدد المسافرين والسعر الذي رآه المسافر. ابحث عن الرقم المرجعي الوارد في محادثة واتساب، ثم اضغط **Update** واختر الحالة: New (جديد)، أو Contacted (تم التواصل)، أو Ticket issued (صدرت التذكرة)، أو Cancelled (ملغى)، وأضف ملاحظة مثل رقم الحجز PNR. تعرض لوحة التحليلات عدد الطلبات وعدد ما صدرت تذاكره منها.
 
@@ -675,15 +677,15 @@ To add a payment provider to the list, edit `apps/web/src/admin/payment-list.ts`
 
 ### Connect Cloudflare
 
-1. In Cloudflare, open **Email Sending** and check that your domain (gracelinktravel.com) is listed and ready. If not, choose **Onboard Domain**: Cloudflare adds the DNS records.
+1. In Cloudflare, open **Email Sending** and check that your domain (trypora.example.invalid) is listed and ready. If not, choose **Onboard Domain**: Cloudflare adds the DNS records.
 2. Copy your account ID: in the Cloudflare dashboard press Ctrl + K (⌘ + K on a Mac), type `Copy account ID` and select it.
 3. Create an API token ([API Tokens](https://dash.cloudflare.com/profile/api-tokens) → **Create Token** → **Create Custom Token**) with one permission only: **Account → Email Sending → Edit**, for the account that has the domain. Never use the Global API Key; the page refuses it.
-4. In **Admin → Email** enter the account ID, the token, the sender (`bookings@gracelinktravel.com`), and a mailbox your team reads under **Answers go to**. Switch on **Send emails through Cloudflare** and save (super admin only).
+4. In **Admin → Email** enter the account ID, the token, the sender (`bookings@trypora.example.invalid`), and a mailbox your team reads under **Answers go to**. Switch on **Send emails through Cloudflare** and save (super admin only).
 5. Press **Check the connection**. It shows how many emails a day the account may send, and sends nothing. Then send yourself a test email and answer it: the answer must arrive in your mailbox.
 
 This connection only sends. A domain without a mailbox cannot receive, which is why the address for answers is required.
 
-### Receive emails at bookings@gracelinktravel.com
+### Receive emails at bookings@trypora.example.invalid
 
 [Email Routing](https://developers.cloudflare.com/email-service/get-started/route-emails/) in Cloudflare passes on what arrives at an address of your domain to a mailbox you already have. It is free and is set up in Cloudflare, not here:
 
@@ -718,7 +720,7 @@ If the connection is off, the server's own settings are used (the Worker's bindi
 
 **Admin → Bot protection** keeps robots out of the forms with [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/). Most people never notice it; some are asked to tick a box. It is free, and it works wherever the site is hosted. It is off until you switch it on.
 
-1. In Cloudflare, open [Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile) and the widget for your domain. If there is none, choose **Add widget**, enter the domain (`gracelinktravel.com`; www is included) and keep the mode **Managed**.
+1. In Cloudflare, open [Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile) and the widget for your domain. If there is none, choose **Add widget**, enter the domain (`trypora.example.invalid`; www is included) and keep the mode **Managed**.
 2. Copy the **site key** and the **secret key** from its settings into **Admin → Bot protection** and save (super admin only). The secret key is stored encrypted and never shown again.
 3. Press **Test the keys**. Your browser gets an answer from Cloudflare and the server confirms it, so both keys are proven.
 4. Switch it on for the **forms** (flight, hotel and tour bookings, visa and service requests, the instant visa check) and, if you like, for **signing in** to the admin panel. This is only possible after the test. New keys switch it off again until they are tested.
@@ -733,12 +735,12 @@ If the connection is off, the server's own settings are used (the Worker's bindi
 
 ## Backups
 
-**Admin → Backups** (super admin only) sends a locked copy of the whole database to a private [Cloudflare R2](https://developers.cloudflare.com/r2/) bucket every night at 02:00 UTC. This is for GraceLink on your own server. On Workers, D1 keeps its own history ([Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/)).
+**Admin → Backups** (super admin only) sends a locked copy of the whole database to a private [Cloudflare R2](https://developers.cloudflare.com/r2/) bucket every night at 02:00 UTC. This is for TryPora on your own server. On Workers, D1 keeps its own history ([Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/)).
 
 **Set it up**
 
-1. In Cloudflare, open [R2](https://dash.cloudflare.com/?to=/:account/r2/overview) and create a bucket named `gracelink-backups`. Leave public access off.
-2. On the R2 overview page, under **API Tokens**, choose **Manage** → **Create Account API token**. Permission **Object Read & Write**, **Apply to specific buckets only**, bucket `gracelink-backups`. Cloudflare then shows the S3 endpoint, the Access Key ID and the Secret Access Key, once ([Cloudflare's guide](https://developers.cloudflare.com/r2/api/tokens/)).
+1. In Cloudflare, open [R2](https://dash.cloudflare.com/?to=/:account/r2/overview) and create a bucket named `trypora-backups`. Leave public access off.
+2. On the R2 overview page, under **API Tokens**, choose **Manage** → **Create Account API token**. Permission **Object Read & Write**, **Apply to specific buckets only**, bucket `trypora-backups`. Cloudflare then shows the S3 endpoint, the Access Key ID and the Secret Access Key, once ([Cloudflare's guide](https://developers.cloudflare.com/r2/api/tokens/)).
 3. Paste the three values into **Admin → Backups** and press **Check and connect**. The server writes a small file, reads it back and deletes it. Only keys that work are saved, and they are stored encrypted.
 4. Press **Make the recovery key**. Save it away from the server, in a password manager or on paper. It is shown once. To confirm, type its last 8 characters from your saved copy.
 5. Switch on the nightly backup. The first one is made at once.
@@ -772,7 +774,7 @@ If the connection is off, the server's own settings are used (the Worker's bindi
 | Viator | Tours | API key: partner account → Tools → Affiliate API (Basic Access, no approval) | Prices are Viator's lowest ones for one person, shown as "from … per person". English titles only. Prices in 35 currencies, not SAR: those visitors see converted GBP prices |
 | GetYourGuide | Tours | API access token from GetYourGuide | English and Arabic. No photos until they confirm the picture format |
 
-**Links that must not be changed:** Viator pays commission only on its links left exactly as given, so GraceLink adds no sub-ID to them. Clicks are still logged here, but bookings appear only in your Viator account (campaign `gracelink`). GetYourGuide is set the same way until it confirms that a sub-ID may be added. For another partner with this rule, turn on **This partner's links must not be changed** in the connector's **Deep link** step.
+**Links that must not be changed:** Viator pays commission only on its links left exactly as given, so TryPora adds no sub-ID to them. Clicks are still logged here, but bookings appear only in your Viator account (campaign `trypora`). GetYourGuide is set the same way until it confirms that a sub-ID may be added. For another partner with this rule, turn on **This partner's links must not be changed** in the connector's **Deep link** step.
 
 **GetYourGuide photos:** its picture addresses contain `[format_id]`. Once GetYourGuide tells you the number to use, open **Settings → Test & map** and map `image` to `pictures[0].ssl_url` with the transform `replace:[format_id]=NUMBER`.
 
@@ -815,7 +817,7 @@ Hotel partners are connected in **Admin → Partners**, filter **Hotels**:
 - **LiteAPI (ready-made):** press **Connect** on its card. See [LiteAPI hotels](#liteapi-hotels).
 - **Learn from a sample:** adds `examples/connectors/example-hotels-rest.json`, a fully filled-in hotel connector whose addresses are not a real partner. Replace them with your partner's values.
 - **Any other hotel API (wizard):** **Any other API → Hotels** (or **+ Any other API** at the top) starts the connector wizard on a hotel template: category hotels, the usual search parameters (`{location}`, `{check_in}`, `{check_out}`, `{adults}`, `{rooms}`, `{currency}`, `{locale}`) and every hotel field ready to map (hotel name, total price, currency, price per night, stars, rating, reviews, address, city, photo, booking link). All the placeholder addresses and paths are examples: replace them using the partner's documentation, run **Test request** and click values to map them. REST, GraphQL and SOAP/XML, and every login method, work as for any connector ([Adding a new API](#adding-a-new-api-from-the-admin-panel-no-code-no-redeploy)).
-- **Import a connector file:** a hotel connector exported from another GraceLink panel or prepared for you. Keys are never in these files.
+- **Import a connector file:** a hotel connector exported from another TryPora panel or prepared for you. Keys are never in these files.
 
 Every switched-on hotel API is searched at the same time and the results merged, like flights.
 
@@ -823,7 +825,7 @@ Every switched-on hotel API is searched at the same time and the results merged,
 
 ## LiteAPI hotels
 
-> To sell LiteAPI rooms and flights on GraceLink's own checkout, use [LiteAPI as a booking supplier](#liteapi-as-a-booking-supplier) instead. This section is the referral version.
+> To sell LiteAPI rooms and flights on TryPora's own checkout, use [LiteAPI as a booking supplier](#liteapi-as-a-booking-supplier) instead. This section is the referral version.
 
 LiteAPI (by Nuitee) sells hotel rooms through a hosted white-label booking site and pays you a margin on each booking. The connector is ready to import: `examples/connectors/liteapi-hotels.json`.
 
@@ -867,7 +869,7 @@ Under **Partners** you can either add it with **Import a connector file** and ad
 3. **Request**: `GET /v1/hotels/search` with query parameters `city={location}`, `checkin={check_in}`, `checkout={check_out}`, `adults={adults}`, `rooms={rooms}`, `currency={currency}`, `page={page}`, `page_size={page_size}`. Pagination: type `page`, page size 50, max pages 2. Variables can be copied from the chips, and filters such as `{depart_date|date:DD/MM/YYYY}` or `{currency|lower}` reformat values. For an async API, enable **polling** (search-ID path, poll path with `{search_id}`, interval, completion field). For GraphQL choose body type GraphQL and write the query document plus a variables template; for SOAP choose XML and write the envelope (values are XML-escaped automatically).
 4. **Test & map**: set a sample search and click **Test request**. The raw (secret-masked) response appears on the left and the mapped offers on the right.
    - Click **use as results list** on the array of hotels → the results path becomes `$.data.hotels`.
-   - Click ◎ next to a GraceLink field (for example *Total price*), then click the value in the response (`rate.total`). The path is filled in relative to the item and the wizard moves to the next unmapped field. The mapped table and the **Sample value** column update instantly as you edit.
+   - Click ◎ next to a TryPora field (for example *Total price*), then click the value in the response (`rate.total`). The path is filled in relative to the item and the wizard moves to the next unmapped field. The mapped table and the **Sample value** column update instantly as you edit.
    - Add transforms where needed: `upper` on currency, `number` on stars, `scale_5_to_10` on a 0–5 review score. Use `$$` to read a value outside the item (for example a currency given once per response). XML responses use XPath the same way (`//Hotel`, `Rate/@amount`).
 5. **Deep link**: template `https://www.example-hotels.com/book/{deeplink}?aid={affiliate_id}&label={sub_id}&lang={locale}`, affiliate ID from your partner account, allowed hosts `example-hotels.com`. `{sub_id}` is required: it is the per-click ID that later matches commission to the click. The test shows a sample link.
 6. **Limits & postback**: rate limit 60 per 60 s, timeout 6000 ms, 1 retry, cache 900 s, priority 50, currencies `SAR, GBP, USD`. Enable postbacks, set the parameter names the partner sends (`label`, `booking_id`, `booking_value`, `commission`, `currency`, `status`) and map their statuses (`booked→pending`, `stayed→confirmed`, `cancelled→cancelled`). Give the partner the postback URL shown here.
@@ -913,7 +915,7 @@ After the password, the admin asks for a 6-digit code from an app on the person'
 - **Nobody can get in any more:** on your own server, run `sudo deploy/server/two-step-off.sh name@example.com`. On Cloudflare, in `apps/api`:
 
 ```bash
-npx wrangler d1 execute gracelink --remote --command "UPDATE users SET totp_enc=NULL, totp_on_at=NULL, totp_last_step=NULL, totp_pending=NULL, failed_logins=0, locked_until=NULL WHERE email='name@example.com'"
+npx wrangler d1 execute trypora --remote --command "UPDATE users SET totp_enc=NULL, totp_on_at=NULL, totp_last_step=NULL, totp_pending=NULL, failed_logins=0, locked_until=NULL WHERE email='name@example.com'"
 ```
 
 The phone's clock must be set automatically, or its codes do not match. Five wrong codes lock the account for 15 minutes.
@@ -926,7 +928,7 @@ The phone's clock must be set automatically, or its codes do not match. Five wro
 - Errors: personal details and keys are removed before an error is saved, and it is only ever shown as text. Reports from browsers are short, limited for each visitor and in all, and cannot fill the database.
 - Universal connector: HTTPS only, standard ports, no credentials or IP literals in URLs, private/loopback/link-local/internal ranges blocked (also after DNS resolution and on every redirect), response size cap, timeouts, template and mapping validation, XML DOCTYPE/entity rejection, deep-link host allow-list.
 - Public API: input validation (zod), per-IP rate limiting, request body limits, security headers and CSP. Optional Cloudflare Turnstile on every form and on the admin sign-in, confirmed on the server (single use, right domain, right form).
-- Payments: card details go straight to Stripe (its own page, or its frame on the checkout when LiteAPI takes the card) or, for tours, to Viator's own card form, and never reach GraceLink. The scripts of Viator's form may only load on the tour pages (`/tour/`, `/ar/tour/`). When LiteAPI takes the card, a booking only goes through if LiteAPI itself confirms that payment. The card is held first and charged only after the ticket is issued. Stripe webhooks are checked by signature (5-minute window) and each event is handled once. Every Stripe call that creates a payment page, charges, releases or refunds carries an idempotency key, so a retry cannot charge or refund twice.
+- Payments: card details go straight to Stripe (its own page, or its frame on the checkout when LiteAPI takes the card) or, for tours, to Viator's own card form, and never reach TryPora. The scripts of Viator's form may only load on the tour pages (`/tour/`, `/ar/tour/`). When LiteAPI takes the card, a booking only goes through if LiteAPI itself confirms that payment. The card is held first and charged only after the ticket is issued. Stripe webhooks are checked by signature (5-minute window) and each event is handled once. Every Stripe call that creates a payment page, charges, releases or refunds carries an idempotency key, so a retry cannot charge or refund twice.
 - Bookings: prices are always re-checked with the supplier on the server; the browser never sets a price. Each status change is a compare-and-set, so two processes cannot both act on one booking. An unclear supplier outcome stops for a person rather than ordering twice. A cancellation quote is checked to belong to the booking's own airline order before it is confirmed.
 - Customer data: passenger details encrypted (AES-256-GCM, bound to the booking), passport numbers masked for staff and erased after the retention period. Customers see a booking only with its reference and their email or the token kept in their browser, and failed lookups are rate-limited and look the same whether the reference exists or not.
 - Accounting: amounts in whole pence (no rounding drift), each automatic journal entry posted once only, manual entries must balance, invoice numbers without gaps. CSV exports guard against spreadsheet formulas.

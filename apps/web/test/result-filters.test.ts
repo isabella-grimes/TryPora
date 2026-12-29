@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { NormalizedOffer } from '@gracelink/core/schema';
+import type { NormalizedOffer } from '@trypora/core/schema';
 import { activeFilters, applyFilters, bucket, noFilters, removeFilter, sliderEnd, sliderLimit } from '../src/scripts/result-filters';
 
 const flight = (id: string, price: number, stops: number, duration: number, airline = 'GF') => ({ id, category: 'flights', provider_id: 'p', provider_name: 'P', price, currency: 'SAR', stops, duration, airline, depart_at: '2027-01-17T13:05:00' }) as NormalizedOffer;

@@ -18,13 +18,13 @@ export interface SupplierInfo {
 export const SUPPLIER_CATALOG: SupplierInfo[] = [
   {
     id: 'duffel', builtins: ['duffel', 'duffel_stays'], name: 'Duffel', status: 'built_in', products: 'Flights (NDC, GDS and low-cost airlines) and hotels (Duffel Stays)',
-    summary: 'Self-serve sign-up with a test mode straight away. GraceLink searches, re-prices, books and cancels through Duffel; tickets and rooms are paid from your Duffel balance.',
+    summary: 'Self-serve sign-up with a test mode straight away. TryPora searches, re-prices, books and cancels through Duffel; tickets and rooms are paid from your Duffel balance.',
     needs: ['An access token (Duffel dashboard → Developers → Access tokens). A token starting "duffel_test_" books test flights and test hotels only. The same token works for flights and hotels.', 'For live bookings: a live token and enough money in your Duffel balance.', 'For hotels: access to Duffel Stays, which Duffel gives on request (duffel.com/contact-us).'],
     docs: 'https://duffel.com/docs/api',
   },
   {
     id: 'liteapi', builtins: ['liteapi_flights', 'liteapi_hotels'], name: 'LiteAPI (Nuitee)', status: 'built_in', products: 'Flights and hotels',
-    summary: 'Self-serve sign-up with a free sandbox. GraceLink searches, re-prices, books and cancels through LiteAPI; the customer pays you by card, and LiteAPI charges the card saved in your LiteAPI account (or your credit line).',
+    summary: 'Self-serve sign-up with a free sandbox. TryPora searches, re-prices, books and cancels through LiteAPI; the customer pays you by card, and LiteAPI charges the card saved in your LiteAPI account (or your credit line).',
     needs: [
       'An API key from the LiteAPI dashboard. A key starting "sand_" or "sandbox_" is the sandbox: nothing is booked or charged. The same key works for flights and hotels.',
       'For live bookings: a "prod_" key and a payment card saved in the LiteAPI dashboard (Billing), or a signed credit line.',

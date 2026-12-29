@@ -1,5 +1,5 @@
-/** Hotel stays GraceLink sells itself: wording and small pieces shared by results, checkout and booking pages. */
-import type { NormalizedOffer } from '@gracelink/core/schema';
+/** Hotel stays TryPora sells itself: wording and small pieces shared by results, checkout and booking pages. */
+import type { NormalizedOffer } from '@trypora/core/schema';
 import { esc, moneyAs, t } from './common';
 
 /** Text for a flight, or its hotel ("….h") or tour ("….t") wording where there is one. */
@@ -14,7 +14,7 @@ export function payAtHotel(o: NormalizedOffer): string {
   return t('results.payAtHotel', { amounts: o.pay_at_hotel.slice(0, 4).map((x) => `${moneyAs(x.amount, x.currency)} (${x.description})`).join(', ') });
 }
 
-/** "Free cancellation until …" / "Non-refundable" for a hotel stay GraceLink sells itself, on the site or through the team. */
+/** "Free cancellation until …" / "Non-refundable" for a hotel stay TryPora sells itself, on the site or through the team. */
 export function cancelBadge(o: NormalizedOffer): string {
   const terms = o.direct ?? (o.own_booking?.kind === 'team' ? o.own_booking : undefined);
   if (terms?.refundable === false) return `<span class="badge">${esc(t('results.nonRefundable'))}</span>`;

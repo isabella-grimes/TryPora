@@ -1,4 +1,4 @@
--- KSA visa service requests sent to the GraceLink team on WhatsApp.
+-- KSA visa service requests sent to the TryPora team on WhatsApp.
 -- Only the last 4 digits of an iqama number are kept; the full number goes in the traveller's own WhatsApp message.
 CREATE TABLE IF NOT EXISTS visa_requests (
   id TEXT PRIMARY KEY,

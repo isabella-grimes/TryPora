@@ -1,5 +1,5 @@
 {
-  "name": "@gracelink/web",
+  "name": "@trypora/web",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -12,9 +12,12 @@
   },
   "dependencies": {
     "@fontsource-variable/hanken-grotesk": "^6.0.1",
-    "@gracelink/core": "*",
+    "@trypora/core": "*",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.2",
+    "daisyui": "^5.8.3",
+    "lucide": "^1.96.0",
+    "open-props": "^1.7.23",
     "preact": "^11.3.0",
     "tailwindcss": "^4.3.5",
     "uqr": "0.1.3",

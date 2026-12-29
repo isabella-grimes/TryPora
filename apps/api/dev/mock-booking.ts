@@ -2,7 +2,7 @@
  * In-memory stand-ins for Duffel (flights; hotels: see mock-duffel-stays.ts), LiteAPI (flights and hotels, see mock-liteapi.ts),
  * Viator (tours, see mock-viator.ts) and Stripe (card payments), for tests and local
  * development only. Response shapes follow the published APIs (Duffel v2, Stripe 2024-06-20)
- * for the fields GraceLink reads. Never used in production: the API only calls these when
+ * for the fields TryPora reads. Never used in production: the API only calls these when
  * ENVIRONMENT=development and DEV_DUFFEL_BASE / DEV_LITEAPI_BASE / DEV_VIATOR_BASE / DEV_STRIPE_BASE point here.
  *
  *   const mock = createBookingMock({ base: 'http://localhost:8787/__mock' });

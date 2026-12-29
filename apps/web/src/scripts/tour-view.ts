@@ -1,5 +1,5 @@
 /** Small pieces of a tour shown on both its page and the booking page. */
-import type { BookedTour, TourDuration, TourPax, TourPoint } from '@gracelink/core/tour';
+import type { BookedTour, TourDuration, TourPax, TourPoint } from '@trypora/core/tour';
 import { dateLabel, esc, listed, locale, moneyAs, t } from './common';
 
 const lang = () => (document.documentElement.lang === 'ar' ? 'ar-SA-u-nu-latn' : 'en-GB');

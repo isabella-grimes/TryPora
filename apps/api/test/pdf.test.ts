@@ -1,6 +1,6 @@
 /** The PDFs themselves: what is written on them, in both languages, and what must never be. */
 import { describe, expect, it } from 'vitest';
-import { CompanySchema, normalizeTamreer, visaReport, type InvoiceDoc } from '@gracelink/core';
+import { CompanySchema, normalizeTamreer, visaReport, type InvoiceDoc } from '@trypora/core';
 import { accountingPdf, bookingPdf, invoiceListPdf, invoicePdf, journalPdf, salesPdf, visaReportPdf, type BookingForPdf } from '../src/pdf/documents';
 import { Sheet } from '../src/pdf/sheet';
 import { pdfText } from './pdf-text';
@@ -8,12 +8,12 @@ import { pdfText } from './pdf-text';
 const company = CompanySchema.parse({ address: '1 Example Street\nLondon', companyNumber: '01234567', vatNumber: 'GB123456789', email: 'hello@example.com' });
 const range = { from: '2027-01-01', to: '2027-01-31' };
 const invoice: InvoiceDoc = {
-  kind: 'invoice', number: 'GLT-2027-000042', issued_on: '2027-01-05', currency: 'GBP', company, customer: { name: 'Zoë Łukasz', email: 'zoe@example.com' }, booking_ref: 'GLABCD1234', supplier_ref: 'X7K2PQ',
+  kind: 'invoice', number: 'GLT-2027-000042', issued_on: '2027-01-05', currency: 'GBP', company, customer: { name: 'Zoë Łukasz', email: 'zoe@example.com' }, booking_ref: 'TPABCD1234', supplier_ref: 'X7K2PQ',
   lines: [{ description: 'Air travel: LHR → JED', quantity: 1, amount: 47600, vat: 0 }, { description: 'Booking service fee', quantity: 1, amount: 2400, vat: 400, vat_rate: 20 }],
   total: 50000, vat_total: 400, paid: { method: 'card', amount: 50000, on: '2027-01-05' }, notes: ['A note'], terms: 'Our terms apply.',
 };
 const flight: BookingForPdf = {
-  ref: 'GLABCD1234', category: 'flights', status: 'confirmed', summary: 'LHR → JED', total: { amount_minor: 82440, currency: 'GBP' }, airline_ref: 'X7K2PQ', test_mode: false, created_at: Date.UTC(2027, 0, 5), invoice: { number: 'GLT-2027-000042' },
+  ref: 'TPABCD1234', category: 'flights', status: 'confirmed', summary: 'LHR → JED', total: { amount_minor: 82440, currency: 'GBP' }, airline_ref: 'X7K2PQ', test_mode: false, created_at: Date.UTC(2027, 0, 5), invoice: { number: 'GLT-2027-000042' },
   offer: { id: '1', category: 'flights', provider_id: 'x', provider_name: 'x', price: 824.4, currency: 'GBP', airline_name: 'Saudia', flight_number: 'SV 118', origin: 'LHR', destination: 'JED', depart_at: '2027-01-13T21:35:00', arrive_at: '2027-01-14T06:50:00', duration: 375, stops: 0, return_depart_at: '2027-01-20T03:15:00', return_arrive_at: '2027-01-20T07:20:00', return_duration: 425, return_stops: 1, cabin: 'economy' },
   passengers: [{ name: 'MRS SARA KHAN', type: 'adult', tickets: ['0652112345678'] }], conditions: ['Refund: not refundable.'],
 };
@@ -23,7 +23,7 @@ describe('PDF documents', () => {
   it('writes an invoice with company, customer, lines and totals', async () => {
     const r = await words(invoicePdf(invoice));
     expect(r.title).toBe('Invoice GLT-2027-000042');
-    for (const t of ['Invoice', 'GLT-2027-000042', 'Issued 5 January 2027', 'Paid', 'Grace Link Travel & Tourism Company Ltd.', 'Company no. 01234567', 'VAT no. GB123456789', 'Zoë Łukasz', 'Air travel: LHR → JED', '£476.00', '20% included', '£496.00', '£500.00', 'Our terms apply.', 'Page 1 of 1']) expect(r.flat).toContain(t);
+    for (const t of ['Invoice', 'GLT-2027-000042', 'Issued 5 January 2027', 'Paid', 'TryPora', 'Company no. 01234567', 'VAT no. GB123456789', 'Zoë Łukasz', 'Air travel: LHR → JED', '£476.00', '20% included', '£496.00', '£500.00', 'Our terms apply.', 'Page 1 of 1']) expect(r.flat).toContain(t);
     expect(r.text).not.toContain('□');
   });
 
@@ -37,12 +37,12 @@ describe('PDF documents', () => {
 
   it('writes a flight confirmation in English', async () => {
     const r = await words(bookingPdf(flight, company, 'en'));
-    for (const t of ['Booking confirmation', 'GLABCD1234', 'Confirmed', 'X7K2PQ', 'Wed, 13 January 2027', '21:35', '06:50 +1', 'London LHR', 'Jeddah JED', '6 h 15 min', 'Direct', '1 stop', 'Saudia SV 118', 'Economy', 'MRS SARA KHAN', '0652112345678', '£824.40', 'Refund: not refundable.']) expect(r.flat).toContain(t);
+    for (const t of ['Booking confirmation', 'TPABCD1234', 'Confirmed', 'X7K2PQ', 'Wed, 13 January 2027', '21:35', '06:50 +1', 'London LHR', 'Jeddah JED', '6 h 15 min', 'Direct', '1 stop', 'Saudia SV 118', 'Economy', 'MRS SARA KHAN', '0652112345678', '£824.40', 'Refund: not refundable.']) expect(r.flat).toContain(t);
   });
 
   it('writes it in Arabic, with letters the font has and names left as they are', async () => {
     const r = await words(bookingPdf(flight, company, 'ar'));
-    for (const t of ['GLABCD1234', 'X7K2PQ', '21:35', 'MRS SARA KHAN', '0652112345678', '£824.40', 'Refund: not refundable.']) expect(r.flat).toContain(t);
+    for (const t of ['TPABCD1234', 'X7K2PQ', '21:35', 'MRS SARA KHAN', '0652112345678', '£824.40', 'Refund: not refundable.']) expect(r.flat).toContain(t);
     expect(r.text).toMatch(/[\u0600-\u06ff\ufb50-\ufeff]/);
     expect(r.flat).not.toMatch(/Booking confirmation|Outbound|Passengers|□|\?/);
   });
@@ -108,7 +108,7 @@ describe('PDF documents', () => {
   it('keeps a visa report on one page, also at its longest', async () => {
     const data = { iqamaNumber: '2000000000', visaNumber: '1000000000', fullName: 'A VERY LONG SAMPLE NAME THAT DOES NOT FIT ON ONE LINE OF THE REPORT AT ALL', passportNumber: 'AA0000001', status: { en: 'Active', ar: 'سارية', code: '2' }, type: { en: 'Multiple', ar: 'متعددة', code: '2' }, duration: 180, returnBeforeGre: '2027-01-05', returnBeforeHij: 14480727, insideKingdom: false, issueDateGre: '2026-12-01', issueDateHij: 14480621, birthDateGre: '1990-01-01', birthDateHij: 14100604, iqamaExpiryGre: '2027-01-01', iqamaExpiryHij: 14480723, premium: false };
     const offices = ['United Kingdom', 'Saudi Arabia', 'Third office'].map((en) => ({ name: { en, ar: en }, phones: ['+44 7000 000000', '+44 7000 000001', '+44 7000 000002', '+44 7000 000003'] }));
-    const report = visaReport(normalizeTamreer('er', { success: true, permittedToEnter: false, data }), { reference: 'VCSAMPLE0001', at: Date.UTC(2026, 11, 26), test: true, offices, website: 'https://gracelinktravel.com' });
+    const report = visaReport(normalizeTamreer('er', { success: true, permittedToEnter: false, data }), { reference: 'VCSAMPLE0001', at: Date.UTC(2026, 11, 26), test: true, offices, website: 'https://trypora.example.invalid' });
     expect(report.advice).toHaveLength(3);
     const r = await words(visaReportPdf(report));
     expect(r.pages).toHaveLength(1);

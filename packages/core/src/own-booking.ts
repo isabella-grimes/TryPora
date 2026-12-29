@@ -1,11 +1,11 @@
 /**
- * GraceLink's own bookings, issued by the GraceLink team instead of a partner.
+ * TryPora's own bookings, issued by the TryPora team instead of a partner.
  *  - Own fares: fares the team enters in the admin panel. They appear in flight results as
- *    "GraceLink Travel" offers, served through the same ProviderAdapter interface as partners.
+ *    "TryPora" offers, served through the same ProviderAdapter interface as partners.
  *  - Rules: airlines and routes the team can ticket. Matching partner results keep their
  *    "Book on [partner]" button and get a second "book with our team on WhatsApp" option.
  *  - Supplier offers (LiteAPI, Duffel) while they cannot be paid on the site: see priceDirectOffers.
- * In every case the traveller sends their choice to GraceLink's WhatsApp with a reference code;
+ * In every case the traveller sends their choice to TryPora's WhatsApp with a reference code;
  * nothing is booked automatically.
  */
 import * as z from 'zod';
@@ -74,8 +74,8 @@ export const OwnBookingSchema = z.object({
 });
 export type OwnBooking = z.infer<typeof OwnBookingSchema>;
 
-export const OWN_PROVIDER_ID = 'gracelink';
-export const OWN_PROVIDER_NAME = 'GraceLink Travel';
+export const OWN_PROVIDER_ID = 'trypora';
+export const OWN_PROVIDER_NAME = 'TryPora';
 
 // ---- place matching: a city code (LON) matches its airports (LHR, LGW, …) ----
 const CITY_OF: Record<string, string> = (() => {
@@ -187,7 +187,7 @@ export class OwnFaresAdapter implements ProviderAdapter {
   normalize(raw: RawResult, q: SearchQuery): NormalizeResult {
     return { offers: ownFareOffers((raw.payloads[0] as OwnFare[]) || [], q), warnings: [] };
   }
-  async buildDeepLink(): Promise<string> { throw new Error('GraceLink fares are booked through WhatsApp, not a partner link'); }
+  async buildDeepLink(): Promise<string> { throw new Error('TryPora fares are booked through WhatsApp, not a partner link'); }
   async healthCheck(_ctx?: AdapterContext): Promise<HealthResult> { return { ok: true, ms: 0, message: `${this.fares.filter((f) => f.active).length} active fares` }; }
   allowedRedirectHosts() { return ['wa.me']; }
 }
@@ -205,7 +205,7 @@ export function matchRule(o: NormalizedOffer, q: SearchQuery, rules: OwnRule[]):
   return null;
 }
 
-/** Flag partner offers that GraceLink's team can also issue. Returns new offer objects. */
+/** Flag partner offers that TryPora's team can also issue. Returns new offer objects. */
 export function applyOwnRules(offers: NormalizedOffer[], q: SearchQuery, cfg: OwnBooking): NormalizedOffer[] {
   if (!cfg.enabled || !cfg.rules.length) return offers;
   return offers.map((o) => {
@@ -223,8 +223,8 @@ export function whatsappUrl(number: string, text: string): string {
 }
 
 const L = {
-  en: { hello: 'Hello GraceLink Travel, I would like to book this flight:', helloHotel: 'Hello GraceLink Travel, I would like to book this hotel:', checkIn: 'Check-in', checkOut: 'Check-out', room: 'Room', rooms: 'room(s)', payAtHotel: 'Also paid at the hotel', depart: 'Depart', ret: 'Return', direct: 'direct', stops: (n: number) => `${n} stop${n > 1 ? 's' : ''}`, cabin: 'Cabin', travellers: 'Travellers', adults: 'adult(s)', children: 'child(ren)', infants: 'infant(s)', price: 'Price seen', total: 'total', via: 'Seen on', ref: 'Reference', baggage: 'Baggage', cabins: { economy: 'Economy', premium: 'Premium economy', business: 'Business', first: 'First' } as Record<string, string> },
-  ar: { hello: 'مرحباً جريس لينك للسفر، أرغب في حجز هذه الرحلة:', helloHotel: 'مرحباً جريس لينك للسفر، أرغب في حجز هذا الفندق:', checkIn: 'تسجيل الوصول', checkOut: 'تسجيل المغادرة', room: 'الغرفة', rooms: 'غرفة', payAtHotel: 'يُدفع أيضاً في الفندق', depart: 'المغادرة', ret: 'العودة', direct: 'مباشرة', stops: (n: number) => `${n} توقف`, cabin: 'الدرجة', travellers: 'المسافرون', adults: 'بالغ', children: 'طفل', infants: 'رضيع', price: 'السعر المعروض', total: 'الإجمالي', via: 'المصدر', ref: 'رقم المرجع', baggage: 'الأمتعة', cabins: { economy: 'السياحية', premium: 'السياحية المميزة', business: 'رجال الأعمال', first: 'الأولى' } as Record<string, string> },
+  en: { hello: 'Hello TryPora, I would like to book this flight:', helloHotel: 'Hello TryPora, I would like to book this hotel:', checkIn: 'Check-in', checkOut: 'Check-out', room: 'Room', rooms: 'room(s)', payAtHotel: 'Also paid at the hotel', depart: 'Depart', ret: 'Return', direct: 'direct', stops: (n: number) => `${n} stop${n > 1 ? 's' : ''}`, cabin: 'Cabin', travellers: 'Travellers', adults: 'adult(s)', children: 'child(ren)', infants: 'infant(s)', price: 'Price seen', total: 'total', via: 'Seen on', ref: 'Reference', baggage: 'Baggage', cabins: { economy: 'Economy', premium: 'Premium economy', business: 'Business', first: 'First' } as Record<string, string> },
+  ar: { hello: 'مرحباً TryPora، أرغب في حجز هذه الرحلة:', helloHotel: 'مرحباً TryPora، أرغب في حجز هذا الفندق:', checkIn: 'تسجيل الوصول', checkOut: 'تسجيل المغادرة', room: 'الغرفة', rooms: 'غرفة', payAtHotel: 'يُدفع أيضاً في الفندق', depart: 'المغادرة', ret: 'العودة', direct: 'مباشرة', stops: (n: number) => `${n} توقف`, cabin: 'الدرجة', travellers: 'المسافرون', adults: 'بالغ', children: 'طفل', infants: 'رضيع', price: 'السعر المعروض', total: 'الإجمالي', via: 'المصدر', ref: 'رقم المرجع', baggage: 'الأمتعة', cabins: { economy: 'السياحية', premium: 'السياحية المميزة', business: 'رجال الأعمال', first: 'الأولى' } as Record<string, string> },
 };
 
 function fmtWhen(isoLocal: string | undefined, locale: 'en' | 'ar'): string {
@@ -283,7 +283,7 @@ export function leadDetails(o: NormalizedOffer, q: SearchQuery) {
   const s = o._supplier;
   return {
     category: o.category, kind: o.own_booking?.kind,
-    // what the team pays the supplier; a price the supplier sells at itself has GraceLink's commission inside, so it is no cost
+    // what the team pays the supplier; a price the supplier sells at itself has TryPora's commission inside, so it is no cost
     ...(s && !s.hosted ? { cost: Number(fromMinor(s.supplier_amount_minor, s.supplier_currency)), cost_currency: s.supplier_currency } : {}),
     ...(o.category === 'hotels' ? { hotel_name: o.hotel_name || o.title, city: o.city || q.destination || q.location, room: [o.room_name, o.board].filter(Boolean).join(' · ') || undefined, rooms: o.rooms || q.rooms, check_in: o.check_in || q.departDate, check_out: o.check_out || q.returnDate, free_cancel_until: o.own_booking?.free_cancel_until } : {}),
     provider: o.provider_name, airline: o.airline, airline_name: o.airline_name, flight_number: flightNumbers(o),
@@ -294,8 +294,8 @@ export function leadDetails(o: NormalizedOffer, q: SearchQuery) {
 }
 
 const R = {
-  en: { hello: 'Hello GraceLink Travel, I have just made this booking on your website. Please complete it for me:', ref: 'Booking reference', name: 'Name', price: 'Total', test: 'TEST booking: no real ticket or room' },
-  ar: { hello: 'مرحباً جريس لينك للسفر، أجريت هذا الحجز على موقعكم. أرجو إكماله:', ref: 'رقم الحجز', name: 'الاسم', price: 'الإجمالي', test: 'حجز تجريبي: ليس تذكرة أو غرفة حقيقية' },
+  en: { hello: 'Hello TryPora, I have just made this booking on your website. Please complete it for me:', ref: 'Booking reference', name: 'Name', price: 'Total', test: 'TEST booking: no real ticket or room' },
+  ar: { hello: 'مرحباً TryPora، أجريت هذا الحجز على موقعكم. أرجو إكماله:', ref: 'رقم الحجز', name: 'الاسم', price: 'الإجمالي', test: 'حجز تجريبي: ليس تذكرة أو غرفة حقيقية' },
 };
 
 /** What the customer sends to the team about a booking saved on the site. Never holds passport or contact details. */

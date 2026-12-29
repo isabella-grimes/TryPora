@@ -15,7 +15,7 @@ type BEnv = { Variables: { app: AppContext; user: { id: string; email: string; r
 export const backupRoutes = new Hono<BEnv>();
 backupRoutes.use('/backups/*', async (c: Context<BEnv>, next: Next) => {
   if (c.get('user').role !== 'super_admin') return c.json({ error: 'Requires super_admin role' }, 403);
-  if (!c.get('app').backups && c.req.method !== 'GET') return c.json({ error: 'These backups are for GraceLink on your own server' }, 409);
+  if (!c.get('app').backups && c.req.method !== 'GET') return c.json({ error: 'These backups are for TryPora on your own server' }, 409);
   await next();
 });
 const body = async (c: Context) => c.req.json().catch(() => ({}));

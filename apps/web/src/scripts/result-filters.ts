@@ -1,5 +1,5 @@
 /** What the filters on the results page let through. (No page here, so that it can be tested by itself.) */
-import type { NormalizedOffer } from '@gracelink/core/schema';
+import type { NormalizedOffer } from '@trypora/core/schema';
 
 export interface Filters { stops: Set<number>; airlines: Set<string>; times: Set<string>; maxDuration?: number; maxPrice?: number; stars: Set<number>; minRating: number }
 /** one filter that is on: a ticked box (`value`), or a slider that is not at its end */

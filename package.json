@@ -1,5 +1,5 @@
 {
-  "name": "gracelink-ota",
+  "name": "trypora-ota",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -13,11 +13,17 @@
     "typecheck": "tsc -p packages/core && tsc -p apps/api && npm run typecheck --workspace apps/web",
     "dev:api": "npm run dev --workspace apps/api",
     "dev:web": "npm run dev --workspace apps/web",
-    "build:web": "npm run build --workspace apps/web"
+    "build:web": "npm run build --workspace apps/web",
+    "build:preview": "PUBLIC_TRYPORA_PREVIEW=1 SITE_NOINDEX=1 npm run build:web",
+    "build:sandbox": "PUBLIC_TRYPORA_STUDIO=1 npm run build:preview && node tools/build-studio.mjs",
+    "start:sandbox": "node --experimental-sqlite --import tsx apps/api/dev/studio.ts",
+    "dev": "node --experimental-sqlite --import tsx apps/api/dev/studio.ts",
+    "test:sandbox": "vitest run apps/api/test/studio.test.ts apps/web/test/studio.test.ts"
   },
   "devDependencies": {
     "typescript": "^5.7.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "esbuild": "0.28.2"
   },
   "overrides": {
     "css-select": "^7.0.0",

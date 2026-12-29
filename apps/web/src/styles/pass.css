@@ -2,7 +2,7 @@
    The checkout and the booking page use the airline's strip (.pass-air). */
 [data-list] { container: list / inline-size; }
 .offer.pass {
-  --air: #0e1735; --air-ink: #fff; --air2: var(--gold); /* an airline without colours of its own gets GraceLink's */
+  --air: #0e1735; --air-ink: #fff; --air2: var(--gold); /* an airline without colours of its own gets TryPora's */
   --stub: 13.25rem; --hole: .5625rem; --turn: 90deg; --edge-line: var(--line); --perf: var(--muted);
   position: relative; grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: 0; padding: 0; border-color: var(--edge-line);
 }

@@ -4,8 +4,8 @@
  */
 import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { priceOffer } from '@gracelink/core/pricing';
-import type { MarkupRule, SellSetup } from '@gracelink/core/booking';
+import { priceOffer } from '@trypora/core/pricing';
+import type { MarkupRule, SellSetup } from '@trypora/core/booking';
 import { can, del, get, post, put, type User } from './api';
 import { Area, Badge, ErrorBox, Field, Num, Select, Text, Toggle, useAsync } from './ui';
 import ConnectionTable from './ConnectionTable';
@@ -98,7 +98,7 @@ export function Selling({ tab, user }: { tab?: string; user: User }) {
   return (
     <div>
       <header class="ph">
-        <div><h1>Selling &amp; pricing</h1><p class="muted">Sell flights, hotels and tours directly on gracelinktravel.com: {request ? 'travellers send their booking to your team, who take the payment and book with the supplier.' : 'travellers pay GraceLink by card, and GraceLink books and pays the supplier.'} Where the supplier takes the card (LiteAPI if you choose so, Viator always), you earn a commission instead.</p></div>
+        <div><h1>Selling &amp; pricing</h1><p class="muted">Sell flights, hotels and tours directly on trypora.example.invalid: {request ? 'travellers send their booking to your team, who take the payment and book with the supplier.' : 'travellers pay TryPora by card, and TryPora books and pays the supplier.'} Where the supplier takes the card (LiteAPI if you choose so, Viator always), you earn a commission instead.</p></div>
         <div class="row">{s.enabled ? <Badge tone="ok">Online booking on</Badge> : <Badge>Online booking off</Badge>}{d.stripe.mode === 'test' && <Badge tone="warn">Stripe test mode</Badge>}</div>
       </header>
       <nav class="tabs-a">
@@ -114,7 +114,7 @@ export function Selling({ tab, user }: { tab?: string; user: User }) {
           <div class="card hero-switch">
             <div class="grow">
               <h2>Online booking</h2>
-              <p class="muted">When on, flights and hotels from your booking suppliers show a <strong>Book now</strong> button. {request ? 'Travellers enter their details, and the booking is saved for your team.' : 'Travellers enter their details, pay by card and get their e-ticket or hotel confirmation from GraceLink.'} Affiliate partners keep their own <strong>Book on …</strong> buttons. When off, travellers see the same flights and hotels with a WhatsApp button and your team books them.</p>
+              <p class="muted">When on, flights and hotels from your booking suppliers show a <strong>Book now</strong> button. {request ? 'Travellers enter their details, and the booking is saved for your team.' : 'Travellers enter their details, pay by card and get their e-ticket or hotel confirmation from TryPora.'} Affiliate partners keep their own <strong>Book on …</strong> buttons. When off, travellers see the same flights and hotels with a WhatsApp button and your team books them.</p>
             </div>
             <Toggle checked={s.enabled} disabled={!manager || a.busy} onChange={(v) => { const next = { ...s, enabled: v }; setS(next); save(next); }} label={s.enabled ? 'On' : 'Off'} />
           </div>
@@ -271,12 +271,12 @@ export function Payments({ user }: { user: User }) {
   return (
     <div>
       <header class="ph">
-        <div><h1>Payments</h1><p class="muted">How customers pay for what you sell yourself. Card details go straight to the payment company and never reach GraceLink's servers.</p></div>
+        <div><h1>Payments</h1><p class="muted">How customers pay for what you sell yourself. Card details go straight to the payment company and never reach TryPora's servers.</p></div>
       </header>
       <ErrorBox error={a.error} />
       <div class="row wrap pay-head"><h2>Stripe</h2>
         <div class="row">{st.ready ? <Badge tone="ok">Ready</Badge> : <Badge tone="warn">Not set up</Badge>}{st.mode && <Badge tone={st.mode === 'live' ? 'ok' : 'warn'}>{st.mode === 'live' ? 'Live' : 'Test mode'}</Badge>}</div>
-        <span class="muted">Cards, for Grace Link Travel &amp; Tourism Company Ltd.</span>
+        <span class="muted">Cards, for TryPora</span>
       </div>
       <div class="stack">
       <div class="grid g2">
@@ -358,7 +358,7 @@ export function NotSoldNotice({ d, enabled, hosted, what }: { d: any; enabled: b
   return (
     <div class="warn-box" role="status" style="margin-bottom:.8rem">
       {d.whatsapp
-        ? <><strong>Customers see {what} with a WhatsApp button, not Book now.</strong> They send their choice to your team, and each request is listed under <a href="#/own/requests">GraceLink fares</a>. With a test or sandbox key nothing is shown, because those prices are not real.</>
+        ? <><strong>Customers see {what} with a WhatsApp button, not Book now.</strong> They send their choice to your team, and each request is listed under <a href="#/own/requests">TryPora fares</a>. With a test or sandbox key nothing is shown, because those prices are not real.</>
         : <><strong>Customers cannot see {what} yet.</strong> There is no WhatsApp number to send requests to. <a href="#/content/contacts">Add one under Contact details</a>.</>}
       {d.whatsapp && markup}
       <p style="margin:.5rem 0 0">To show <strong>Book now</strong> and take cards on the site:</p>

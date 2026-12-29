@@ -26,7 +26,7 @@ async function state(app: AppContext) {
   return {
     setup, token: (await appSecretHints(app.db, [MAIL_TOKEN]))[MAIL_TOKEN], via: route?.via ?? null, sender: route?.from ?? null, staff: await staffAddress(app),
     /** what the server was started with, used while Cloudflare is not switched on here */
-    server: !!(app.env.EMAIL && app.env.EMAIL_FROM), domain: new URL(app.env.PUBLIC_SITE_URL || 'https://gracelinktravel.com').hostname.replace(/^www\./, ''),
+    server: !!(app.env.EMAIL && app.env.EMAIL_FROM), domain: new URL(app.env.PUBLIC_SITE_URL || 'https://trypora.example.invalid').hostname.replace(/^www\./, ''),
   };
 }
 
@@ -98,7 +98,7 @@ mailRoutes.post('/mail/test', role('manager'), async (c) => {
   if (!(await mayWrite(app, user.id))) return c.json(TOO_MANY, 429);
   try {
     const status = await sendMail(app, {
-      to: p.data.to, subject: 'Test email from GraceLink Travel',
+      to: p.data.to, subject: 'Test email from TryPora',
       ...(await letter(app, { lines: ['This is a test from your admin panel. If you can read it, sending works.', 'Now answer this email: your answer should arrive in the mailbox you chose for replies.'] })),
     }, { kind: 'test', sent_by: user.email });
     await audit(app.db, user, 'mail.test_sent', 'mail', null, null, null);

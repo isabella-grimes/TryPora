@@ -1,7 +1,8 @@
 import { track } from './analytics';
 /** Results page: run the search, then sort / filter / render client-side. */
-import { sortOffers, type SortKey } from '@gracelink/core/merge';
-import type { NormalizedOffer, SearchResponse } from '@gracelink/core/schema';
+import { initShortlist } from './shortlist';
+import { sortOffers, type SortKey } from '@trypora/core/merge';
+import type { NormalizedOffer, SearchResponse } from '@trypora/core/schema';
 import { api, dateLabel, duration, esc, locale, money, searchStream, t, WA_ICON } from './common';
 import { passHtml } from './pass';
 import { activeFilters, applyFilters, noFilters, removeFilter, sliderEnd, sliderLimit, type ActiveFilter, type Filters } from './result-filters';
@@ -35,7 +36,7 @@ function sideHtml(o: NormalizedOffer, head = '') {
   const nightly = o.category === 'hotels' && o.check_in && o.check_out ? Math.max(1, Math.round((Date.parse(o.check_out) - Date.parse(o.check_in)) / 86400000)) : 0;
   const own = o.own_booking;
   const wa = (href: string, label: string, cls: string) => `<a class="btn ${cls}" href="${href}" target="_blank" rel="nofollow noopener">${WA_ICON}<span>${esc(label)}</span></a>`;
-  // fares GraceLink sells itself: checkout on this site (same tab), card payment, e-ticket
+  // fares TryPora sells itself: checkout on this site (same tab), card payment, e-ticket
   const book = o.direct
     ? `<a class="btn btn-gold" href="${bookLink(o)}" rel="nofollow">${esc(t(o.category === 'tours' ? 'results.seeDates' : 'results.bookNow'))}</a>`
     : own && own.kind !== 'rule'
@@ -352,6 +353,7 @@ function summary(p: URLSearchParams) {
 }
 
 export async function initResults() {
+  initShortlist($<HTMLElement>('[data-list]'), () => listed);
   const p = new URLSearchParams(location.search);
   $('[data-summary]').textContent = summary(p);
   const meta = [p.get('depart') || p.get('checkin'), p.get('return') || p.get('checkout')].filter(Boolean).map((d) => dateLabel(d!)).join(' – ');
@@ -379,7 +381,7 @@ export async function initResults() {
     let shown = false;
     const show = (r: SearchResponse, last = false) => {
       if (current !== mine || (!last && r.offers.length < least)) return;
-      if (last) track(r.offers.length ? 'results_loaded' : 'no_results', query.category);
+      if(last)track(r.offers.length?'results_loaded':'no_results',query.category);
       newest = r;
       // this line is also what screen readers say: the list is too long to be read out each time it changes
       if (last) busy(false, r.offers.length ? t('results.done', { n: r.offers.length }) : ''); else busy(true, t('results.more'));

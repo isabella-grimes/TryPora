@@ -82,7 +82,7 @@ export function TestResult({ result, onPick, selected, mappedOffers, category, l
       {result.warnings?.length > 0 && <details class="warn-box" open={result.offerCount === 0}><summary>{result.warnings.length} mapping warnings</summary><ul>{result.warnings.slice(0, 20).map((w: string) => <li>{w}</li>)}</ul></details>}
       {result.sampleDeepLink && <p class="small">Sample deep link (sub-ID <code>gl_test_subid</code>): <code class="break">{result.sampleDeepLink}</code></p>}
       {result.deepLinkError && <div class="err">Deep link: {result.deepLinkError}</div>}
-      {result.bookedOnCheckout && <p class="muted small">These fares are sold on GraceLink's own checkout, so there is no partner link.</p>}
+      {result.bookedOnCheckout && <p class="muted small">These fares are sold on TryPora's own checkout, so there is no partner link.</p>}
 
       <div class="split">
         <section>

@@ -1,5 +1,5 @@
 /** Direct-selling setup (Admin → Selling): company details, pricing rules, VAT, invoices. Kept private (never sent to the site). */
-import { SellSetupSchema, sha256Hex, type SellSetup } from '@gracelink/core';
+import { SellSetupSchema, sha256Hex, type SellSetup } from '@trypora/core';
 import type { AppContext, Db } from './platform';
 import { getPrivateSetting, listConnectors, setPrivateSetting } from './repo';
 
@@ -19,7 +19,7 @@ export async function saveSellSetup(db: Db, s: SellSetup): Promise<void> {
   await setPrivateSetting(db, KEY, JSON.stringify(s));
 }
 
-/** An enabled supplier where the customer pays the supplier: no Stripe account of GraceLink's own is needed. */
+/** An enabled supplier where the customer pays the supplier: no Stripe account of TryPora's own is needed. */
 export async function supplierTakesCards(app: AppContext): Promise<boolean> {
   return (await listConnectors(app.db)).some((r) => { try { return !!r.enabled && r.kind === 'builtin' && (r.builtin === 'viator' || JSON.parse(r.definition).paymentMethod === 'TRANSACTION_ID'); } catch { return false; } });
 }

@@ -90,7 +90,7 @@ async function waiting(app: AppContext, mode: number, t: number): Promise<Todo[]
     { id: 'stalled', n: b?.stalled ?? 0, label: s(b?.stalled ?? 0, 'booking has not moved for 30 minutes', 'bookings have not moved for 30 minutes'), href: `/bookings?status=booking${m}`, level: 'warn' },
     { id: 'requests', n: b?.requests ?? 0, label: s(b?.requests ?? 0, 'booking request to complete', 'booking requests to complete'), href: `/bookings?status=requested${m}`, level: 'warn' },
     { id: 'visa', n: visa?.n ?? 0, label: s(visa?.n ?? 0, 'new visa or service request', 'new visa and service requests'), href: '/visa', level: 'warn' },
-    { id: 'leads', n: leads?.n ?? 0, label: s(leads?.n ?? 0, 'new WhatsApp request for a GraceLink fare', 'new WhatsApp requests for GraceLink fares'), href: '/own', level: 'warn' },
+    { id: 'leads', n: leads?.n ?? 0, label: s(leads?.n ?? 0, 'new WhatsApp request for a TryPora fare', 'new WhatsApp requests for TryPora fares'), href: '/own', level: 'warn' },
     { id: 'mail', n: mail?.n ?? 0, label: s(mail?.n ?? 0, 'email could not be delivered yet', 'emails could not be delivered yet'), href: '/email', level: 'warn' },
     { id: 'tasks', n: tasks?.n ?? 0, label: s(tasks?.n ?? 0, 'CRM task is due', 'CRM tasks are due'), href: '/crm', level: 'info' },
   ];

@@ -18,12 +18,12 @@ const FOLDER = 'backups/';
 const ALWAYS_KEEP = 3;
 const TOTAL_MS = 55 * 60_000;
 
-/** backups/gracelink-20261227-024112-K7Q4.glbackup */
-export const copyName = (at: Date, pub: string) => `${FOLDER}gracelink-${at.toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-')}-${keyName(pub)}.glbackup`;
+/** backups/trypora-20261227-024112-K7Q4.glbackup */
+export const copyName = (at: Date, pub: string) => `${FOLDER}trypora-${at.toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-')}-${keyName(pub)}.glbackup`;
 export async function copiesIn(place: R2Place, signal?: AbortSignal): Promise<Copy[]> {
   const out: Copy[] = [];
   for (const o of await list(place, FOLDER, signal)) {
-    const m = /^backups\/gracelink-(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)-([A-Z2-7]{4})\.glbackup$/.exec(o.key);
+    const m = /^backups\/trypora-(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)-([A-Z2-7]{4})\.glbackup$/.exec(o.key);
     if (m) out.push({ key: o.key, bytes: o.bytes, at: Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]), recoveryKey: m[7] });
   }
   return out.sort((a, b) => b.at - a.at);
@@ -102,7 +102,7 @@ export async function makeBackup(job: Job, o: { free?: number; pause?: number } 
 
 /** Can this token write, read, list and delete in this bucket? */
 export async function checkPlace(place: R2Place): Promise<void> {
-  const signal = AbortSignal.timeout(30_000), key = `check/${crypto.randomUUID()}.txt`, text = 'GraceLink connection check';
+  const signal = AbortSignal.timeout(30_000), key = `check/${crypto.randomUUID()}.txt`, text = 'TryPora connection check';
   await put(place, key, { body: text, type: 'text/plain', signal });
   let back = '';
   for await (const b of await get(place, key, signal)) back += b;

@@ -1,5 +1,5 @@
 /** The visa application form (components/VisaApplyPage.astro). */
-import { countryName, isCountry } from '@gracelink/core/countries';
+import { countryName, isCountry } from '@trypora/core/countries';
 import { addDays, dateLabel, esc, getJson, isoDate, locale, t } from './common';
 import { guard } from './human';
 import { attachAutocomplete } from './search-form';

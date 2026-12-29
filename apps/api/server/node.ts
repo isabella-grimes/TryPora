@@ -1,5 +1,5 @@
 /**
- * GraceLink on your own Linux server (Docker, see deploy/server/). The same Hono app as the
+ * TryPora on your own Linux server (Docker, see deploy/server/). The same Hono app as the
  * Cloudflare Worker, with:
  * - a SQLite file (node:sqlite) in DATA_DIR instead of D1, migrations applied at start;
  * - an in-memory cache and rate limits (one process);
@@ -46,7 +46,7 @@ const net = vars.DEV_ALLOW_PRIVATE_NETWORK === '1' ? null : outbound();
 if (net) setGlobalDispatcher(net.agent);
 
 mkdirSync(DATA_DIR, { recursive: true });
-const DB_FILE = join(DATA_DIR, 'gracelink.sqlite');
+const DB_FILE = join(DATA_DIR, 'trypora.sqlite');
 const db = new NodeDb(DB_FILE);
 db.raw.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; PRAGMA busy_timeout = 5000;');
 
@@ -59,7 +59,7 @@ const lastBuild: { at: number; ok: boolean | null } = { at: 0, ok: null };
 function runBuild(): Promise<{ ok: boolean; message: string }> {
   return new Promise((resolve) => {
     const started = Date.now();
-    const child = spawn('npm', ['run', 'build', '--workspace', '@gracelink/web'], {
+    const child = spawn('npm', ['run', 'build', '--workspace', '@trypora/web'], {
       cwd: ROOT,
       env: { ...process.env, SITE_URL: vars.PUBLIC_SITE_URL, API_BUILD_URL: `http://127.0.0.1:${PORT}`, ASTRO_TELEMETRY_DISABLED: '1' },
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -141,7 +141,7 @@ serve({
     return app.fetch(req);
   },
 }, () => {
-  console.log(`GraceLink API on :${PORT} (${env.ENVIRONMENT}), database ${DB_FILE}`);
+  console.log(`TryPora API on :${PORT} (${env.ENVIRONMENT}), database ${DB_FILE}`);
   setTimeout(() => warmPdf().catch((e) => report(ctx, 'Fonts for PDFs', e)), 5_000); // so the first download is as quick as the next ones
   if (!SITE_DIR) return;
   // First start: publish the build that ships in the image, so the site is up at once,

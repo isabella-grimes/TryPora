@@ -3,7 +3,7 @@
  * Linux server (server/node.ts: node:sqlite + in-memory cache) and on Node for local
  * development and tests.
  */
-import type { KvLike } from '@gracelink/core';
+import type { KvLike } from '@trypora/core';
 
 export interface Db {
   all<T = Record<string, unknown>>(sql: string, ...params: unknown[]): Promise<T[]>;
@@ -30,7 +30,7 @@ export class WorkersCache implements KvLike {
     if (ttlSeconds <= 0) return;
     await (caches as any).default.put(this.url(key), new Response(value, { headers: { 'cache-control': `max-age=${Math.floor(ttlSeconds)}`, 'content-type': 'text/plain' } }));
   }
-  private url(key: string) { return `https://cache.gracelink.internal/${encodeURIComponent(key)}`; }
+  private url(key: string) { return `https://cache.trypora.internal/${encodeURIComponent(key)}`; }
 }
 
 export class MemoryCache implements KvLike {

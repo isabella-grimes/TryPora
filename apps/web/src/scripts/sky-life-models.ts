@@ -1,6 +1,6 @@
 /**
  * The shapes for scripts/sky-life.ts, worked out in code when they are first needed, so there is nothing to download:
- * a twin-engine airliner that carries GraceLink's logo and a gull whose wings bend at the shoulder and the wrist.
+ * a twin-engine airliner that carries TryPora's logo and a gull whose wings bend at the shoulder and the wrist.
  * Metres; x points forward, y up, z to the right.
  */
 import type { V3 } from './vec';
@@ -135,7 +135,7 @@ export function airliner(): Mesh {
 /** The logo's pictures for the paint; one that could not be loaded is left out. */
 export interface LogoArt { word: HTMLImageElement | null; land: HTMLImageElement | null; plane: HTMLImageElement | null }
 /** Where the lines of the wordmark lie in its picture (brand/wordmark-*-tag.webp, 480 wide): from, height. */
-const LINES = { top: [0, 20], name: [27, 62], bottom: [104, 19] } as const;
+const LINES = { name: [0, 123] } as const;
 
 /**
  * The airliner's paint, and which parts of it light up at night (red: windows, green: the lettering). One picture holds
@@ -183,9 +183,7 @@ export function paintLivery(wide: number, dark: boolean, art: LogoArt): { paint:
         c.drawImage(img, 0, from * k, 480 * k, high * k, 0, 0, W * long, tall * band);
         c.restore();
       };
-      row(LINES.name, 0.128, 0.085, 0.43);
-      row(LINES.top, right ? 0.44 : 0.13, 0.515, 0.31);
-      row(LINES.bottom, right ? 0.13 : 0.44, 0.515, 0.31);
+      row(LINES.name, 0.16, 0.06, 0.275);
     }
     p.restore(); g.restore();
   }
@@ -207,27 +205,9 @@ export function paintLivery(wide: number, dark: boolean, art: LogoArt): { paint:
   return { paint, glow };
 }
 
-/** The logo's globe with the swoosh and the plane, of radius r round 0; `way`: 1 the plane is at the right, -1 at the left. */
+/** Draw the same TP tail emblem on both sides of the aircraft. */
 function emblem(p: CanvasRenderingContext2D, r: number, way: 1 | -1, dark: boolean, art: LogoArt, ground: string): void {
-  const fade = (stops: string[], x0: number, y0: number, x1: number, y1: number) => { const l = p.createLinearGradient(x0, y0, x1, y1); stops.forEach((c, i) => l.addColorStop(i / (stops.length - 1), c)); return l; };
-  const disc = () => { p.beginPath(); p.arc(0, 0, r, 0, 7); };
-  p.imageSmoothingQuality = 'high';
-  if (!dark) { const sea = p.createRadialGradient(-0.25 * r, -0.35 * r, 0, 0, 0, r); sea.addColorStop(0, '#4a9af0'); sea.addColorStop(0.6, '#2468c4'); sea.addColorStop(1, '#123f8c'); p.fillStyle = sea; disc(); p.fill(); }
-  // the land, from America to Arabia, as in the logo (the picture is the whole Earth, 4.8 r wide)
-  p.save(); disc(); p.clip(); if (art.land) p.drawImage(art.land, -2.04 * r, -r, 4.8 * r, 2 * r); p.restore();
-  if (dark) { p.strokeStyle = fade(['#f7dc8c', '#c9973a', '#a87a2c'], -r, -r, r, r); p.lineWidth = 0.05 * r; p.beginPath(); p.arc(0, 0, 0.975 * r, 0, 7); p.stroke(); }
-  // the swoosh: from the plane, round the front of the globe and out behind it, thinning at both ends
-  p.save();
-  p.scale(way, 1); p.rotate(-22 * Math.PI / 180);
-  const edge = (side: 1 | -1, q: number): [number, number] => { const a = Math.PI * 1.3 * q, w = side * 0.085 * r * Math.min(1, 0.3 + 1.6 * q) * (1 - smooth(0.72, 1, q)); return [(1.45 * r + w) * Math.cos(a), (0.42 * r + w) * Math.sin(a)]; };
-  p.beginPath();
-  for (let i = 0; i <= 60; i++) p.lineTo(...edge(1, i / 60));
-  for (let i = 60; i >= 0; i--) p.lineTo(...edge(-1, i / 60));
-  p.closePath();
-  p.strokeStyle = ground; p.lineWidth = 0.09 * r; p.lineJoin = 'round'; p.stroke();
-  p.fillStyle = dark ? fade(['#a8742a', '#f6dc8d', '#e0b45c'], -1.45 * r, 0, 1.45 * r, 0) : fade(['#1b4fa3', '#2f7ce0'], -1.45 * r, 0, 1.45 * r, 0); p.fill();
-  if (art.plane) { p.translate(1.47 * r, -0.1 * r); p.rotate(-28 * Math.PI / 180); p.drawImage(art.plane, -0.4 * r, -0.316 * r, 0.8 * r, 0.632 * r); }
-  p.restore();
+  if (art.plane) p.drawImage(art.plane, -r, -.8*r, 2*r, 1.6*r);
 }
 
 // ---------- the gull ----------

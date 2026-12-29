@@ -1,9 +1,9 @@
 /**
  * Booking requests: a booking saved on the site without any payment (pay_mode "team"). The customer sends its reference
- * to GraceLink on WhatsApp; staff agree the payment and complete it here, either by hand ("I booked it myself") or by
+ * to TryPora on WhatsApp; staff agree the payment and complete it here, either by hand ("I booked it myself") or by
  * ordering from the supplier with the saved travellers. Nothing is ordered or spent without a staff member pressing the button.
  */
-import { fromMinor, isGuest, SupplierRefusedError, type AdapterContext, type BookableAdapter, type NormalizedOffer, type SearchQuery, type SupplierOffer, type TeamPayment } from '@gracelink/core';
+import { fromMinor, isGuest, SupplierRefusedError, type AdapterContext, type BookableAdapter, type NormalizedOffer, type SearchQuery, type SupplierOffer, type TeamPayment } from '@trypora/core';
 import {
   bookingEvent, CheckoutError, finalizeConfirmed, getBooking, isOpenRequest, moveBooking, orderWithSupplier, readPeople, supplierFor, type BookingRow, type StoredPassenger,
 } from './booking';

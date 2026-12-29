@@ -1,6 +1,6 @@
 /** Isolated checks only. No production database, live keys or supplier orders. Stripe test writes require --stripe-payment. */
 import { randomBytes } from 'node:crypto';
-import type { SearchQuery } from '@gracelink/core';
+import type { SearchQuery } from '@trypora/core';
 import { NodeDb } from './node-db';
 import { MemoryCache, type AppContext, type Env } from '../src/platform';
 import { buildAdapter } from '../src/repo';

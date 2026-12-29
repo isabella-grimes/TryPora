@@ -64,9 +64,9 @@ export async function matchStep(secret: string, code: string, ms: number): Promi
   return hit;
 }
 
-/** What the QR code holds. The apps show "GraceLink Admin" and the email. */
+/** What the QR code holds. The apps show "TryPora Admin" and the email. */
 export const otpauthUri = (email: string, secret: string) =>
-  `otpauth://totp/${encodeURIComponent('GraceLink Admin')}:${encodeURIComponent(email)}?secret=${secret}&issuer=${encodeURIComponent('GraceLink Admin')}&algorithm=SHA1&digits=6&period=${STEP_SECONDS}`;
+  `otpauth://totp/${encodeURIComponent('TryPora Admin')}:${encodeURIComponent(email)}?secret=${secret}&issuer=${encodeURIComponent('TryPora Admin')}&algorithm=SHA1&digits=6&period=${STEP_SECONDS}`;
 
 const aad = (userId: string) => `2fa:${userId}`;
 

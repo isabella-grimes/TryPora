@@ -3,7 +3,7 @@
  * with a sealed copy (encrypted and signed), and sends that copy back for the PDF. So a PDF can only be made from
  * an answer Tamreer gave, never from details somebody typed or changed.
  */
-import { visaReport, type VisaReport } from '@gracelink/core';
+import { visaReport, type VisaReport } from '@trypora/core';
 import type { AppContext } from './platform';
 import { getContent } from './repo';
 import { decryptSecret, encryptSecret } from './security';

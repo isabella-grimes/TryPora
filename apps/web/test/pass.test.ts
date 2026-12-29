@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { airlineLook, type NormalizedOffer } from '@gracelink/core';
+import { airlineLook, type NormalizedOffer } from '@trypora/core';
 import { DICTS } from '../src/lib/i18n';
 import { tripHtml } from '../src/scripts/trip';
 import { passHtml } from '../src/scripts/pass';

@@ -1,7 +1,7 @@
 /** Public API: search, autocomplete, content, click redirect, postbacks. */
 import { Hono, type Context } from 'hono';
 import * as z from 'zod';
-import { CATEGORIES, GlobalVisaRequestSchema, PRIVATE_CONTENT_KEYS, PURPOSE_NAMES, ServiceRequestSchema, countryName, globalVisaMessage, offeredTo, publicGeneralServices, publicGlobalVisa, reportHelpMessage, serviceMessage, type VisaSetup, leadDetails, leadReference, maskIqama, publicTamreerResult, publicVisaInfo, VisaCheckSchema, VisaRequestSchema, VisaSetupSchema, visaMessage, whatsappMessage, whatsappUrl, type SearchQuery } from '@gracelink/core';
+import { CATEGORIES, GlobalVisaRequestSchema, PRIVATE_CONTENT_KEYS, PURPOSE_NAMES, ServiceRequestSchema, countryName, globalVisaMessage, offeredTo, publicGeneralServices, publicGlobalVisa, reportHelpMessage, serviceMessage, type VisaSetup, leadDetails, leadReference, maskIqama, publicTamreerResult, publicVisaInfo, VisaCheckSchema, VisaRequestSchema, VisaSetupSchema, visaMessage, whatsappMessage, whatsappUrl, type SearchQuery } from '@trypora/core';
 import { humansOnly, siteKeyFor } from './human';
 import { alertStaff } from './mail';
 import { recordProblem, report } from './monitor';
@@ -16,7 +16,7 @@ import { currentWeather } from './weather';
 import { getSellSetup, supplierTakesCards } from './selling';
 import { stripeStatus } from './stripe';
 import { clickPlace, clientIp, isBot, logVisit, placeOf } from './visitor';
-import { FALLBACK_PLACES } from '@gracelink/core/places';
+import { FALLBACK_PLACES } from '@trypora/core/places';
 
 type HEnv = { Variables: { app: AppContext } };
 export const publicRoutes = new Hono<HEnv>();
@@ -293,7 +293,7 @@ publicRoutes.post('/visa/report', async (c) => {
   const p = z.object({ code: z.string().min(1).max(40_000) }).safeParse(await c.req.json().catch(() => undefined));
   const report = p.success ? await openReport(app, p.data.code) : null;
   if (!report) return c.json({ error: 'This report has expired. Please check the visa again.' }, 410);
-  return sendPdf(c, await (await pdfDocs()).visaReportPdf(report), `GraceLink-visa-report-${report.reference}`);
+  return sendPdf(c, await (await pdfDocs()).visaReportPdf(report), `TryPora-visa-report-${report.reference}`);
 });
 
 publicRoutes.post('/visa/request', humansOnly('visa'), async (c) => {
@@ -453,18 +453,18 @@ publicRoutes.get('/go/:searchId/:offerId', async (c) => {
   if (!/^[a-z0-9]{4,40}$/i.test(searchId) || !/^[a-z0-9]{4,60}$/i.test(offerId)) return fail('unknown', 'Invalid link');
   const stored = await loadStoredOffer(app, searchId, offerId);
   if (!stored) return fail('unknown', 'This price has expired, please search again');
-  // sold by GraceLink itself: go to GraceLink's checkout (tours: the tour's own page), not to a partner
+  // sold by TryPora itself: go to TryPora's checkout (tours: the tour's own page), not to a partner
   if (stored.offer.direct) {
     const path = `${stored.query.locale === 'ar' ? '/ar' : ''}/${stored.offer.category === 'tours' ? 'tour' : 'checkout'}/`;
     c.header('cache-control', 'no-store');
     return c.redirect(`${site.replace(/\/$/, '')}${path}?s=${encodeURIComponent(searchId)}&o=${encodeURIComponent(offerId)}`, 302);
   }
-  // GraceLink's own bookings: hand the choice to the team on WhatsApp (own fares and supplier offers
+  // TryPora's own bookings: hand the choice to the team on WhatsApp (own fares and supplier offers
   // always; partner flights matched by a rule only when the traveller picked the WhatsApp option)
   const own = stored.offer.own_booking;
   if (own && (own.kind !== 'rule' || c.req.query('via') === 'whatsapp')) {
     const setup = await loadOwnBooking(app);
-    if (own.kind !== 'team' && !setup.cfg.enabled) return fail(stored.offer.provider_id, 'Booking with the GraceLink team is not available right now');
+    if (own.kind !== 'team' && !setup.cfg.enabled) return fail(stored.offer.provider_id, 'Booking with the TryPora team is not available right now');
     const clickId = shortId('c');
     const subId = shortId('gl');
     let url: string;

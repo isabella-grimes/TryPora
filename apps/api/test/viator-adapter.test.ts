@@ -1,6 +1,6 @@
 /** The Viator adapter against the in-memory stand-in for Viator's API. */
 import { describe, expect, it } from 'vitest';
-import { isTourSupplier, tourAnswers, ViatorAdapter, VIATOR_DEFAULTS, VIATOR_LIVE, VIATOR_POLL_MS, VIATOR_SANDBOX, type AdapterContext, type SearchQuery, type SupplierOrderInput, type TourPax } from '@gracelink/core';
+import { isTourSupplier, tourAnswers, ViatorAdapter, VIATOR_DEFAULTS, VIATOR_LIVE, VIATOR_POLL_MS, VIATOR_SANDBOX, type AdapterContext, type SearchQuery, type SupplierOrderInput, type TourPax } from '@trypora/core';
 import { createViatorMock } from '../dev/mock-viator';
 
 function setup(cfg: object = {}, key = 'viator-mock-key-0001') {
@@ -24,10 +24,10 @@ const PAY = 'paytok_ABCDEFGHIJKLMNOP';
 
 async function booked(s: ReturnType<typeof setup>, over: Partial<SupplierOrderInput> = {}) {
   const t = await s.a.getTour('1001P1', s.ctx);
-  const h = await s.a.holdTour({ code: '1001P1', option: 'TG1', start_time: '09:00', date: soon(20), pax: two, currency: 'GBP', reference: 'GL-AB12CD', origin: 'https://gracelink.example' }, s.ctx);
+  const h = await s.a.holdTour({ code: '1001P1', option: 'TG1', start_time: '09:00', date: soon(20), pax: two, currency: 'GBP', reference: 'GL-AB12CD', origin: 'https://trypora.example' }, s.ctx);
   const { answers } = tourAnswers(t, 'TG1', two, soon(20), { booking: { PICKUP_POINT: { answer: 'LOC-hotel-1' } }, travellers: [0, 1].map(() => ({ FULL_NAMES_FIRST: { answer: 'Adam' }, FULL_NAMES_LAST: { answer: 'Khan' } })) });
   const input: SupplierOrderInput = {
-    supplier_offer_id: '1001P1', amount_minor: h.amount_minor, currency: 'GBP', passengers: [], contact: { email: 'adam@example.com', phone: '+447350490078' }, reference: 'GL-AB12CD',
+    supplier_offer_id: '1001P1', amount_minor: h.amount_minor, currency: 'GBP', passengers: [], contact: { email: 'adam@example.com', phone: '+447700900011' }, reference: 'GL-AB12CD',
     paid: { prebook_id: h.cart_ref, transaction_id: h.booking_ref, token: PAY }, tour: { booker: { given_name: 'Adam', family_name: 'Khan' }, answers, language: { type: 'GUIDE', language: 'ar', legacy: 'ar/SERVICE_GUIDE' } }, ...over,
   };
   return { h, input, order: () => s.a.createOrder(input, s.ctx) };
@@ -41,7 +41,7 @@ describe('Viator: finding tours', () => {
     expect(warnings).toEqual([]);
     expect(offers[0]).toMatchObject({
       category: 'tours', title: 'Mock Old Town Walking Tour with Tasting', price: 42.5, currency: 'GBP', price_basis: 'from_person', rating: 9.4, reviews: 213, duration: 180, image: 'https://images.example.com/old-town-1-480.jpg',
-      provider_name: 'GraceLink Travel', direct: { supplier: 'viator', paid_to_supplier: true, test_mode: true, refundable: true }, _supplier: { supplier_offer_id: '1001P1', supplier_amount_minor: 4250, hosted: true },
+      provider_name: 'TryPora', direct: { supplier: 'viator', paid_to_supplier: true, test_mode: true, refundable: true }, _supplier: { supplier_offer_id: '1001P1', supplier_amount_minor: 4250, hosted: true },
     });
     expect(offers[1].direct!.refundable).toBeUndefined();
     expect(offers[0].deeplink).toBeUndefined();
@@ -116,12 +116,12 @@ describe('Viator: booking', () => {
     const s = setup(), b = await booked(s);
     expect(b.h).toMatchObject({ amount_minor: 8500, currency: 'GBP', commission_minor: 680 });
     expect(b.h.valid_until).toBeGreaterThan(Date.now() + 14 * 60_000);
-    expect(s.mock.calls.find((c) => c.path === '/bookings/cart/hold')!.body).toMatchObject({ partnerCartRef: 'GL-AB12CD', paymentDataSubmissionMode: 'VIATOR_FORM', hostingUrl: 'https://gracelink.example', items: [{ partnerBookingRef: 'GL-AB12CD', productOptionCode: 'TG1', startTime: '09:00', paxMix: [{ ageBand: 'ADULT', numberOfTravelers: 2 }] }] });
+    expect(s.mock.calls.find((c) => c.path === '/bookings/cart/hold')!.body).toMatchObject({ partnerCartRef: 'GL-AB12CD', paymentDataSubmissionMode: 'VIATOR_FORM', hostingUrl: 'https://trypora.example', items: [{ partnerBookingRef: 'GL-AB12CD', productOptionCode: 'TG1', startTime: '09:00', paxMix: [{ ageBand: 'ADULT', numberOfTravelers: 2 }] }] });
     const o = await b.order();
     expect(o).toMatchObject({ order_id: b.h.booking_ref, amount_minor: 8500, currency: 'GBP', commission_minor: 680, cancelled: false, test_mode: true, voucher: { format: 'HTML', restricted: false } });
     expect(o.pending).toBeUndefined();
     const sent = s.mock.calls.find((c) => c.path === '/bookings/cart/book')!.body;
-    expect(sent).toMatchObject({ cartRef: b.h.cart_ref, paymentToken: PAY, bookerInfo: { firstName: 'Adam', lastName: 'Khan' }, communication: { email: 'adam@example.com', phone: '+447350490078' }, items: [{ bookingRef: b.h.booking_ref, languageGuide: { type: 'GUIDE', language: 'ar', legacyGuide: 'ar/SERVICE_GUIDE' } }] });
+    expect(sent).toMatchObject({ cartRef: b.h.cart_ref, paymentToken: PAY, bookerInfo: { firstName: 'Adam', lastName: 'Khan' }, communication: { email: 'adam@example.com', phone: '+447700900011' }, items: [{ bookingRef: b.h.booking_ref, languageGuide: { type: 'GUIDE', language: 'ar', legacyGuide: 'ar/SERVICE_GUIDE' } }] });
     expect(sent.items[0].bookingQuestionAnswers).toContainEqual({ question: 'PICKUP_POINT', answer: 'LOC-hotel-1', unit: 'LOCATION_REFERENCE' });
     expect(await s.a.getOrder(o.order_id, s.ctx)).toMatchObject({ amount_minor: 8500, cancelled: false });
     expect((await s.a.findOrder('GL-AB12CD', s.ctx))!.order_id).toBe(o.order_id);

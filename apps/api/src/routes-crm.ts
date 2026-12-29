@@ -79,7 +79,7 @@ crmRoutes.get('/crm/contacts', async (c) => {
     const esc = (v: unknown) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
     const line = (x: any) => [x.name, x.email, x.phone, x.country, x.city, x.language, x.tags.join('; '), x.owner, x.marketing_consent ? 'yes' : 'no', x.source, x.deals, new Date(x.created_at).toISOString().slice(0, 10), new Date(x.last_activity_at).toISOString().slice(0, 10)].map(esc).join(',');
     c.header('content-type', 'text/csv; charset=utf-8');
-    c.header('content-disposition', `attachment; filename="gracelink-contacts-${today()}.csv"`);
+    c.header('content-disposition', `attachment; filename="trypora-contacts-${today()}.csv"`);
     return c.body(['Name,Email,Phone,Country,City,Language,Tags,Owner,Marketing consent,Source,Deals,Added,Last activity', ...rows.map(line)].join('\r\n') + '\r\n');
   }
   const rows = await app.db.all<any>(`SELECT ${COLS} ${from} LIMIT 51 OFFSET ?`, ...args, (p.data.page - 1) * 50);

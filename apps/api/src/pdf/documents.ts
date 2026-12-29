@@ -1,6 +1,6 @@
 /** The PDFs people download: invoice, credit note, booking confirmation (English or Arabic) and the reports in the admin. */
-import { formatMoney, type Account, type BookedTour, type Company, type InvoiceDoc, type NormalizedOffer, type ProfitAndLoss, type TrialBalanceRow, type VisaReport } from '@gracelink/core';
-import { FALLBACK_PLACES } from '@gracelink/core/places';
+import { formatMoney, type Account, type BookedTour, type Company, type InvoiceDoc, type NormalizedOffer, type ProfitAndLoss, type TrialBalanceRow, type VisaReport } from '@trypora/core';
+import { FALLBACK_PLACES } from '@trypora/core/places';
 import type { Color } from 'pdf-lib';
 import { INK, LINE, ltr, MUTED, NAVY, PAPER, rtl, Sheet, TONES, type Cell, type Column } from './sheet';
 
@@ -83,7 +83,7 @@ export interface BookingForPdf {
 
 const WORDS = {
   en: {
-    title: 'Booking confirmation', confirmed: 'Confirmed', cancelled: 'CANCELLED: not valid for travel', test: 'TEST BOOKING: not valid for travel', booked: 'Booked on', ref: 'GraceLink booking reference',
+    title: 'Booking confirmation', confirmed: 'Confirmed', cancelled: 'CANCELLED: not valid for travel', test: 'TEST BOOKING: not valid for travel', booked: 'Booked on', ref: 'TryPora booking reference',
     ref_flights: 'Airline booking reference', ref_hotels: 'Hotel confirmation number', ref_tours: 'Booking number at the tour partner',
     use_flights: 'Check in with the airline using this reference and your passport.', use_hotels: 'Show this confirmation and your passport or ID when you check in.',
     use_tours: 'This is not your ticket. Your ticket comes in a separate email from our tour partner: take that one with you.',
@@ -98,7 +98,7 @@ const WORDS = {
     ADULT: 'Adult', CHILD: 'Child', INFANT: 'Infant', YOUTH: 'Youth', SENIOR: 'Senior', TRAVELER: 'Traveller',
   },
   ar: {
-    title: 'تأكيد الحجز', confirmed: 'مؤكد', cancelled: 'ملغى: غير صالح للسفر', test: 'حجز تجريبي: غير صالح للسفر', booked: 'تاريخ الحجز', ref: 'رقم حجز جريس لينك',
+    title: 'تأكيد الحجز', confirmed: 'مؤكد', cancelled: 'ملغى: غير صالح للسفر', test: 'حجز تجريبي: غير صالح للسفر', booked: 'تاريخ الحجز', ref: 'رقم حجز TryPora',
     ref_flights: 'مرجع الحجز لدى شركة الطيران', ref_hotels: 'رقم تأكيد الفندق', ref_tours: 'رقم الحجز لدى شريك الجولات',
     use_flights: 'سجّل وصولك لدى شركة الطيران بهذا المرجع وجواز سفرك.', use_hotels: 'أظهر هذا التأكيد مع جواز السفر أو الهوية عند تسجيل الوصول.',
     use_tours: 'هذه الورقة ليست تذكرتك. تصلك التذكرة في رسالة منفصلة من شريك الجولات لدينا، فاصطحبها معك.',
@@ -334,7 +334,7 @@ export async function journalPdf(rows: JournalRow[], r: Period, company: Company
 
 /** The same sheet as the preview on the site (apps/web/src/scripts/visa-report.ts). */
 export async function visaReportPdf(r: VisaReport): Promise<Uint8Array> {
-  const s = await Sheet.create({ title: `${r.title.en} ${r.reference}`, author: 'GraceLink Travel & Tourism', framed: true });
+  const s = await Sheet.create({ title: `${r.title.en} ${r.reference}`, author: 'TryPora', framed: true });
   const both = (w: { en: string; ar: string }) => (w.en === w.ar ? w.en : `${w.en}  /  ${rtl(w.ar)}`);
 
   s.logo(42);
@@ -400,7 +400,7 @@ export async function visaReportPdf(r: VisaReport): Promise<Uint8Array> {
   s.y = Math.max(s.y + 4, foot);
   s.rule(s.y, LINE, 0.8);
   s.y += 7;
-  s.put('GraceLink Travel & Tourism', 0, s.y, half, { size: 9, bold: true, color: NAVY });
+  s.put('TryPora', 0, s.y, half, { size: 9, bold: true, color: NAVY });
   s.put(r.website, half, s.y, half, { size: 9, bold: true, color: NAVY, align: 'end' });
   lines.forEach((l, i) => s.put(l, 0, s.y + 13 + i * 12, s.width, { size: 8.6, color: INK }));
   return s.save();

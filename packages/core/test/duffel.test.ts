@@ -74,7 +74,7 @@ describe('Duffel adapter', () => {
     expect(calls[1].url).toContain('/air/offers?offer_request_id=orq_123&sort=total_amount&limit=50');
     const [o] = a.normalize(raw, q).offers;
     expect(o).toMatchObject({
-      provider_name: 'GraceLink Travel', price: 412.37, currency: 'GBP', airline: 'ZZ', flight_number: 'ZZ0101', origin: 'LHR', destination: 'JED',
+      provider_name: 'TryPora', price: 412.37, currency: 'GBP', airline: 'ZZ', flight_number: 'ZZ0101', origin: 'LHR', destination: 'JED',
       depart_at: '2027-03-10T09:00:00', arrive_at: '2027-03-10T19:05:00', duration: 425, stops: 1, return_stops: 0, return_duration: 1500, cabin: 'economy',
       baggage: '1 checked bag, 1 carry-on',
     });
@@ -136,18 +136,18 @@ describe('Duffel adapter', () => {
     const { ctx, calls } = fakeCtx(() => ({ status: 201, body: { data: order } }));
     const adult = { type: 'adult' as const, title: 'mr' as const, given_name: 'John', family_name: 'Smith', gender: 'm' as const, born_on: '1990-01-15', supplier_passenger_id: 'pas_a', document: { type: 'passport' as const, number: 'AB12345', issuing_country: 'GB', expires_on: '2030-01-01' } };
     const infant = { type: 'infant_without_seat' as const, title: 'miss' as const, given_name: 'Amy', family_name: 'Smith', gender: 'f' as const, born_on: '2026-06-01', supplier_passenger_id: 'pas_i' };
-    const r = await a.createOrder({ supplier_offer_id: 'off_0000AbC', amount_minor: 41237, currency: 'GBP', passengers: [adult, infant], contact: { email: 'j@example.com', phone: '+447350490078' }, reference: 'GLABC123' }, ctx);
+    const r = await a.createOrder({ supplier_offer_id: 'off_0000AbC', amount_minor: 41237, currency: 'GBP', passengers: [adult, infant], contact: { email: 'j@example.com', phone: '+447700900011' }, reference: 'GLABC123' }, ctx);
     const body = JSON.parse(calls[0].body!).data;
     expect(body.type).toBe('instant');
     expect(body.payments).toEqual([{ type: 'balance', amount: '412.37', currency: 'GBP' }]);
     expect(body.passengers[0]).toMatchObject({ id: 'pas_a', infant_passenger_id: 'pas_i', identity_documents: [{ type: 'passport', unique_identifier: 'AB12345', issuing_country_code: 'GB', expires_on: '2030-01-01' }] });
     expect(body.passengers[1].infant_passenger_id).toBeUndefined();
-    expect(body.metadata).toEqual({ gracelink_ref: 'GLABC123' });
+    expect(body.metadata).toEqual({ trypora_ref: 'GLABC123' });
     expect(r).toMatchObject({ order_id: 'ord_1', booking_reference: 'RZPVGQ', amount_minor: 41237, tickets: [{ number: '1252111111111', passenger_index: 0 }, { number: '1252222222222', passenger_index: 1 }] });
   });
 
   it('tells a refusal apart from an unknown outcome', async () => {
-    const input = { supplier_offer_id: 'off_1', amount_minor: 100, currency: 'GBP', passengers: [], contact: { email: 'a@b.co', phone: '+447350490078' }, reference: 'GL1' };
+    const input = { supplier_offer_id: 'off_1', amount_minor: 100, currency: 'GBP', passengers: [], contact: { email: 'a@b.co', phone: '+447700900011' }, reference: 'GL1' };
     const refused = fakeCtx(() => ({ status: 422, body: { errors: [{ title: 'Offer no longer available', message: 'The offer is no longer available', code: 'offer_no_longer_available' }] } }));
     await expect(a.createOrder(input, refused.ctx)).rejects.toMatchObject({ code: 'offer_no_longer_available' });
     const timeout = fakeCtx(() => new Error('Timed out after 11000 ms'));

@@ -49,7 +49,7 @@ export interface Phone {
   country: string;
   /** the number without its country code, as typed */
   national: string;
-  /** +447350490078, or '' while there is no number, or its country code does not exist */
+  /** +447700900011, or '' while there is no number, or its country code does not exist */
   full: string;
   /** false: not as long as mobile numbers of this country are */
   usual: boolean;

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   DuffelStaysAdapter, DUFFEL_STAYS_DEFAULTS, SupplierRefusedError, UnknownOutcomeError, stayTerms, toMinor,
   type AdapterContext, type SearchQuery, type SupplierOrderInput,
-} from '@gracelink/core';
+} from '@trypora/core';
 import { MemoryCache } from '../src/platform';
 import { createBookingMock } from '../dev/mock-booking';
 
@@ -32,7 +32,7 @@ const search = async (q = query(), ctx = context()) => adapter.normalize(await a
 const lastSearch = () => mock.state.calls.filter((c) => c.path === '/duffel/stays/search').at(-1)!.body;
 const guest = (n = 1) => Array.from({ length: n }, (_, i) => ({ type: 'guest' as const, title: 'mr' as const, given_name: 'Adam', family_name: 'Khan', supplier_passenger_id: String(i + 1) }));
 const orderInput = (o: { supplier_offer_id: string; amount_minor: number; currency: string; session_id?: string }, over: Partial<SupplierOrderInput> = {}): SupplierOrderInput =>
-  ({ supplier_offer_id: o.supplier_offer_id, amount_minor: o.amount_minor, currency: o.currency, session_id: o.session_id, passengers: [], guests: guest(), contact: { email: 'adam@example.com', phone: '+447000000000' }, reference: 'GLTEST0001', ...over }) as SupplierOrderInput;
+  ({ supplier_offer_id: o.supplier_offer_id, amount_minor: o.amount_minor, currency: o.currency, session_id: o.session_id, passengers: [], guests: guest(), contact: { email: 'adam@example.com', phone: '+447000000000' }, reference: 'TPTEST0001', ...over }) as SupplierOrderInput;
 
 beforeEach(() => { mock = createBookingMock({ base: 'https://mock.test', duffelToken: TEST }); asked = []; });
 const live = () => { mock = createBookingMock({ base: 'https://mock.test', duffelToken: LIVE }); mock.stays.everywhere = true; return context(LIVE); };
@@ -158,12 +158,12 @@ describe('Duffel Stays: booking', () => {
     const so = await quoted();
     const order = await adapter.createOrder(orderInput(so), context());
     const sent = mock.state.calls.find((c) => c.method === 'POST' && c.path === '/duffel/stays/bookings')!.body;
-    expect(sent).toEqual({ quote_id: so.session_id, guests: [{ given_name: 'Adam', family_name: 'Khan' }], email: 'adam@example.com', phone_number: '+447000000000', metadata: { gracelink_ref: 'GLTEST0001' } });
+    expect(sent).toEqual({ quote_id: so.session_id, guests: [{ given_name: 'Adam', family_name: 'Khan' }], email: 'adam@example.com', phone_number: '+447000000000', metadata: { trypora_ref: 'TPTEST0001' } });
     expect(order).toMatchObject({ cancelled: false, test_mode: true, amount_minor: 18300, currency: 'GBP', guest_info: 'How to get into your room: Collect the key at the front desk.' });
     expect(order.order_id).toMatch(/^bok_/);
     expect(await adapter.getOrder(order.order_id, context())).toMatchObject({ order_id: order.order_id, booking_reference: order.booking_reference });
-    expect((await adapter.findOrder('GLTEST0001', context()))!.order_id).toBe(order.order_id);
-    expect(await adapter.findOrder('GLOTHER001', context())).toBeNull();
+    expect((await adapter.findOrder('TPTEST0001', context()))!.order_id).toBe(order.order_id);
+    expect(await adapter.findOrder('TPOTHER001', context())).toBeNull();
   });
 
   it('never books twice: an unclear answer is looked up, and stays unclear when nothing is found', async () => {

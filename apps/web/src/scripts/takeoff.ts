@@ -7,8 +7,8 @@
  *
  * There is nothing to press on the way. Escape and Android's Back stop it and fly back down to the search box.
  */
-import type { SearchResponse } from '@gracelink/core';
-import { sortOffers } from '@gracelink/core/merge';
+import type { SearchResponse } from '@trypora/core';
+import { sortOffers } from '@trypora/core/merge';
 import { dateLabel, locale, logoUrl, searchStream, t } from './common';
 import { pace } from './pace';
 import { buildQuery, handOver } from './search-query';

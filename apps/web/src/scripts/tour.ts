@@ -4,13 +4,13 @@
  *   details → date and travellers → live times and prices → the operator's questions → places held
  *           → the tour partner's card form → booked, or waiting for the operator
  *
- * The questions come from @gracelink/core/tour, which the server uses to check them again. Card details go
+ * The questions come from @trypora/core/tour, which the server uses to check them again. Card details go
  * into the partner's own frame; this page only passes on the one-time token it returns.
  */
 import {
   checkPax, paxTotal, TOUR_LATER, TOUR_MEET, TOUR_NAME, tourAnswers, tourForm, travellerBands,
   type AnswerProblem, type Asked, type GivenAnswer, type GivenAnswers, type PaxProblem, type TourDetails, type TourLanguage, type TourPax, type TourSlot,
-} from '@gracelink/core/tour';
+} from '@trypora/core/tour';
 import { checkoutHeaders, esc, getJson, localeHref, money, t } from './common';
 import {
   about, box, countryOptions, dateBox, dateSays, EMAIL_BOX, fine, focusFirstError, goTo, LATIN, look, lookEmail, lookPhone, noteEmail, notePhone, phoneBox, phoneOf, selectBox, setErr, setNote, setOk, tell, textBox, TICK,
@@ -500,7 +500,7 @@ export function initTour() {
   const early = (window as { glEarly?: Promise<Response> }).glEarly;
   getJson<Page>(`/checkout/tour?s=${encodeURIComponent(s)}&o=${encodeURIComponent(o)}`, undefined, early ? () => early : undefined).then((p) => {
     page = p; tour = p.tour;
-    document.title = `${tour.title} | GraceLink Travel`;
+    document.title = `${tour.title} | TryPora`;
     $('[data-loading]').hidden = true;
     dateInput.min = isoToday(); dateInput.max = plus(isoToday(), 730);
     if (p.date && p.date >= dateInput.min && p.date <= dateInput.max) dateInput.value = p.date;

@@ -24,10 +24,10 @@ function RecoveryKey({ recoveryKey, name, onDone, onCancel }: { recoveryKey: str
   const [typed, setTyped] = useState('');
   const [copied, setCopied] = useState(false);
   const a = useAsync<void>();
-  const file = `GraceLink recovery key ${name}, for ${location.host}\r\nMade on ${new Date().toISOString().slice(0, 10)}.\r\n\r\n${recoveryKey}\r\n\r\nIt opens the backups whose names end in ${name}. Without it nobody can open them, not even GraceLink or Cloudflare.\r\nKeep it away from the server: in a password manager, or printed in a safe place.\r\n`;
+  const file = `TryPora recovery key ${name}, for ${location.host}\r\nMade on ${new Date().toISOString().slice(0, 10)}.\r\n\r\n${recoveryKey}\r\n\r\nIt opens the backups whose names end in ${name}. Without it nobody can open them, not even TryPora or Cloudflare.\r\nKeep it away from the server: in a password manager, or printed in a safe place.\r\n`;
   const download = () => {
     const url = URL.createObjectURL(new Blob([file], { type: 'text/plain' }));
-    Object.assign(document.createElement('a'), { href: url, download: `gracelink-recovery-key-${name}.txt` }).click();
+    Object.assign(document.createElement('a'), { href: url, download: `trypora-recovery-key-${name}.txt` }).click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
   const plain = (s: string) => s.toUpperCase().replace(/[^A-Z2-7]/g, '');
@@ -79,7 +79,7 @@ export default function Backups({ user }: { user: User }) {
     </header>
   );
   if (!d) return <div>{head()}<ErrorBox error={load.error} />{load.busy && <p class="muted">Loading…</p>}</div>;
-  if (!d.available) return <div>{head()}<div class="card"><p style="margin:0">This is for GraceLink on your own server. On Cloudflare, the database keeps its own history: see <a href="https://developers.cloudflare.com/d1/reference/time-travel/" target="_blank" rel="noopener">D1 Time Travel</a>.</p></div></div>;
+  if (!d.available) return <div>{head()}<div class="card"><p style="margin:0">This is for TryPora on your own server. On Cloudflare, the database keeps its own history: see <a href="https://developers.cloudflare.com/d1/reference/time-travel/" target="_blank" rel="noopener">D1 Time Travel</a>.</p></div></div>;
 
   const ready = !!d.connection && !!d.key, last = d.last;
   const late = d.on && !running && (!last || Date.now() - last.at > 26 * 3600_000);
@@ -189,7 +189,7 @@ export default function Backups({ user }: { user: User }) {
         <div class="card stack">
           <h2>Bring a backup back</h2>
           <p style="margin:0">On your server, in the folder <code>deploy/server</code>, run <code>sudo ./restore.sh</code>. It shows your backups, asks for the recovery key, checks the copy and shows what is in it. Nothing is replaced until you confirm.</p>
-          <p class="muted small" style="margin:0">It also works on a new, empty server: run <code>install.sh</code> there first. The copy holds everything GraceLink needs, also the key that opens your saved API keys.</p>
+          <p class="muted small" style="margin:0">It also works on a new, empty server: run <code>install.sh</code> there first. The copy holds everything TryPora needs, also the key that opens your saved API keys.</p>
         </div>
       </div>
     </div>

@@ -3,7 +3,7 @@
  * traveller details and passport pictures, check the supplier's price, and complete the booking.
  */
 import { useState } from 'preact/hooks';
-import type { TeamPayment } from '@gracelink/core/booking';
+import type { TeamPayment } from '@trypora/core/booking';
 import { BASE, post } from './api';
 import { money } from './sales-ui';
 import { Badge, ErrorBox, Fact, Facts, Field, fmtDate, Select, Text, useAsync } from './ui';
@@ -57,7 +57,7 @@ export function RequestActions({ b, act, busy, say }: { b: any; act: Act; busy: 
   const paidMinor = Math.round(Number(paid) * 100);
   const loss = price && paidOk && paidMinor < price.amount_minor;
   const phone = b.phone.replace(/\D/g, '');
-  const hello = `Hello ${b.lead_name}, this is GraceLink Travel about your booking ${b.ref} (${b.summary}).`;
+  const hello = `Hello ${b.lead_name}, this is TryPora about your booking ${b.ref} (${b.summary}).`;
   return (
     <div class="card">
       <h2>Complete this request</h2>

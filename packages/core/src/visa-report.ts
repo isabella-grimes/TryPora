@@ -3,7 +3,7 @@
  * on the server, so all three always say the same. It holds personal details: it is given to the person who asked
  * and never stored or logged.
  *
- * It is GraceLink's own information report. It must not look like, or call itself, a government document.
+ * It is TryPora's own information report. It must not look like, or call itself, a government document.
  */
 import type { TamreerResult } from './tamreer';
 
@@ -131,7 +131,7 @@ function adviceOf(r: TamreerResult, at: number): ReportAdvice[] {
 
 /** What the customer sends the team on WhatsApp: the reference and the decision, no personal details. */
 export function reportHelpMessage(r: VisaReport, lang: 'en' | 'ar'): string {
-  return lang === 'ar' ? `مرحباً جريس لينك للسفر، أحتاج إلى مساعدة بخصوص التحقق من تأشيرتي.\nالنتيجة: ${r.verdict.ar}\nالمرجع: ${r.reference}` : `Hello GraceLink Travel, I need help with my visa check.\nResult: ${r.verdict.en}\nReference: ${r.reference}`;
+  return lang === 'ar' ? `مرحباً TryPora، أحتاج إلى مساعدة بخصوص التحقق من تأشيرتي.\nالنتيجة: ${r.verdict.ar}\nالمرجع: ${r.reference}` : `Hello TryPora, I need help with my visa check.\nResult: ${r.verdict.en}\nReference: ${r.reference}`;
 }
 
 function riyadhTime(at: number): Words {
@@ -150,7 +150,7 @@ export function visaReport(r: TamreerResult, o: { reference: string; at: number;
     rows: rowsOf(r),
     notes: [
       { en: 'Details from Tamreer, the visa check service of Muqeem, at the time shown above. They can change: check again before travel.', ar: 'البيانات من خدمة تمرير للتحقق من التأشيرات في مقيم، في الوقت المبين أعلاه. قد تتغير، فتحقق منها مرة أخرى قبل السفر.' },
-      { en: 'Information report by GraceLink Travel & Tourism. It is not a visa and not a government document.', ar: 'تقرير معلومات من جريس لينك للسفر والسياحة. ليس تأشيرة ولا وثيقة حكومية.' },
+      { en: 'Information report by TryPora. It is not a visa and not a government document.', ar: 'تقرير معلومات من TryPora. ليس تأشيرة ولا وثيقة حكومية.' },
     ],
     offices: (o.offices ?? []).filter((x) => x.phones.length), website: (o.website ?? '').replace(/^https?:\/\//, '').replace(/\/$/, ''),
   };

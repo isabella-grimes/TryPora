@@ -1,5 +1,5 @@
 /** What the emails about a booking say, in the language the customer booked in. How they are sent: mail.ts. */
-import { fromMinor } from '@gracelink/core';
+import { fromMinor } from '@trypora/core';
 import type { BookingRow } from './booking';
 import type { Letter } from './mail';
 
@@ -7,7 +7,7 @@ export type BookingMailKind = 'requested' | 'confirmed' | 'failed' | 'pending';
 
 export const notCharged = (b: Pick<BookingRow, 'pay_mode'>) => (b.pay_mode === 'supplier' ? 'If your bank shows a hold for this payment, it is released automatically within a few days.' : 'Your card was not charged.');
 
-/** Why a tour was not booked, unless that is about GraceLink's own set-up. Viator does not allow its name on partner pages. */
+/** Why a tour was not booked, unless that is about TryPora's own set-up. Viator does not allow its name on partner pages. */
 export const publicReason = (b: Pick<BookingRow, 'error'>) => (b.error && !/viator|admin|staff/i.test(b.error) ? b.error : '');
 
 export interface BookingMailInput {

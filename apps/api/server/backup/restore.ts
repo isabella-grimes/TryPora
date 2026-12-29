@@ -25,7 +25,7 @@ import { copiesIn, inspect, needRoom } from './job';
 import { get } from './r2';
 
 const DATA = process.env.DATA_DIR || '/data';
-const LIVE = join(DATA, 'gracelink.sqlite');
+const LIVE = join(DATA, 'trypora.sqlite');
 const DIR = join(DATA, 'restore');
 const at = (name: string) => join(DIR, name);
 /** what a database consists of on disk */
@@ -40,8 +40,10 @@ const waiting: ((line: string | null) => void)[] = [], typed: string[] = [];
 rl.on('line', (l) => { const w = waiting.shift(); if (w) w(l); else typed.push(l); });
 rl.on('close', () => { over = true; waiting.splice(0).forEach((w) => w(null)); });
 async function ask(question: string, o: { secret?: boolean } = {}): Promise<string> {
-  rl.setPrompt(question);
-  rl.prompt();
+  // A piped recovery session can have already delivered its answers and closed readline.
+  // Print the prompt without touching a closed interface; consume the buffered lines below.
+  if (!terminal || over) process.stdout.write(question);
+  else { rl.setPrompt(question); rl.prompt(); }
   quiet = !!o.secret;
   const line = typed.length ? typed.shift()! : over ? null : await new Promise<string | null>((r) => waiting.push(r));
   quiet = false;
@@ -153,7 +155,7 @@ async function fetchCopy() {
     elsewhere = c.site !== process.env.PUBLIC_SITE_URL;
   }
   const inside = inspect(at('new.sqlite'));
-  if (newerThanThisCode(at('new.sqlite'))) throw new BackupError('This copy comes from a newer version of GraceLink. Update this server first: ./deploy.sh');
+  if (newerThanThisCode(at('new.sqlite'))) throw new BackupError('This copy comes from a newer version of TryPora. Update this server first: ./deploy.sh');
   const fits = await keyFits(at('new.sqlite'), key);
   prepare(at('new.sqlite'), elsewhere);
   if (key !== process.env.ENCRYPTION_KEY) writeFileSync(at('encryption-key'), key, { mode: 0o600 });

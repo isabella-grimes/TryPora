@@ -19,7 +19,7 @@ function minuteKey(iso?: string): string {
 
 /** Identity used to detect the same itinerary / property sold by different providers. */
 export function dedupeKey(o: NormalizedOffer): string {
-  // GraceLink's own fares stay visible even when a partner sells the same flight
+  // TryPora's own fares stay visible even when a partner sells the same flight
   if (o.own_booking?.kind === 'own_fare') return 'OWN|' + o.id;
   switch (o.category) {
     case 'flights': {

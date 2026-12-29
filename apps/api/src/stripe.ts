@@ -1,12 +1,12 @@
 /**
  * Stripe (card payments for direct sales), called over its REST API with fetch.
- * Customers pay on Stripe Checkout, so card details never touch GraceLink's servers.
+ * Customers pay on Stripe Checkout, so card details never touch TryPora's servers.
  * Payments are authorised first (capture_method=manual) and captured only once the airline
  * has issued the ticket; if booking fails the authorisation is released and nothing is charged.
  * Every POST carries an Idempotency-Key, so a retried call never charges or refunds twice.
  * Keys are stored encrypted (Admin → Payments) and request bodies are not logged (they hold customer emails).
  */
-import { safeFetch, stripeForm, type SafeResponse } from '@gracelink/core';
+import { safeFetch, stripeForm, type SafeResponse } from '@trypora/core';
 import type { AppContext } from './platform';
 import { appSecretHints, getAppSecret } from './app-secrets';
 import { allowPrivate, writeProviderLogs } from './search';
@@ -84,7 +84,7 @@ export const STRIPE_PERMISSIONS = ['Checkout Sessions: Write', 'PaymentIntents: 
  * does not exist), so nothing is created, charged or refunded: 403 means the permission is missing.
  */
 export async function testStripeKey(app: AppContext): Promise<{ livemode: boolean; currencies: string[]; missing: string[] }> {
-  const none = 'pi_gracelink_permission_check';
+  const none = 'pi_trypora_permission_check';
   const denied = async (method: 'GET' | 'POST', path: string, params: Record<string, any> = {}) => {
     try { await stripe(app, method, path, params); return false; }
     catch (e) {
@@ -96,7 +96,7 @@ export async function testStripeKey(app: AppContext): Promise<{ livemode: boolea
   try { bal = await stripe(app, 'GET', '/v1/balance'); }
   catch (e) { if (!(e instanceof StripeError) || e.status !== 403) throw e; }
   const [sessions, intents, refunds] = await Promise.all([
-    denied('POST', '/v1/checkout/sessions', { mode: 'gracelink_permission_check' }),
+    denied('POST', '/v1/checkout/sessions', { mode: 'trypora_permission_check' }),
     denied('POST', `/v1/payment_intents/${none}/cancel`),
     denied('POST', '/v1/refunds', { payment_intent: none }),
   ]);

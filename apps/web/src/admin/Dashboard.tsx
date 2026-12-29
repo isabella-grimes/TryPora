@@ -285,7 +285,7 @@ function Activity({ d }: { d: Overview }) {
   return (
     <Box title="Latest changes" class="order-7" more={<a href="#/users">Users and audit</a>}>
       <ul class="m-0 list-none p-0 pb-3">
-        {d.activity.map((x) => <li class="flex items-baseline justify-between gap-4 px-5 py-2"><span class="min-w-0"><span class="font-medium">{actionName(x.action)}</span><span class="block truncate text-sm text-muted">{x.user_email ?? 'GraceLink'}</span></span><span class="shrink-0 text-sm text-muted">{ago(x.created_at)}</span></li>)}
+        {d.activity.map((x) => <li class="flex items-baseline justify-between gap-4 px-5 py-2"><span class="min-w-0"><span class="font-medium">{actionName(x.action)}</span><span class="block truncate text-sm text-muted">{x.user_email ?? 'TryPora'}</span></span><span class="shrink-0 text-sm text-muted">{ago(x.created_at)}</span></li>)}
       </ul>
     </Box>
   );

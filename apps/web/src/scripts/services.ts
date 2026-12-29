@@ -1,5 +1,5 @@
 /** Shared by the search box and the visa and services pages: what /api/visa answers, and sending a request to the team. */
-import type { GeneralService, GlobalVisaProduct } from '@gracelink/core/global-visa';
+import type { GeneralService, GlobalVisaProduct } from '@trypora/core/global-visa';
 import { api, locale, localeHref, t } from './common';
 import type { Guard } from './human';
 

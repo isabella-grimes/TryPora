@@ -1,5 +1,5 @@
 /**
- * Selling price = supplier price + GraceLink's markup (from Admin → Selling → Pricing rules).
+ * Selling price = supplier price + TryPora's markup (from Admin → Selling → Pricing rules).
  * All arithmetic in minor units. VAT, when it applies, is inside the margin (prices shown to
  * travellers always include everything).
  */
@@ -64,7 +64,7 @@ export function vatInMargin(setup: SellSetup, marginMinor: number): number {
 }
 
 /**
- * Turn directly bookable offers (price = supplier price) into GraceLink selling prices.
+ * Turn directly bookable offers (price = supplier price) into TryPora selling prices.
  * An offer that cannot be paid on the site (direct selling is off, its currency cannot be charged, or,
  * with `ownPayments` false, there is no Stripe account to take the card) is booked with the team on
  * WhatsApp when `whatsapp` is true, and left out otherwise. A supplier's test offers are never sent to

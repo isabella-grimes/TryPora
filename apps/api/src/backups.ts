@@ -16,7 +16,7 @@ import { rateLimitAllow } from './search';
 
 export const R2_ID = 'r2_access_key_id', R2_SECRET = 'r2_secret_access_key', WRITER_KEY = 'backup_writer_key';
 /** the bucket this platform suggests */
-const BUCKET = 'gracelink-backups';
+const BUCKET = 'trypora-backups';
 
 export interface R2Place { base: string; bucket: string; id: string; secret: string }
 export interface Copy { key: string; at: number; bytes: number; recoveryKey: string }

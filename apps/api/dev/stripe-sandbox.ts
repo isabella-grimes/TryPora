@@ -7,7 +7,7 @@ export async function checkTestPayment(app: AppContext, exercise: boolean): Prom
   const balance = await stripe(app, 'GET', '/v1/balance', {}, undefined, true);
   if (balance?.livemode !== false) return 'BLOCKED unverified payment mode';
   if (!exercise) return 'PASS test account read';
-  const run = 'gracelink-sandbox-' + randomUUID();
+  const run = 'trypora-sandbox-' + randomUUID();
   const post = (path: string, params: Record<string, unknown>, step: string) =>
     stripe(app, 'POST', '/v1/' + path, params, run + '-' + step, true);
   const auth = await post('payment_intents', {

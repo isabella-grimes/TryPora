@@ -3,7 +3,7 @@
  * Deep link → Limits & postback → Versions. Built-in adapters get their own settings form.
  */
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { mapResponse } from '@gracelink/core/mapping';
+import { mapResponse } from '@trypora/core/mapping';
 import { can, del, get, post, put, type User } from './api';
 import { Back, Area, Badge, ButtonsTh, ErrorBox, Field, HealthBadge, Num, Select, Text, Toggle, download, fmtDate, useAsync } from './ui';
 import { SampleForm, TestResult, defaultSample, sampleToQuery, type SampleQuery } from './TestPanel';
@@ -195,7 +195,7 @@ function Mapper({ def, setDef, meta, activeField, setActiveField, sampleValues }
       {isXml && <Field label="XML namespaces (prefix → URI)"><KV value={m.namespaces || {}} onChange={(v) => setDef((d) => { d.mapping.namespaces = Object.keys(v).length ? v : undefined; })} keyPh="prefix" valPh="http://…" /></Field>}
       <p class="muted small">Paths are relative to one result item. Start with <code>$$</code> (JSON) or <code>/</code> (XPath) to read a value outside the item, e.g. a currency set once per response. To read details kept in a separate list, put an item value in <code>{'{{…}}'}</code> inside a <code>$$</code> path, e.g. <code>{'$$.hotels[?(@.id == {{hotelId}})].name'}</code>. Use the <code>min</code> transform to take the cheapest of several prices. Transforms run in order (comma-separated): {meta.transforms.join(', ')}.</p>
       <div class="map-table" role="table">
-        <div class="map-row head" role="row"><span>GraceLink field</span><span>Path</span><span></span><span>Transforms</span><span>Default</span><span>Sample value</span></div>
+        <div class="map-row head" role="row"><span>TryPora field</span><span>Path</span><span></span><span>Transforms</span><span>Default</span><span>Sample value</span></div>
         {fields.map((f: any) => {
           const fm = m.fields[f.key] || {};
           const sv = sampleValues[f.key];
@@ -243,7 +243,7 @@ function Versions({ id, user, onRolledBack }: { id: string; user: User; onRolled
                 <td>{v.email || '—'}</td>
                 <td>{v.note || ''}</td>
                 <td class="actions">
-                  <button class="b ghost sm" onClick={() => download(`connector-${id}-v${v.version}.json`, { format: 'gracelink-connector', formatVersion: 1, definition: v.definition })}>JSON</button>
+                  <button class="b ghost sm" onClick={() => download(`connector-${id}-v${v.version}.json`, { format: 'trypora-connector', formatVersion: 1, definition: v.definition })}>JSON</button>
                   {i > 0 && can(user, 'manager') && <button class="b ghost sm" disabled={a.busy} onClick={() => confirm(`Restore v${v.version}? This saves it as a new version.`) && a.run(async () => { await post(`/connectors/${id}/rollback`, { version: v.version }); await load(); onRolledBack(); })}>Roll back to this</button>}
                 </td>
               </tr>
@@ -344,7 +344,7 @@ export default function ConnectorEditor({ id, user, tab }: { id: string; user: U
   const onPick = (path: string, _v: unknown, isArray: boolean) => {
     const xml = def.mapping.format === 'xml' || result?.previews?.[0]?.format === 'xml';
     if (isArray) { touch((d) => { d.mapping.itemsPath = xml ? xmlItemsPath(path) : jsonItemsPath(path); if (xml) d.mapping.format = 'xml'; }); return; }
-    if (!activeField) { alert('Choose a GraceLink field first: click ◎ next to it in the mapping table.'); return; }
+    if (!activeField) { alert('Choose a TryPora field first: click ◎ next to it in the mapping table.'); return; }
     const p = xml ? xmlFieldPath(def.mapping.itemsPath, path) : jsonFieldPath(def.mapping.itemsPath, path);
     touch((d) => { d.mapping.fields[activeField] = { ...(d.mapping.fields[activeField] || {}), path: p }; });
     const fields = meta.fields.filter((f: any) => (f.categories === 'all' || f.categories.includes(def.category))).map((f: any) => f.key);

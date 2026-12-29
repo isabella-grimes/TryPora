@@ -1,4 +1,4 @@
-/** GraceLink admin panel (client-only SPA). Hash routing keeps it a single static page. */
+/** TryPora admin panel (client-only SPA). Hash routing keeps it a single static page. */
 import { useEffect, useState } from 'preact/hooks';
 import { get, post, setCsrf, type TwoStep, type User } from './api';
 import { itemOf } from './menu';

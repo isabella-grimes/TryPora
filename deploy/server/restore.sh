@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Bring a backup back, on this server or on a new one (install.sh first).
 #   sudo ./restore.sh                                 choose a copy from Cloudflare R2
-#   sudo ./restore.sh backups/gracelink-….sqlite      a copy that backup.sh made
-#   sudo ./restore.sh gracelink-….glbackup            a copy you downloaded from Cloudflare
+#   sudo ./restore.sh backups/trypora-….sqlite      a copy that backup.sh made
+#   sudo ./restore.sh trypora-….glbackup            a copy you downloaded from Cloudflare
 # The website keeps running until the copy is opened and checked and you have typed RESTORE. The old database and
-# the old .env are kept in backups/. If GraceLink does not start with the copy, everything is put back.
+# the old .env are kept in backups/. If TryPora does not start with the copy, everything is put back.
 set -euo pipefail
 file="${1:-}"
 [[ -z "$file" || "$file" != -* ]] || { sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
@@ -44,14 +44,14 @@ put_back() {
   run -T api "${tool[@]}" undo < /dev/null
   [[ ! -f "backups/before-restore-$stamp.env" ]] || cp "backups/before-restore-$stamp.env" .env
   docker compose up -d api
-  if healthy; then echo " ok"; else echo; echo "GraceLink did not start again. Logs: docker compose logs --tail 60 api"; fi
+  if healthy; then echo " ok"; else echo; echo "TryPora did not start again. Logs: docker compose logs --tail 60 api"; fi
   run -T api "${tool[@]}" done < /dev/null
   echo "Nothing was restored."
   exit 1
 }
 trap put_back EXIT
 
-echo "Stopping GraceLink for a moment..."
+echo "Stopping TryPora for a moment..."
 docker compose stop api
 run -T api "${tool[@]}" swap < /dev/null
 if [[ -n "$key" ]]; then

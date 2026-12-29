@@ -68,7 +68,7 @@ export default function Analytics() {
               <tbody>
                 {data.connectors.length === 0 && <tr><td colSpan={10} class="muted">No activity in this range.</td></tr>}
                 {data.connectors.map((c: any) => (
-                  <tr><td>{c.deleted ? <span class="muted">{c.name}</span> : <a href={c.id === 'gracelink' ? '#/own' : `#/connectors/${c.id}`}>{c.name}</a>}</td><td class="n">{c.clicks}</td><td class="n">{c.whatsapp ?? 0}</td><td class="n">{c.conversions}</td><td class="n">{pct(c.conversionRate)}</td><td class="n">{money(c.commission)}</td><td class="n">{c.calls}</td><td class="n">{c.errors}</td><td class="n">{c.avgMs ?? '—'}</td><td class="n">{c.slow}</td></tr>
+                  <tr><td>{c.deleted ? <span class="muted">{c.name}</span> : <a href={c.id === 'trypora' ? '#/own' : `#/connectors/${c.id}`}>{c.name}</a>}</td><td class="n">{c.clicks}</td><td class="n">{c.whatsapp ?? 0}</td><td class="n">{c.conversions}</td><td class="n">{pct(c.conversionRate)}</td><td class="n">{money(c.commission)}</td><td class="n">{c.calls}</td><td class="n">{c.errors}</td><td class="n">{c.avgMs ?? '—'}</td><td class="n">{c.slow}</td></tr>
                 ))}
               </tbody>
             </table>

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { SearchQuery } from '@gracelink/core';
+import type { SearchQuery } from '@trypora/core';
 import { NodeDb } from '../dev/node-db';
 import { exchangeStatus, parseRates, refreshRates } from '../src/exchange';
 import { SettingsSchema } from '../src/repo';

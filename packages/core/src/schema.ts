@@ -1,5 +1,5 @@
 /**
- * GraceLink normalized schema.
+ * TryPora normalized schema.
  *
  * Every provider (built-in adapter or admin-created connector) is normalized onto
  * these types. The frontend, merge/de-dupe logic, analytics and click tracking only
@@ -65,14 +65,14 @@ export interface NormalizedOffer {
   deeplink?: string; // raw provider link/path; the affiliate URL is built only at click time
   provider_offer_id?: string;
   /**
-   * Set when GraceLink's own team can issue this booking (requested over WhatsApp, no partner redirect).
+   * Set when TryPora's own team can issue this booking (requested over WhatsApp, no partner redirect).
    * "team": found at a booking supplier, but it cannot be paid on the site now (online booking is off).
    */
   own_booking?: { kind: 'own_fare' | 'rule' | 'team'; note?: string; refundable?: boolean; /** hotels: cancelling is free until then (ISO time) */ free_cancel_until?: string };
   baggage?: string;
   /**
-   * Set when GraceLink sells this offer itself (ticket issued through a booking supplier such as
-   * Duffel and paid on gracelinktravel.com). `price` is then GraceLink's selling price.
+   * Set when TryPora sells this offer itself (ticket issued through a booking supplier such as
+   * Duffel and paid on trypora.example.invalid). `price` is then TryPora's selling price.
    */
   direct?: import('./booking/types').DirectOfferPublic;
   /** server-only supplier cost and ids; removed before any response leaves the backend */

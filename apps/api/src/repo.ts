@@ -5,7 +5,7 @@ import {
   LiteApiFlightsAdapter, LiteApiHotelsAdapter, LITEAPI_API, LITEAPI_BOOK, LITEAPI_FLIGHTS_DEFAULTS, LITEAPI_HOTELS_DEFAULTS, LITEAPI_PAYMENTS, LITEAPI_PUBLISHABLE_KEY,
   ViatorAdapter, VIATOR_DEFAULTS, VIATOR_LIVE, VIATOR_SANDBOX,
   PostbackSchema, DEFAULT_CONTENT, CONTENT_KEYS, type ContentKey, type ConnectorDefinition, type ProviderAdapter,
-} from '@gracelink/core';
+} from '@trypora/core';
 import * as z from 'zod';
 export { CONTENT_KEYS, type ContentKey };
 import type { AppContext, Db, Env } from './platform';
@@ -214,7 +214,7 @@ export function validateConnectorInput(kind: "generic" | "builtin", builtin: str
     const r = BuiltinDuffelSchema.safeParse(input);
     if (!r.success) return { ok: false, errors: r.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`) };
     const errs: string[] = [];
-    if (r.data.supplierTimeoutMs >= r.data.timeoutMs) errs.push('supplierTimeoutMs must be lower than timeoutMs, so Duffel answers with the offers it has before GraceLink gives up');
+    if (r.data.supplierTimeoutMs >= r.data.timeoutMs) errs.push('supplierTimeoutMs must be lower than timeoutMs, so Duffel answers with the offers it has before TryPora gives up');
     return { ok: errs.length === 0, errors: errs, definition: r.data };
   }
   if (kind === 'builtin' && (builtin === 'liteapi_flights' || builtin === 'liteapi_hotels')) {
@@ -222,7 +222,7 @@ export function validateConnectorInput(kind: "generic" | "builtin", builtin: str
     if (!r.success) return { ok: false, errors: r.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`) };
     const errs: string[] = [];
     if (r.data.paymentMethod === 'TRANSACTION_ID' && !r.data.publishableKey) errs.push('publishableKey: add the Payment SDK key from your LiteAPI dashboard (pk_live_… or pk_test_…), so customers can pay LiteAPI');
-    if ('supplierTimeoutSec' in r.data && Number(r.data.supplierTimeoutSec) * 1000 >= r.data.timeoutMs) errs.push('supplierTimeoutSec must be lower than timeoutMs, so LiteAPI answers with the hotels it has before GraceLink gives up');
+    if ('supplierTimeoutSec' in r.data && Number(r.data.supplierTimeoutSec) * 1000 >= r.data.timeoutMs) errs.push('supplierTimeoutSec must be lower than timeoutMs, so LiteAPI answers with the hotels it has before TryPora gives up');
     return { ok: errs.length === 0, errors: errs, definition: r.data };
   }
   if (kind === 'builtin' && (builtin === 'viator' || builtin === 'duffel_stays')) {

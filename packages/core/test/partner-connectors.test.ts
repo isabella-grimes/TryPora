@@ -50,7 +50,7 @@ describe('connector files in examples/connectors', () => {
 const click = { subId: 'gl_sub', clickId: 'click1' };
 
 describe('Viator', () => {
-  const link = 'https://www.viator.com/tours/Dubai/Desert-Safari/d828-5010SYD?mcid=42383&pid=P00012345&medium=api&campaign=gracelink';
+  const link = 'https://www.viator.com/tours/Dubai/Desert-Safari/d828-5010SYD?mcid=42383&pid=P00012345&medium=api&campaign=trypora';
   const answer = { products: { totalCount: 2, results: [
     { productCode: '5010SYD', title: 'Desert Safari', images: [{ variants: [{ height: 50, width: 75, url: 'https://media.example/s.jpg' }, { height: 267, width: 400, url: 'https://media.example/m.jpg' }, { height: 480, width: 720, url: 'https://media.example/l.jpg' }] }],
       reviews: { totalReviews: 120, combinedAverageRating: 4.5 }, duration: { fixedDurationInMinutes: 360 }, pricing: { summary: { fromPrice: 57.8 }, currency: 'GBP' }, productUrl: link },
@@ -63,7 +63,7 @@ describe('Viator', () => {
     const r = await run('viator-tours.json', { api_key: 'vk' }, answer);
     expect(r.method).toBe('POST');
     expect(r.url.origin + r.url.pathname).toBe('https://api.viator.com/partner/search/freetext');
-    expect(r.url.searchParams.get('campaign-value')).toBe('gracelink');
+    expect(r.url.searchParams.get('campaign-value')).toBe('trypora');
     expect(r.headers).toMatchObject({ 'exp-api-key': 'vk', accept: 'application/json;version=2.0', 'accept-language': 'en-US' });
     expect(r.body).toEqual({ searchTerm: 'Dubai', currency: 'GBP', productFiltering: { dateRange: { from: '2027-03-10', to: '2027-03-14' } }, searchTypes: [{ searchType: 'PRODUCTS', pagination: { start: 1, count: 50 } }] });
     expect(r.offers).toHaveLength(3);

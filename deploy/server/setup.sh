@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # One-time setup: writes deploy/server/.env with your domain and new secrets.
 #
-#   ./setup.sh gracelinktravel.com                     this server handles HTTPS (ports 80 and 443)
-#   ./setup.sh gracelinktravel.com --behind-proxy 8080 a reverse proxy already on the server
+#   ./setup.sh trypora.example.invalid                     this server handles HTTPS (ports 80 and 443)
+#   ./setup.sh trypora.example.invalid --behind-proxy 8080 a reverse proxy already on the server
 #                                                      (like labayak's Caddy) forwards to 127.0.0.1:8080
 #   add --test to keep the site out of search engines (a test server)
 set -euo pipefail
@@ -11,6 +11,12 @@ cd "$(dirname "$0")"
 DOMAIN="${1:-}"
 if [[ -z "$DOMAIN" || "$DOMAIN" == -* ]]; then
   echo "Usage: ./setup.sh <domain> [--behind-proxy [port]] [--test]"; exit 1
+fi
+# Keep the predecessor production domain reserved without publishing its address in the project.
+HOST_LOWER="${DOMAIN,,}"
+HOST_LOWER="${HOST_LOWER%.}"
+if [[ "$(printf %s "${HOST_LOWER#www.}" | sha256sum | cut -d' ' -f1)" == "2cc3de818e31cdce91e7d8408fce19f2e854f372f0739291c59d8eb4b3f166c4" ]]; then
+  echo "Use a separate domain for TryPora."; exit 1
 fi
 shift
 MODE=standalone; PORT=8080; TEST=

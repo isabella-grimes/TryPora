@@ -8,7 +8,7 @@ import { MemoryCache, type AppContext, type Env } from '../src/platform';
 import { NodeDb } from '../dev/node-db';
 import { createBookingMock } from '../dev/mock-booking';
 
-const env = { ENCRYPTION_KEY: Buffer.alloc(32, 5).toString('base64'), SETUP_TOKEN: 'setup-xyz', IP_HASH_SALT: 's', ENVIRONMENT: 'production', PUBLIC_SITE_URL: 'https://gracelink.example' } as unknown as Env;
+const env = { ENCRYPTION_KEY: Buffer.alloc(32, 5).toString('base64'), SETUP_TOKEN: 'setup-xyz', IP_HASH_SALT: 's', ENVIRONMENT: 'production', PUBLIC_SITE_URL: 'https://trypora.example' } as unknown as Env;
 const db = new NodeDb(':memory:');
 const pending: Promise<unknown>[] = [];
 const ctx: AppContext = { db, cache: new MemoryCache(), env, defer: (p) => { pending.push(p); }, isDev: false };
@@ -42,9 +42,11 @@ const go = async (s: any, o: any) => { const r = await call('GET', `/api/go/${s.
 const requests = async () => (await call('GET', '/api/admin/clicks?channel=whatsapp')).json.clicks;
 
 beforeAll(async () => {
+  // Explicit synthetic test fixture. An unconfigured site has no phone or offices.
+  await db.run("INSERT OR REPLACE INTO content(key,locale,value,updated_at) VALUES('contacts','*',?,?)",JSON.stringify({brand:'TryPora',offices:[],whatsapp:'+966500000011'}),Date.now());
   const PW = 'correct horse battery staple';
-  await call('POST', '/api/admin/setup', { setupToken: 'setup-xyz', email: 'owner@gracelink.example', password: PW });
-  const r = await app.request('/api/admin/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'owner@gracelink.example', password: PW }) });
+  await call('POST', '/api/admin/setup', { setupToken: 'setup-xyz', email: 'owner@trypora.example', password: PW });
+  const r = await app.request('/api/admin/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'owner@trypora.example', password: PW }) });
   auth = { cookie: (r.headers.get('set-cookie') || '').split(';')[0], csrf: ((await r.json()) as any).csrfToken };
   await setKey(LIVE);
   for (const id of ['liteapi_hotels_main', 'liteapi_flights_main']) expect((await call('POST', `/api/admin/connectors/${id}/enabled`, { enabled: true })).status).toBe(200);
@@ -69,7 +71,7 @@ describe('LiteAPI while online booking is off', () => {
     const o = s.json.offers[0];
     const { status, url } = await go(s, o);
     expect(status).toBe(302);
-    expect(url.origin + url.pathname).toBe('https://wa.me/966536652276');
+    expect(url.origin + url.pathname).toBe('https://wa.me/966500000011');
     const text = url.searchParams.get('text')!;
     const [r] = await requests();
     expect(text).toContain('LHR → JED');

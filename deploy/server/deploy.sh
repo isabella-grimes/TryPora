@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deploy or update GraceLink on this server: get the latest code, rebuild, restart.
+# Deploy or update TryPora on this server: get the latest code, rebuild, restart.
 #   ./deploy.sh            fast-forward main from origin/main, build and start
 #   ./deploy.sh --no-pull  build and start what is checked out
 set -euo pipefail
@@ -37,5 +37,5 @@ done
 docker image prune -f >/dev/null || true
 site="$(grep -E '^PUBLIC_SITE_URL=' .env | cut -d= -f2-)"
 echo
-echo "GraceLink is running: $site  (admin: $site/admin/)"
+echo "TryPora is running: $site  (admin: $site/admin/)"
 echo "The site rebuilds itself with the latest content in about a minute. Logs: docker compose logs -f"

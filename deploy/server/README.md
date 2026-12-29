@@ -1,4 +1,4 @@
-# GraceLink on your own server
+# TryPora on your own server
 
 This runs the whole platform on one Linux server (a VPS, like the one behind labayak.com):
 - the public site
@@ -12,7 +12,7 @@ Two containers do the work:
 
 | Container | What it does |
 | --- | --- |
-| `api` | The GraceLink backend (the same app as the Cloudflare Worker) with its SQLite database. It also builds the public site from the CMS content: when it starts, every 24 hours, and when you press **Rebuild site** in the admin. |
+| `api` | The TryPora backend (the same app as the Cloudflare Worker) with its SQLite database. It also builds the public site from the CMS content: when it starts, every 24 hours, and when you press **Rebuild site** in the admin. |
 | `web` | [Caddy](https://caddyserver.com). It serves the site and admin, sends `/api/*` to the backend, and gets and renews the HTTPS certificate. |
 
 Data lives in Docker volumes and survives updates and restarts:
@@ -22,15 +22,15 @@ Data lives in Docker volumes and survives updates and restarts:
 
 ## Quick start: a test server in one command
 
-For development and testing, use a subdomain such as `test.gracelinktravel.com`. Your current website on gracelinktravel.com is not touched.
+For development and testing, use a subdomain such as `test.trypora.example.invalid`. Your current website on trypora.example.invalid is not touched.
 
-1. **DNS:** add an A record `test` → your server's IP address. gracelinktravel.com's DNS is on Cloudflare: Cloudflare dashboard → gracelinktravel.com → DNS → Add record, type A, name `test`, proxy status **DNS only** (grey cloud).
+1. **DNS:** add an A record `test` → your server's IP address. trypora.example.invalid's DNS is on Cloudflare: Cloudflare dashboard → trypora.example.invalid → DNS → Add record, type A, name `test`, proxy status **DNS only** (grey cloud).
 2. **On the server** (Ubuntu or Debian, as a user with sudo):
 
    ```bash
-   git clone --branch main https://github.com/isabella-grimes/Gracelink_ota.git
-   cd Gracelink_ota
-   sudo deploy/server/install.sh test.gracelinktravel.com --test
+   git clone --branch main https://github.com/isabella-grimes/TryPora.git
+   cd TryPora
+   sudo deploy/server/install.sh test.trypora.example.invalid --test
    ```
 
    The installer:
@@ -38,10 +38,10 @@ For development and testing, use a subdomain such as `test.gracelinktravel.com`.
    - writes `deploy/server/.env` with new secrets (the first time only);
    - notices when another web server already uses ports 80/443 (like labayak's) and then sits behind it;
    - warns if the DNS record doesn't point at the server yet;
-   - builds and starts GraceLink, and adds a daily database back-up.
+   - builds and starts TryPora, and adds a daily database back-up.
 
    It ends by printing the admin address, the one-time setup token and the server's public IP address. Running it again is safe: settings and data are kept.
-3. **Admin:** open `https://test.gracelinktravel.com/admin/`, enter the setup token and create your super admin account.
+3. **Admin:** open `https://test.trypora.example.invalid/admin/`, enter the setup token and create your super admin account.
 4. **Connect your APIs:** see [Connecting your flight and hotel APIs](#connecting-your-flight-and-hotel-apis) below.
 
 `--test` keeps the server out of search engines. For the real site later, run the same installer on the production server without `--test`, with your real domain.
@@ -49,7 +49,7 @@ For development and testing, use a subdomain such as `test.gracelinktravel.com`.
 ## What you need
 
 - A Linux server with Docker and the Compose plugin. On Ubuntu, follow the official steps at https://docs.docker.com/engine/install/ubuntu/. `docker compose version` should work.
-- The repository on the server: `git clone --branch main https://github.com/isabella-grimes/Gracelink_ota.git`. The repository is public, so no key is needed. If you make it private later, use a deploy key.
+- The repository on the server: `git clone --branch main https://github.com/isabella-grimes/TryPora.git`. The repository is public, so no key is needed. If you make it private later, use a deploy key.
 - At least 2 GB of RAM (or 1 GB plus swap) and 5 GB of free disk. The first build downloads Node packages and builds the site.
 - Ports 80 and 443 open to the internet (unless another web server on the machine already handles them).
 - Outgoing HTTPS allowed, so the server can reach your partner APIs, Duffel, LiteAPI and Stripe.
@@ -60,11 +60,11 @@ The installer below sets up Docker itself; the manual steps follow after it.
 
 The steps below are what `install.sh` does, for setting up by hand.
 
-### A. The server only runs GraceLink (Caddy here handles HTTPS)
+### A. The server only runs TryPora (Caddy here handles HTTPS)
 
 ```bash
-cd Gracelink_ota/deploy/server
-./setup.sh gracelinktravel.com
+cd TryPora/deploy/server
+./setup.sh trypora.example.invalid
 ```
 
 Point the domain's DNS A record at the server's IP. If the domain is on Cloudflare, use **DNS only** (grey cloud), as labayak.com does. Then:
@@ -77,23 +77,23 @@ Ports 80 and 443 must be open in the server's firewall.
 
 ### B. The server already has a reverse proxy (like labayak's Caddy)
 
-labayak.com's server already answers on ports 80 and 443 with Caddy. GraceLink then listens only on `127.0.0.1:8080`, and the existing Caddy forwards the domain to it:
+labayak.com's server already answers on ports 80 and 443 with Caddy. TryPora then listens only on `127.0.0.1:8080`, and the existing Caddy forwards the domain to it:
 
 ```bash
-cd Gracelink_ota/deploy/server
-./setup.sh gracelinktravel.com --behind-proxy 8080
+cd TryPora/deploy/server
+./setup.sh trypora.example.invalid --behind-proxy 8080
 ./deploy.sh
 ```
 
 Then add this to the existing Caddyfile and reload that Caddy (`caddy reload`, or `docker exec <caddy> caddy reload --config /etc/caddy/Caddyfile`):
 
 ```
-gracelinktravel.com {
+trypora.example.invalid {
     reverse_proxy 127.0.0.1:8080
 }
 ```
 
-If that Caddy itself runs in Docker, `127.0.0.1` means its own container. In that case, connect it to GraceLink's network with `docker network connect gracelink_default <caddy container>` and use `reverse_proxy gracelink-web-1:80`.
+If that Caddy itself runs in Docker, `127.0.0.1` means its own container. In that case, connect it to TryPora's network with `docker network connect trypora_default <caddy container>` and use `reverse_proxy trypora-web-1:80`.
 
 ### First sign-in
 
@@ -118,11 +118,11 @@ Everything is done in the admin panel, with no code and no redeploy. Keys are st
 | Referral partners: LiteAPI, Viator, GetYourGuide | **Partners → Connect** | Your key; LiteAPI and Viator have test keys or a test environment |
 | Travelpayouts widgets and banners | **Content → Official partners** | Paste the code from Travelpayouts, then **Save** and **Rebuild site** |
 
-For each new API, the wizard asks for the address, sign-in method, the search request, and which response fields are the price, airline or hotel, times and booking link. **Test request** shows the partner's raw answer next to GraceLink's reading of it before you switch it on. The main README has a full example ("Adding a new API from the admin panel").
+For each new API, the wizard asks for the address, sign-in method, the search request, and which response fields are the price, airline or hotel, times and booking link. **Test request** shows the partner's raw answer next to TryPora's reading of it before you switch it on. The main README has a full example ("Adding a new API from the admin panel").
 
 Things to know about your server:
 - **IP allow-lists:** many suppliers (GDS, consolidators, bed banks) only accept calls from known IP addresses. Give them the server address the installer printed.
-- **Public addresses only:** for safety, GraceLink refuses to call private or internal network addresses (`10.x`, `192.168.x`, `localhost`, and the like). An API must be reachable on a public HTTPS address.
+- **Public addresses only:** for safety, TryPora refuses to call private or internal network addresses (`10.x`, `192.168.x`, `localhost`, and the like). An API must be reachable on a public HTTPS address.
 - **Emails** to customers and your team go through Cloudflare: connect it in **Admin → Email** (steps in the [main README](../../README.md#email)). Nothing has to be changed on the server. SMTP is only needed if you do not use Cloudflare.
 - **Robots:** connect Cloudflare Turnstile in **Admin → Bot protection** (steps in the [main README](../../README.md#bot-protection)). It does not need Cloudflare's proxy, only that the server can reach `challenges.cloudflare.com`.
 - **Visitors' locations:** at the first start the server downloads a free location database (DB-IP City Lite, about 60 MB, then once a month). It takes about 130 MB of disk and up to 180 MB of memory. Backups leave it out. `GEOIP=off` in `.env` switches it off.
@@ -136,14 +136,14 @@ Things to know about your server:
 | Update to the latest code | `sudo ./deploy.sh` (pulls, rebuilds, restarts; the database is kept) |
 | Status | `docker compose ps` |
 | Logs | `docker compose logs -f` (or `logs -f api`) |
-| Back up the database | `./backup.sh` → `backups/gracelink-<time>.sqlite` (keeps the newest 14). Off the server, every night: **Admin → Backups** |
+| Back up the database | `./backup.sh` → `backups/trypora-<time>.sqlite` (keeps the newest 14). Off the server, every night: **Admin → Backups** |
 | Bring a backup back | `sudo ./restore.sh` (see [Backups and recovery](#backups-and-recovery)) |
 | An admin lost their phone and has no recovery codes | `sudo ./two-step-off.sh name@example.com` (turns two-step login off for that person; they sign in with the password and set it up again) |
 | The bot protection keeps you out of the admin panel | Write `BOT_CHECK=off` in `.env`, then `docker compose up -d`. Remove the line when it works again |
 | Restart | `docker compose restart` |
 | Stop | `docker compose down` (data stays; `down -v` would delete it) |
 
-The installer adds `backup.sh` to root's crontab (daily at 03:15). If you set up by hand, add it yourself, for example `15 3 * * * /path/to/Gracelink_ota/deploy/server/backup.sh`. These copies are on the same disk as the database, so also switch on **Admin → Backups**: it sends a locked copy to your private Cloudflare R2 storage every night ([how to set it up](../../README.md#backups)).
+The installer adds `backup.sh` to root's crontab (daily at 03:15). If you set up by hand, add it yourself, for example `15 3 * * * /path/to/TryPora/deploy/server/backup.sh`. These copies are on the same disk as the database, so also switch on **Admin → Backups**: it sends a locked copy to your private Cloudflare R2 storage every night ([how to set it up](../../README.md#backups)).
 
 **Keep a safe copy of `.env`.** Its `ENCRYPTION_KEY` encrypts every partner key saved in the admin. A copy from `backup.sh` can't be used without it (the copies in Cloudflare R2 hold it, locked), and `setup.sh` never overwrites an existing `.env`.
 
@@ -152,7 +152,7 @@ The installer adds `backup.sh` to root's crontab (daily at 03:15). If you set up
 | Variable | Meaning |
 | --- | --- |
 | `COMPOSE_FILE` | `compose.yml:compose.standalone.yml` (ports 80/443) or `compose.yml:compose.behind-proxy.yml` (127.0.0.1:`WEB_PORT`) |
-| `SITE_ADDRESS` | Your domain in mode A (comma-separate more names, e.g. `gracelinktravel.com, www.gracelinktravel.com`); `:80` in mode B |
+| `SITE_ADDRESS` | Your domain in mode A (comma-separate more names, e.g. `trypora.example.invalid, www.trypora.example.invalid`); `:80` in mode B |
 | `GEOIP` | `off` = do not download the location database, so the visitor log shows no places |
 | `WEB_PORT`, `TRUSTED_PROXIES` | Mode B: the local port, and which proxies may pass on the visitor's IP (`private_ranges`) |
 | `PUBLIC_SITE_URL` | The address visitors use; used in redirects, postback links, the sitemap and canonical URLs |
@@ -192,8 +192,8 @@ Connect Cloudflare in **Admin → Email**. To send through another mail service 
 ```bash
 cd deploy/server
 sudo ./restore.sh                              # choose a copy from Cloudflare R2
-sudo ./restore.sh gracelink-….glbackup         # a copy you downloaded from Cloudflare
-sudo ./restore.sh backups/gracelink-….sqlite   # a copy that backup.sh made
+sudo ./restore.sh trypora-….glbackup         # a copy you downloaded from Cloudflare
+sudo ./restore.sh backups/trypora-….sqlite   # a copy that backup.sh made
 ```
 
 1. It lists your backups. Press Enter for the newest, or type a number. A new server first asks for the three R2 values from the setup.

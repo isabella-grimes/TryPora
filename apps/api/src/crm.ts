@@ -6,7 +6,7 @@
  * hook in each form, means that older records come in too and that a CRM problem can never break a
  * booking. Each booking or request is one deal.
  */
-import { sha256Hex } from '@gracelink/core';
+import { sha256Hex } from '@trypora/core';
 import type { AppContext } from './platform';
 import { getPrivateSetting, now, setPrivateSetting } from './repo';
 import { shortId } from './security';

@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Install GraceLink on a Linux server in one command (Ubuntu or Debian; other Linux with Docker works too).
+# Install TryPora on a Linux server in one command (Ubuntu or Debian; other Linux with Docker works too).
 #
-#   sudo deploy/server/install.sh test.gracelinktravel.com --test
+#   sudo deploy/server/install.sh test.trypora.example.invalid --test
 #
-#   <domain>               the address of this server, e.g. test.gracelinktravel.com (its DNS A record
+#   <domain>               the address of this server, e.g. test.trypora.example.invalid (its DNS A record
 #                          must point at this server)
 #   --test                 a development/test server: kept out of search engines
 #   --behind-proxy [port]  another web server here already uses ports 80/443 (chosen automatically when
-#                          they are taken); GraceLink then listens on 127.0.0.1:<port>, default 8080
+#                          they are taken); TryPora then listens on 127.0.0.1:<port>, default 8080
 #
 # It installs Docker if it is missing, writes deploy/server/.env with new secrets (only the first time),
-# builds and starts GraceLink, and adds a daily database back-up. Running it again is safe: it keeps
+# builds and starts TryPora, and adds a daily database back-up. Running it again is safe: it keeps
 # .env and the database and just rebuilds. For later updates use deploy/server/deploy.sh.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -41,7 +41,7 @@ docker compose version >/dev/null 2>&1 || { echo "Docker Compose is still missin
 # 2. Settings (.env), first time only
 if [[ ! -f .env ]]; then
   if [[ $want_proxy == 0 ]] && command -v ss >/dev/null 2>&1 && ss -ltnH '( sport = :80 or sport = :443 )' | grep -q .; then
-    say "Ports 80/443 are already used by another web server here, so GraceLink will sit behind it (127.0.0.1:8080)."
+    say "Ports 80/443 are already used by another web server here, so TryPora will sit behind it (127.0.0.1:8080)."
     ARGS+=(--behind-proxy 8080)
   fi
   say "Writing settings..."

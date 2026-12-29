@@ -1,5 +1,5 @@
 /**
- * Direct bookings: GraceLink sells the ticket itself.
+ * Direct bookings: TryPora sells the ticket itself.
  *
  *   quote ─► checkout (booking row "awaiting_payment" + Stripe Checkout, card authorised only)
  *         ─► "authorized" (webhook, return page or cron) ─► "booking" (one worker wins a compare-and-set)
@@ -13,12 +13,12 @@
  * webhook, the return page and the cron job can all push a booking forward safely.
  *
  * Bookings with pay_mode "supplier" (LiteAPI's Payment SDK, Viator's card form) take the same steps, but the customer
- * pays the supplier on GraceLink's page: checkout prepares that payment, the browser says when it is
- * done, and the supplier itself checks it when the booking is made. GraceLink never holds the money:
+ * pays the supplier on TryPora's page: checkout prepares that payment, the browser says when it is
+ * done, and the supplier itself checks it when the booking is made. TryPora never holds the money:
  * no capture, no invoice, no refund of its own; only its commission goes in the books.
  *
  * Bookings with pay_mode "team" (checkout mode "request") are saved without any payment: the customer sends the
- * reference to GraceLink on WhatsApp and staff complete the booking in the admin panel, by hand or with the supplier
+ * reference to TryPora on WhatsApp and staff complete the booking in the admin panel, by hand or with the supplier
  * (requests.ts). They wait in "awaiting_payment", and come back to it when the supplier refuses the order.
  *
  * Tours (tours.ts) start on their own page, where date and travellers are chosen. Their card form
@@ -29,7 +29,7 @@ import {
   pricedAges, priceOffer, publicOffer, refundEntry, requestMessage, saleEntry, whatsappUrl, SupplierRefusedError, supplierRefundEntry, UnknownOutcomeError, sha256Hex,
   type AdapterContext, type AirlineLook, type BookableAdapter, type BookingStatus, type CancelQuote, type HostedPayment, type InvoiceDoc, type InvoiceLine, type JournalEntry, type NormalizedOffer,
   TEAM_PAYMENTS, type SearchQuery, type SellSetup, type SupplierOffer, type TeamPayment, type SupplierOrder, type SupplierVoucher, type TourAnswer, type TourLanguage, type TourPax, type TravellerInput,
-} from '@gracelink/core';
+} from '@trypora/core';
 import * as z from 'zod';
 import { bookingLetter, publicReason, type BookingMailKind } from './booking-mail';
 import { alertStaff, getMailSetup, letter, MailError, mailRoute, sendMail } from './mail';
@@ -52,7 +52,7 @@ export interface BookingRow {
   rule_id: string | null; stripe_session_id: string | null; stripe_payment_intent: string | null; access_hash: string; tickets: string | null;
   conditions: string | null; error: string | null; first_departure: string | null; last_departure: string | null; pii_purged_at: number | null;
   expires_at: number; created_at: number; updated_at: number; confirmed_at: number | null; cancelled_at: number | null;
-  /** who takes the customer's card: GraceLink ("own") or the supplier; "team": no card, staff complete the booking */
+  /** who takes the customer's card: TryPora ("own") or the supplier; "team": no card, staff complete the booking */
   pay_mode: 'own' | 'supplier' | 'team';
   /** JSON { prebook_id, transaction_id } of a payment to the supplier; never sent to the customer */
   pay_session: string | null; commission_minor: number | null;
@@ -95,10 +95,10 @@ export class CheckoutError extends Error {
 }
 
 const REF_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-/** Customer reference: "GL" + 8 characters (40 random bits, no 0/O/1/I). */
+/** Customer reference: "TP" + 8 characters (40 random bits, no 0/O/1/I). */
 export function newRef(): string {
   const a = crypto.getRandomValues(new Uint8Array(8));
-  return 'GL' + [...a].map((b) => REF_ALPHABET[b % 32]).join('');
+  return 'TP' + [...a].map((b) => REF_ALPHABET[b % 32]).join('');
 }
 
 export async function getBooking(app: AppContext, id: string): Promise<BookingRow | null> {
@@ -188,7 +188,7 @@ export interface Quote {
   last_departure: string;
   test_mode: boolean;
   terms_url: string;
-  /** the card payment is taken by the supplier, on GraceLink's page */
+  /** the card payment is taken by the supplier, on TryPora's page */
   paid_to_supplier?: boolean;
   /** nothing is paid now: the booking is saved and sent to the team on WhatsApp */
   request?: boolean;
@@ -279,7 +279,7 @@ function summaryOf(o: Omit<NormalizedOffer, '_supplier'>, passengers: number): s
 }
 
 export function siteUrl(app: AppContext): string {
-  return (app.env.PUBLIC_SITE_URL || 'https://gracelinktravel.com').replace(/\/$/, '');
+  return (app.env.PUBLIC_SITE_URL || 'https://trypora.example.invalid').replace(/\/$/, '');
 }
 
 /** Problems with the travellers for this offer, as messages for the customer (empty = fine). */
@@ -292,8 +292,8 @@ function checkTravellers(ps: TravellerInput[], quote: Quote, today: string): str
 export type CheckoutStart = { ref: string; token: string } & ({ url: string } | { request: true } | { pay: { client_secret: string; publishable_key: string; amount_minor: number; currency: string; quoted_minor: number } });
 
 /**
- * Creates the booking and its payment: a Stripe Checkout page of GraceLink's own (card authorised
- * only), or a payment to the supplier that the customer completes on GraceLink's page. In checkout
+ * Creates the booking and its payment: a Stripe Checkout page of TryPora's own (card authorised
+ * only), or a payment to the supplier that the customer completes on TryPora's page. In checkout
  * mode "request" there is no payment: the booking waits for the team.
  */
 export async function startCheckout(app: AppContext, input: BookInputT): Promise<CheckoutStart> {
@@ -317,7 +317,7 @@ export async function startCheckout(app: AppContext, input: BookInputT): Promise
   const connectorId = q.stored._supplier!.connector_id;
   const pay = supplier.hosted && !request ? await preparePayment(app, connectorId, quote, supplier, stored, input.contact, ref) : null;
   const sell = pay?.amount_minor ?? quote.sell_minor;
-  // paid to the supplier: what GraceLink keeps is the commission, so the rest is the cost
+  // paid to the supplier: what TryPora keeps is the commission, so the rest is the cost
   const cost = pay ? Math.max(0, sell - (pay.commission_minor ?? 0)) : supplier.amount_minor;
   const hotel = quote.category === 'hotels';
   const summary = summaryOf(quote.offer, input.passengers.length);
@@ -351,7 +351,7 @@ export async function startCheckout(app: AppContext, input: BookInputT): Promise
       locale: 'auto',
       expires_at: Math.floor(expiresAt / 1000),
       line_items: [{ quantity: 1, price_data: { currency: quote.currency.toLowerCase(), unit_amount: quote.sell_minor, product_data: { name: `${hotel ? 'Hotel' : 'Flight'} ${summary}`.slice(0, 250) } } }],
-      payment_intent_data: { capture_method: 'manual', description: `GraceLink booking ${ref}`, metadata: { booking_id: id, ref } },
+      payment_intent_data: { capture_method: 'manual', description: `TryPora booking ${ref}`, metadata: { booking_id: id, ref } },
       metadata: { booking_id: id, ref },
       success_url: `${siteUrl(app)}${prefix}/booking/?ref=${ref}&paid=1`,
       cancel_url: `${siteUrl(app)}${prefix}/checkout/?s=${encodeURIComponent(input.s)}&o=${encodeURIComponent(input.o)}&cancelled=1`,
@@ -592,7 +592,7 @@ async function saveOrder(app: AppContext, b: BookingRow, o: SupplierOrder, fallb
   if (b.pay_mode === 'supplier' && b.category === 'tours' && !o.pending && !o.cancelled) await settleTourAmounts(app, b, o);
 }
 
-/** What the supplier says it charged and pays GraceLink, when that differs from what it said at the hold. */
+/** What the supplier says it charged and pays TryPora, when that differs from what it said at the hold. */
 async function settleTourAmounts(app: AppContext, b: BookingRow, o: SupplierOrder) {
   if (o.amount_minor > 0 && (o.amount_minor !== b.sell_minor || o.currency !== b.currency)) {
     await bookingEvent(app, b.id, 'system', 'payment', `${payee(b.supplier).name} states a price of ${fromMinor(o.amount_minor, o.currency)} ${o.currency}; the customer agreed to ${fromMinor(b.sell_minor, b.currency)} ${b.currency}. Check this booking with ${payee(b.supplier).name}.`);
@@ -648,7 +648,7 @@ async function resumeOrder(app: AppContext, b: BookingRow, actor: string): Promi
   if (o?.next_check_at) await app.db.run('UPDATE bookings SET next_check_at=? WHERE id=?', o.next_check_at, b.id);
   const age = now() - b.created_at, tour = b.category === 'tours';
   if (o?.missing && age > MISSING_LIMIT_MS) {
-    // most likely never made: staff can close it, or look it up again by GraceLink's reference
+    // most likely never made: staff can close it, or look it up again by TryPora's reference
     const { name } = payee(b.supplier);
     const error = `${name} did not answer when this was booked and does not know the booking (${b.supplier_order_id}). Ask ${name} support whether it exists before closing it.`;
     if (b.status === 'booking') await moveBooking(app, b, 'needs_attention', { error, supplier_order_id: null, supplier_ref: null }, actor);
@@ -731,7 +731,7 @@ export async function finalizeConfirmed(app: AppContext, b: BookingRow, fee?: { 
   const date = new Date(b.confirmed_at ?? now()).toISOString().slice(0, 10);
   const emailed = () => app.db.first('SELECT 1 AS x FROM booking_events WHERE booking_id=? AND type=? AND message LIKE ?', b.id, 'email', 'Confirmation sent');
   if (b.pay_mode === 'supplier') {
-    // the supplier is the seller on the customer's statement: GraceLink books its commission and issues no invoice
+    // the supplier is the seller on the customer's statement: TryPora books its commission and issues no invoice
     if (b.commission_minor) await postJournal(app, commissionEntry(date, b.commission_minor, b.currency, { booking_id: b.id, memo: `Commission on booking ${b.ref}` }), `sale:${b.id}`);
     if (!(await emailed())) await sendBookingEmail(app, b, 'confirmed');
     return;
@@ -840,7 +840,7 @@ export async function refundedSoFar(app: AppContext, bookingId: string): Promise
 
 /** Refund the customer (part or all of the captured amount), with a credit note and journal entry. `seen`: the refunds the staff member's screen showed. */
 export async function refundCustomer(app: AppContext, b: BookingRow, amount: number, reason: string, user: { id: string; email: string }, seen?: number): Promise<{ refund_id: string; credit_note: string }> {
-  if (b.pay_mode === 'supplier') { const { name } = payee(b.supplier); throw new CheckoutError(`The customer paid ${name}, not GraceLink: cancelling with the supplier refunds the card. For anything else, contact ${name} support.`); }
+  if (b.pay_mode === 'supplier') { const { name } = payee(b.supplier); throw new CheckoutError(`The customer paid ${name}, not TryPora: cancelling with the supplier refunds the card. For anything else, contact ${name} support.`); }
   if (b.status !== 'confirmed' && b.status !== 'cancelled' && b.status !== 'needs_attention') throw new CheckoutError('Only paid bookings can be refunded');
   const charge = await app.db.first<{ status: string }>("SELECT status FROM payments WHERE booking_id=? AND kind='charge'", b.id);
   if (charge?.status !== 'captured') throw new CheckoutError('This booking has no captured payment to refund');
@@ -1017,7 +1017,7 @@ export async function confirmSupplierCancel(app: AppContext, b: BookingRow, quot
   return q;
 }
 
-/** Re-read the supplier's order (tickets, cancellation) after a change made outside GraceLink. */
+/** Re-read the supplier's order (tickets, cancellation) after a change made outside TryPora. */
 export async function syncSupplierOrder(app: AppContext, b: BookingRow, user: { id: string; email: string }) {
   if (!b.supplier_order_id) throw new CheckoutError('There is no supplier booking to sync');
   const sup = await supplierFor(app, b.connector_id);
@@ -1027,7 +1027,7 @@ export async function syncSupplierOrder(app: AppContext, b: BookingRow, user: { 
     await app.db.run('UPDATE bookings SET supplier_ref=?, tickets=?, voucher=COALESCE(?,voucher), updated_at=? WHERE id=?', o.booking_reference || b.supplier_ref, JSON.stringify(o.tickets.map((t) => ({ number: t.number, passenger: t.passenger_index }))), o.voucher ? JSON.stringify(o.voucher) : null, now(), b.id);
     await bookingEvent(app, b.id, user.email, 'supplier', `Synced with the ${who(b.category)}: ${o.cancelled ? 'cancelled' : o.pending ? 'not confirmed yet' : 'confirmed'}${o.tickets.length ? `, ${o.tickets.length} ticket(s)` : ''}`);
     if (o.cancelled && b.status === 'confirmed') {
-      // cancelled at the supplier (a request that was still open, or done outside GraceLink)
+      // cancelled at the supplier (a request that was still open, or done outside TryPora)
       if (b.pay_mode === 'supplier') {
         await recordSupplierRefund(app, b, o.refund_minor ?? 0, o.refund_currency || b.currency, user.email);
         if (o.refund_minor == null) await bookingEvent(app, b.id, user.email, 'supplier', `${payee(b.supplier).name} did not report the refund amount. ${b.category === 'tours' ? 'Its customer service can tell you.' : `See the booking in the ${payee(b.supplier).name} dashboard.`}`);
@@ -1137,7 +1137,7 @@ export async function bookingPapers(app: AppContext, b: BookingRow, want: { conf
   const locale = b.locale === 'ar' ? 'ar' : 'en';
   try {
     if (want.confirmation && hasConfirmation(b)) {
-      out.push({ kind: 'confirmation', filename: `GraceLink-booking-${b.ref}.pdf`, content: await (await pdfDocs()).bookingPdf(await publicBooking(app, b, locale), (await getSellSetup(app.db)).company, locale) });
+      out.push({ kind: 'confirmation', filename: `TryPora-booking-${b.ref}.pdf`, content: await (await pdfDocs()).bookingPdf(await publicBooking(app, b, locale), (await getSellSetup(app.db)).company, locale) });
     }
     if (want.invoice) {
       const row = await app.db.first<{ id: string }>("SELECT id FROM invoices WHERE booking_id=? AND kind='invoice'", b.id);

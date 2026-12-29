@@ -1,14 +1,14 @@
 import { track } from './analytics';
 /**
- * Checkout for flights and hotels GraceLink sells itself: re-check the price, collect passengers (or one guest per room) and contact,
+ * Checkout for flights and hotels TryPora sells itself: re-check the price, collect passengers (or one guest per room) and contact,
  * then hand over to Stripe Checkout, or, when LiteAPI takes the payment, show its card form (Stripe Elements, in a
  * frame from Stripe) on this page. Card details never touch this site.
  *
  * Each passenger has a card in the airline's colours that fills in like a boarding pass, and folds up when it is
- * complete. The page checks with the server's own rules (@gracelink/core/passenger); form.ts has the boxes.
+ * complete. The page checks with the server's own rules (@trypora/core/passenger); form.ts has the boxes.
  */
-import type { NormalizedOffer, SearchResponse } from '@gracelink/core/schema';
-import { ageOn, NAME, PASSPORT, passengerProblems, pricedAges, type PassengerProblem } from '@gracelink/core/passenger';
+import type { NormalizedOffer, SearchResponse } from '@trypora/core/schema';
+import { ageOn, NAME, PASSPORT, passengerProblems, pricedAges, type PassengerProblem } from '@trypora/core/passenger';
 import { api, checkoutHeaders, dateLabel, esc, getJson, listed, localeHref, t } from './common';
 import {
   chosenText, choiceBox, countryOptions, dateBox, dateSays, EMAIL_BOX, fine, focusFirstError, goTo, LATIN, look, lookEmail, lookPhone, noteEmail, notePhone, phoneBox, phoneOf, selectBox, setErr, setNote, setOk, tell, textBox, TICK, tidyName, tidyPassport, valueOf, wire, type Looks,
@@ -422,7 +422,7 @@ export function initCheckout() {
       track('booking_submitted');
       const r = await human.send(api('/checkout/book'), { method: 'POST', headers: attempt(payload), body: payload });
       const j = await r.json().catch(() => ({}));
-      track(r.ok && j.ref ? 'booking_accepted' : 'booking_failed');
+      track(r.ok && j.ref?'booking_accepted':'booking_failed');
       if (r.ok && j.pay && j.ref && j.token) {
         rememberBooking(j.ref, j.token);
         await sendPictures(j.ref, j.token);

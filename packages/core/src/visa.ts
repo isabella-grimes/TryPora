@@ -1,8 +1,8 @@
 /**
- * KSA visa services (exit/re-entry, final exit, status inquiry) handled by the GraceLink team.
+ * KSA visa services (exit/re-entry, final exit, status inquiry) handled by the TryPora team.
  *
  * The traveller picks a service and fills a short form on the site; the request is logged and
- * handed to the team on WhatsApp with a reference code, like GraceLink's own flight fares.
+ * handed to the team on WhatsApp with a reference code, like TryPora's own flight fares.
  *
  * Visa status checks can also run instantly through Tamreer, the API of Muqeem's Visa Validity
  * Portal (see tamreer.ts). Issuing, extending or cancelling visas stays with the team: those are
@@ -19,7 +19,7 @@ export const VisaServiceSchema = z.object({
   active: z.boolean().default(true),
   name: localized(120),
   description: localized(500).default({ en: '', ar: '' }),
-  /** shown as written, e.g. "Fees confirmed by our team"; GraceLink sets its own fees */
+  /** shown as written, e.g. "Fees confirmed by our team"; TryPora sets its own fees */
   price_note: localized(120).default({ en: '', ar: '' }),
   /** ask for the visa duration (exit/re-entry) */
   ask_duration: z.boolean().default(false),
@@ -84,8 +84,8 @@ export type VisaRequest = z.infer<typeof VisaRequestSchema>;
 export const maskIqama = (iqama: string) => (iqama ? '••••••' + iqama.slice(-4) : '');
 
 const L = {
-  en: { hello: 'Hello GraceLink Travel, I would like help with a visa:', service: 'Service', name: 'Name', phone: 'Phone', iqama: 'Iqama', nationality: 'Nationality', duration: 'Duration', months: 'month(s)', date: 'Travel date', notes: 'Notes', ref: 'Reference' },
-  ar: { hello: 'مرحباً جريس لينك للسفر، أحتاج مساعدة في تأشيرة:', service: 'الخدمة', name: 'الاسم', phone: 'الجوال', iqama: 'رقم الإقامة', nationality: 'الجنسية', duration: 'المدة', months: 'شهر', date: 'تاريخ السفر', notes: 'ملاحظات', ref: 'رقم المرجع' },
+  en: { hello: 'Hello TryPora, I would like help with a visa:', service: 'Service', name: 'Name', phone: 'Phone', iqama: 'Iqama', nationality: 'Nationality', duration: 'Duration', months: 'month(s)', date: 'Travel date', notes: 'Notes', ref: 'Reference' },
+  ar: { hello: 'مرحباً TryPora، أحتاج مساعدة في تأشيرة:', service: 'الخدمة', name: 'الاسم', phone: 'الجوال', iqama: 'رقم الإقامة', nationality: 'الجنسية', duration: 'المدة', months: 'شهر', date: 'تاريخ السفر', notes: 'ملاحظات', ref: 'رقم المرجع' },
 };
 
 /** The pre-filled WhatsApp message. The traveller reviews it and presses send. */

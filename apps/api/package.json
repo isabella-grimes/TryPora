@@ -1,5 +1,5 @@
 {
-  "name": "@gracelink/api",
+  "name": "@trypora/api",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -7,13 +7,13 @@
     "dev": "node --experimental-sqlite --import tsx dev/server.ts",
     "dev:worker": "wrangler dev",
     "deploy": "wrangler deploy",
-    "db:migrate:local": "wrangler d1 migrations apply gracelink --local",
-    "db:migrate:remote": "wrangler d1 migrations apply gracelink --remote",
+    "db:migrate:local": "wrangler d1 migrations apply trypora --local",
+    "db:migrate:remote": "wrangler d1 migrations apply trypora --remote",
     "typecheck": "tsc -p .",
     "mock": "node --import tsx dev/mock-provider.ts"
   },
   "dependencies": {
-    "@gracelink/core": "*",
+    "@trypora/core": "*",
     "@hono/node-server": "^2.1.13",
     "@pdf-lib/fontkit": "1.1.1",
     "bidi-js": "1.1.0",

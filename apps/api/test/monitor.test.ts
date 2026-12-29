@@ -8,7 +8,7 @@ import { MemoryCache, type AppContext, type Env } from '../src/platform';
 import { BuiltinDuffelSchema, createConnector, getSettings, now, saveSettings, setPrivateSetting } from '../src/repo';
 import { systemStatus, type Part } from '../src/system';
 
-const env = { ENCRYPTION_KEY: Buffer.alloc(32, 6).toString('base64'), SETUP_TOKEN: 'setup-xyz', IP_HASH_SALT: 's', ENVIRONMENT: 'production', PUBLIC_SITE_URL: 'https://gracelinktravel.com' } as unknown as Env;
+const env = { ENCRYPTION_KEY: Buffer.alloc(32, 6).toString('base64'), SETUP_TOKEN: 'setup-xyz', IP_HASH_SALT: 's', ENVIRONMENT: 'production', PUBLIC_SITE_URL: 'https://trypora.example.invalid' } as unknown as Env;
 const pending: Promise<unknown>[] = [];
 const settle = async () => { while (pending.length) await Promise.all(pending.splice(0)); };
 const make = (more: Partial<AppContext> = {}): AppContext => ({ db: new NodeDb(':memory:'), cache: new MemoryCache(), env, defer: (p) => { pending.push(p); }, isDev: false, ...more });
@@ -39,7 +39,7 @@ describe('what is kept of an error', () => {
       ['Authorization: Bearer abc.def-ghi123 refused', 'abc.def', 'refused'],
       ['key sk_live_51Habcdefghijk is wrong', '51Habc', 'is wrong'],
       ['token duffel_test_Abc-123_xyz expired', 'Abc-123', 'expired'],
-      ['call +44 7350 490078 now', '490078', 'call'],
+      ['call +44 7700 900011 now', '900011', 'call'],
       ['card 4242 4242 4242 4242 declined', '4242', 'declined'],
       ['passport 123456789 is not valid', '123456789', 'is not valid'],
       ['document AB1234567 has expired', '1234567', 'has expired'],
@@ -214,10 +214,10 @@ describe('the dashboard', () => {
   const login = async (email: string, password: string): Promise<Who> => { const r = await call('POST', '/api/admin/login', { email, password }, null); return { cookie: (r.headers.get('set-cookie') || '').split(';')[0], csrf: r.json.csrfToken }; };
   const look = async (q = 'fresh=1', who = owner) => (await call('GET', `/api/admin/overview?${q}`, undefined, who)).json;
   beforeAll(async () => {
-    await call('POST', '/api/admin/setup', { setupToken: 'setup-xyz', email: 'owner@gracelink.example', password: 'correct horse battery staple' }, null);
-    owner = await login('owner@gracelink.example', 'correct horse battery staple');
-    await call('POST', '/api/admin/users', { email: 'viewer@gracelink.example', role: 'viewer', password: 'viewer password 123' });
-    viewer = await login('viewer@gracelink.example', 'viewer password 123');
+    await call('POST', '/api/admin/setup', { setupToken: 'setup-xyz', email: 'owner@trypora.example', password: 'correct horse battery staple' }, null);
+    owner = await login('owner@trypora.example', 'correct horse battery staple');
+    await call('POST', '/api/admin/users', { email: 'viewer@trypora.example', role: 'viewer', password: 'viewer password 123' });
+    viewer = await login('viewer@trypora.example', 'viewer password 123');
   });
   beforeEach(async () => { for (const t of ['bookings', 'app_errors', 'app_error_hours', 'visits', 'searches', 'clicks', 'visa_requests', 'provider_logs']) await ctx.db.run(`DELETE FROM ${t}`); ctx.cache = new MemoryCache(); });
 
@@ -344,7 +344,7 @@ describe('the dashboard', () => {
     expect((await call('POST', '/api/admin/errors/solve-all', { until: seen })).json).toEqual({ solved: 1 }); // "second" came later
     expect((await call('PUT', `/api/admin/errors/${second}`, { solved: true })).status).toBe(200);
     expect((await call('GET', '/api/admin/errors?source=server')).json.errors).toEqual([]);
-    expect((await call('GET', '/api/admin/errors?show=solved')).json.errors.map((e: any) => [e.message, e.solved_by]).sort()).toEqual([['first', 'owner@gracelink.example'], ['second', 'owner@gracelink.example']]);
+    expect((await call('GET', '/api/admin/errors?show=solved')).json.errors.map((e: any) => [e.message, e.solved_by]).sort()).toEqual([['first', 'owner@trypora.example'], ['second', 'owner@trypora.example']]);
     expect((await call('PUT', `/api/admin/errors/${second}`, { solved: false })).status).toBe(200);
     expect((await look()).errors.open).toBe(1);
   });

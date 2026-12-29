@@ -1,5 +1,5 @@
 /**
- * GraceLink's own bookings: fares the team issues itself, rules that add a WhatsApp option to
+ * TryPora's own bookings: fares the team issues itself, rules that add a WhatsApp option to
  * matching partner flights, and the WhatsApp requests travellers send.
  */
 import { useEffect, useState } from 'preact/hooks';
@@ -168,15 +168,15 @@ export default function OwnBooking({ user, tab }: { user: User; tab?: string }) 
 
   return (
     <div>
-      <header class="ph"><h1>GraceLink fares</h1></header>
+      <header class="ph"><h1>TryPora fares</h1></header>
       <p class="muted">Flights your team issues itself. Travellers choose a flight on the site and send it to your WhatsApp with a reference code, and your team handles the booking from there. Nothing is booked or paid on the site.</p>
       <ErrorBox error={load.error} />
       {s && (
         <div class="card stack">
           <div class="row between">
-            <Toggle checked={!!s.enabled} disabled={!manager} label={s.enabled ? 'On: GraceLink fares and WhatsApp buttons show in flight results' : 'Off: your own fares and rules are hidden. Requests for supplier flights and hotels still arrive below'} onChange={(v) => setup.change({ ...s, enabled: v })} />
+            <Toggle checked={!!s.enabled} disabled={!manager} label={s.enabled ? 'On: TryPora fares and WhatsApp buttons show in flight results' : 'Off: your own fares and rules are hidden. Requests for supplier flights and hotels still arrive below'} onChange={(v) => setup.change({ ...s, enabled: v })} />
           </div>
-          <Field label="WhatsApp number for booking requests" hint={contactWa ? `Empty = the contact WhatsApp number (${contactWa})` : 'International format, e.g. +966 55 043 0050. Required: no contact WhatsApp number is set in Content → Contact details.'}>
+          <Field label="WhatsApp number for booking requests" hint={contactWa ? `Empty = the contact WhatsApp number (${contactWa})` : 'International format, e.g. +966 50 000 0012. Required: no contact WhatsApp number is set in Content → Contact details.'}>
             <Text value={s.whatsapp} placeholder={contactWa || '+966 …'} disabled={!manager} onInput={(v) => setup.change({ ...s, whatsapp: v })} />
           </Field>
           <ErrorBox error={setup.a.error} />
@@ -191,7 +191,7 @@ export default function OwnBooking({ user, tab }: { user: User; tab?: string }) 
       {current === 'requests' && <div class="card"><Requests manager={manager} /></div>}
       {current === 'fares' && fares.draft && (
         <div class="card stack">
-          <p class="muted small">Each active fare appears in flight results on matching searches as an offer from "GraceLink Travel", with a "Book with GraceLink on WhatsApp" button. A fare matches when the route, trip type and cabin match and the departure date is in its window. The total is worked out from the per-traveller prices.</p>
+          <p class="muted small">Each active fare appears in flight results on matching searches as an offer from "TryPora", with a "Book with TryPora on WhatsApp" button. A fare matches when the route, trip type and cabin match and the departure date is in its window. The total is worked out from the per-traveller prices.</p>
           <ListEditor fields={FARE_FIELDS} value={fares.draft} onChange={fares.change} blank={blankFare}
             label={(f) => `${f.origin || '?'}–${f.destination || '?'} · ${f.airline || '??'} ${f.flight_number || ''} · ${f.price_adult ?? '?'} ${f.currency} · ${f.from} → ${f.to}`} />
           <ErrorBox error={fares.a.error} />

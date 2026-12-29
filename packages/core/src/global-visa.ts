@@ -1,5 +1,5 @@
 /**
- * Global visas and general services, both handled by the GraceLink team.
+ * Global visas and general services, both handled by the TryPora team.
  *
  * Global visas: the traveller says which passport they hold and where they are going, gives the
  * travellers' details in a few steps, and the application is stored and handed to the team on
@@ -32,7 +32,7 @@ export const GlobalVisaProductSchema = z.object({
   nationalities: z.array(Country).max(260).default([]),
   name: localized(120),
   description: localized(500).default(none),
-  /** all shown as written: GraceLink sets its own fees and promises */
+  /** all shown as written: TryPora sets its own fees and promises */
   price_note: localized(120).default(none),
   processing: localized(120).default(none),
   stay: localized(120).default(none),
@@ -117,8 +117,8 @@ export const ServiceRequestSchema = z.object({ ...Contact, service: Id });
 export type ServiceRequest = z.infer<typeof ServiceRequestSchema>;
 
 const L = {
-  en: { visa: 'Hello GraceLink Travel, I would like to apply for a visa:', service: 'Hello GraceLink Travel, I would like help with a service:', what: 'Service', to: 'Destination', passport: 'Passport', type: 'Visa', dates: 'Dates', people: 'Travellers', name: 'Name', phone: 'Phone', email: 'Email', notes: 'Notes', ref: 'Reference' },
-  ar: { visa: 'مرحباً جريس لينك للسفر، أرغب في التقديم على تأشيرة:', service: 'مرحباً جريس لينك للسفر، أحتاج مساعدة في خدمة:', what: 'الخدمة', to: 'الوجهة', passport: 'جواز السفر', type: 'التأشيرة', dates: 'التواريخ', people: 'المسافرون', name: 'الاسم', phone: 'الجوال', email: 'البريد الإلكتروني', notes: 'ملاحظات', ref: 'رقم المرجع' },
+  en: { visa: 'Hello TryPora, I would like to apply for a visa:', service: 'Hello TryPora, I would like help with a service:', what: 'Service', to: 'Destination', passport: 'Passport', type: 'Visa', dates: 'Dates', people: 'Travellers', name: 'Name', phone: 'Phone', email: 'Email', notes: 'Notes', ref: 'Reference' },
+  ar: { visa: 'مرحباً TryPora، أرغب في التقديم على تأشيرة:', service: 'مرحباً TryPora، أحتاج مساعدة في خدمة:', what: 'الخدمة', to: 'الوجهة', passport: 'جواز السفر', type: 'التأشيرة', dates: 'التواريخ', people: 'المسافرون', name: 'الاسم', phone: 'الجوال', email: 'البريد الإلكتروني', notes: 'ملاحظات', ref: 'رقم المرجع' },
 };
 
 /** The pre-filled WhatsApp message. Birth and passport dates stay out of it: the team sees them in the admin panel. */

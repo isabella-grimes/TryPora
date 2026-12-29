@@ -53,7 +53,7 @@ export const PARTNERS: Partner[] = [
     about: 'Live hotel rates (by Nuitee). Travellers book on your own LiteAPI white-label site.',
     access: 'Sign up and create a key yourself. Test keys (starting with sand_) work straight away.',
     fields: [
-      { key: 'api_key', label: 'API key', hint: 'A test key starts with sand_; GraceLink then marks the connection as Test by itself.', kind: 'secret' },
+      { key: 'api_key', label: 'API key', hint: 'A test key starts with sand_; TryPora then marks the connection as Test by itself.', kind: 'secret' },
       { key: 'host', label: 'White-label domain', hint: 'The address of your LiteAPI booking site, e.g. hotels.yourdomain.com. "Book" opens this site.', kind: 'host' },
     ],
     apply: (d, v) => {
@@ -68,7 +68,7 @@ export const PARTNERS: Partner[] = [
     key: 'viator', name: 'Viator', categories: ['tours'], status: 'ready', file: viator, host: 'api.viator.com',
     about: 'Tours, activities and attraction tickets (a Tripadvisor company). Travellers book on viator.com.',
     access: 'Basic Access comes with a normal affiliate account, without approval: Tools → Affiliate API, then confirm your email.',
-    notes: ['Viator only pays for its links left unchanged, so bookings show in your Viator account (campaign "gracelink"), not matched to single clicks here.', 'Affiliate accounts get no Arabic texts: titles are in English.', 'With Viator\'s "Full Access + Booking Affiliate", customers can book on your own site instead: set that up under Direct selling → Viator.'],
+    notes: ['Viator only pays for its links left unchanged, so bookings show in your Viator account (campaign "trypora"), not matched to single clicks here.', 'Affiliate accounts get no Arabic texts: titles are in English.', 'With Viator\'s "Full Access + Booking Affiliate", customers can book on your own site instead: set that up under Direct selling → Viator.'],
     fields: [{ key: 'api_key', label: 'API key', hint: 'Viator partner account → Tools → Affiliate API.', kind: 'secret' }, environment],
     apply: setEnvironment, current: readEnvironment,
     links: [['Get an account', 'https://partnerresources.viator.com/travel-commerce/affiliate/'], ['Documentation', 'https://docs.viator.com/partner-api/technical/']],

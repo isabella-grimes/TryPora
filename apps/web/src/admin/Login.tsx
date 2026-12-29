@@ -5,7 +5,7 @@ import { ApiError, get, loginSiteKey, post, setCsrf, type TwoStep, type User } f
 import { CodeField } from './CodeField';
 import { HumanBox, humanToken, type HumanRef } from './HumanBox';
 import { ErrorBox, Field, Text, useAsync } from './ui';
-import { animateLogoMarks, logoMark } from '../lib/logo-mark';
+import { logoMark } from '../lib/logo-mark';
 
 /** A runway at night, seen from the approach: its lights come on once, from near to far. */
 function Runway() {
@@ -28,12 +28,11 @@ function Runway() {
 
 /** The frame of every screen before the admin itself. */
 export function Door({ children }: { children: ComponentChildren }) {
-  useEffect(() => animateLogoMarks(), []);
   return (
     <div class="login lg:grid-cols-[minmax(0,1fr)_minmax(32rem,46%)]">
       <div class="flex flex-col items-center justify-end gap-5 px-6 pt-8 lg:justify-center lg:gap-8 lg:pt-0">
         <span class="w-24 lg:w-72" dangerouslySetInnerHTML={{ __html: logoMark('gold') }} />
-        <img class="h-auto w-44 lg:w-80" src="/brand/wordmark-gold-tag.webp" width="480" height="123" alt="GraceLink Travel & Tourism" />
+        <img class="h-auto w-44 lg:w-80" src="/brand/wordmark-gold-tag.webp" width="480" height="123" alt="TryPora" />
         <div class="hidden w-full max-w-150 lg:block"><Runway /></div>
       </div>
       <main class="grid content-start justify-items-center p-4 pt-7 lg:m-2.5 lg:content-center lg:rounded-xl lg:bg-bg lg:p-8">{children}</main>
@@ -80,7 +79,7 @@ export default function Login({ onLogin }: { onLogin: (u: User, t: TwoStep) => v
       <form class="card" onSubmit={submit}>
         <h1>{step ? 'Enter your code' : needsSetup ? 'Create the super admin' : 'Sign in'}</h1>
         {step && (<>
-          <p class="muted">{step === 'app' ? 'Open the authenticator app on your phone and enter the 6 digits for “GraceLink Admin”.' : 'Enter one of the recovery codes you saved. Each works once.'}</p>
+          <p class="muted">{step === 'app' ? 'Open the authenticator app on your phone and enter the 6 digits for “TryPora Admin”.' : 'Enter one of the recovery codes you saved. Each works once.'}</p>
           <CodeField key={step} value={code} onInput={setCode} recovery={step === 'recovery'} focus />
           <ErrorBox error={a.error} />
           <button class="b primary" disabled={a.busy || code.replace(/[\s-]/g, '').length < (step === 'app' ? 6 : 10)}>{a.busy ? 'Signing in…' : 'Sign in'}</button>

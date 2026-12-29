@@ -1,5 +1,5 @@
 /**
- * What flies in the home page's sky behind the search box, one at a time (sky-turns.ts): an airliner with GraceLink's logo
+ * What flies in the home page's sky behind the search box, one at a time (sky-turns.ts): an airliner with TryPora's logo
  * (white with the blue logo in the light theme, navy with the golden one in the dark theme), sometimes a high flight that
  * draws its vapour trail behind the clouds instead; and in between a flock of gulls. Each takes the light of the sky it flies
  * through: daylight, an orange evening, or at night the Moon, lit cabin windows and softly blinking lamps.
@@ -132,7 +132,7 @@ export async function createSkyLife(gl: WebGL2RenderingContext): Promise<SkyLife
     painting = true;
     try {
       const load = async (name: string) => { const i = new Image(); i.src = `/brand/${name}.webp`; try { await i.decode(); return i; } catch { return null; } };
-      const [word, land, craft] = await Promise.all([load(`wordmark-${tone}-tag`), load(dark ? 'earth-gold' : 'earth-white'), load(`plane-${tone}`)]);
+      const [word, land, craft] = await Promise.all([load(`wordmark-${tone}-tag`), null, load('trypora-mark')]);
       await rest();
       const livery = paintLivery(touch ? 1024 : 2048, dark, { word, land, plane: craft } satisfies LogoArt);
       for (const [unit, img, format] of [[5, livery.paint, gl.SRGB8_ALPHA8], [6, livery.glow, gl.RGBA8]] as const) {

@@ -23,7 +23,7 @@ afterAll(async () => { await r2.close(); rmSync(dir, { recursive: true, force: t
 beforeEach(() => { r2.files.clear(); r2.asked.length = 0; Object.assign(r2.mode, { fail: 0, corrupt: false, readOnly: false, locked: new Set() }); });
 
 const recovery = newRecoveryKey(), keys = lockKeysOf(recovery);
-const job = (o: Partial<Job> = {}): Job => ({ file, tmp: join(dir, 'tmp'), place: r2.place, keys, encryptionKey: ENCRYPTION_KEY, site: 'https://gracelinktravel.com', keepDays: 30, ...o });
+const job = (o: Partial<Job> = {}): Job => ({ file, tmp: join(dir, 'tmp'), place: r2.place, keys, encryptionKey: ENCRYPTION_KEY, site: 'https://trypora.example.invalid', keepDays: 30, ...o });
 async function* pieces(b: Uint8Array, n: number) { for (let i = 0; i < b.length; i += n) yield b.subarray(i, i + n); }
 const CONTENTS = { at: '2026-12-27T02:00:00.000Z', site: 'https://a.example', encryptionKey: ENCRYPTION_KEY, counts: {} };
 const shaOf = async (b: Uint8Array) => Buffer.from(await crypto.subtle.digest('SHA-256', b as BufferSource)).toString('hex');
@@ -57,7 +57,7 @@ describe('the locked file', () => {
     const b = await sealed('c'), end = b.indexOf('\n', 20) + 1;
     for (const at of [0, 5, 25, end - 3, end, end + 40, b.length - 17, b.length - 1]) {
       const x = Buffer.from(b); x[at] ^= 4;
-      await expect(open(pieces(x, 4096), withRecoveryKey(recovery)), `byte ${at}`).rejects.toThrow(/damaged|not a GraceLink backup|opens with the recovery key/);
+      await expect(open(pieces(x, 4096), withRecoveryKey(recovery)), `byte ${at}`).rejects.toThrow(/damaged|not a TryPora backup|opens with the recovery key/);
     }
     for (const x of [b.subarray(0, -1), b.subarray(0, end + 3), b.subarray(0, 10), Buffer.concat([b, Buffer.from('x')]), Buffer.alloc(0)]) await expect(open(pieces(x, 4096), withRecoveryKey(recovery))).rejects.toThrow('damaged');
   });
@@ -87,7 +87,7 @@ describe('the requests to R2', () => {
 
   it('only ever calls an address of Cloudflare R2', () => {
     const base = `https://${R2.account}`;
-    expect(readAddress(`${base}.r2.cloudflarestorage.com`)).toMatchObject({ bucket: 'gracelink-backups' });
+    expect(readAddress(`${base}.r2.cloudflarestorage.com`)).toMatchObject({ bucket: 'trypora-backups' });
     expect(readAddress(` ${base}.eu.r2.cloudflarestorage.com/my-bucket/ `)).toEqual({ address: `${base}.eu.r2.cloudflarestorage.com/my-bucket`, base: `${base}.eu.r2.cloudflarestorage.com`, bucket: 'my-bucket' });
     for (const bad of ['', 'http://' + R2.account + '.r2.cloudflarestorage.com', `${base}.r2.cloudflarestorage.com.evil.example`, `${base}.r2.cloudflarestorage.com@evil.example`, `${base}.r2.cloudflarestorage.com:8443`, `${base}.r2.cloudflarestorage.com/a/../b`, `${base}.r2.cloudflarestorage.com/a?x=1`, 'https://evil.example/' + R2.account + '.r2.cloudflarestorage.com', 'https://pub-123.r2.dev', 'https://169.254.169.254/']) expect(readAddress(bad), bad).toBeNull();
   });
@@ -98,11 +98,11 @@ describe('one backup', () => {
     await db.run("INSERT INTO settings(key,value,updated_at) VALUES('only_in_the_wal','\"yes\"',1)");
     const r = await makeBackup(job());
     expect(r).toMatchObject({ copies: 1, removed: 0, counts: { bookings: 0, users: 0 } });
-    expect(r.key).toMatch(new RegExp(`^backups/gracelink-\\d{8}-\\d{6}-${keyName(keys.publicKey)}\\.glbackup$`));
+    expect(r.key).toMatch(new RegExp(`^backups/trypora-\\d{8}-\\d{6}-${keyName(keys.publicKey)}\\.glbackup$`));
     expect(readdirSync(dir)).not.toContain('tmp');
     const out = join(dir, 'restored.sqlite');
     const c = await open(pieces(r2.files.get(r.key)!, 10_000), withRecoveryKey(recovery), out);
-    expect(c).toMatchObject({ encryptionKey: ENCRYPTION_KEY, site: 'https://gracelinktravel.com' });
+    expect(c).toMatchObject({ encryptionKey: ENCRYPTION_KEY, site: 'https://trypora.example.invalid' });
     expect(inspect(out)).toEqual(r.counts);
     const again = new NodeDb(out);
     expect(await again.first("SELECT value FROM settings WHERE key='only_in_the_wal'")).toEqual({ value: '"yes"' });
@@ -181,7 +181,7 @@ describe('when a copy is due', () => {
 
 describe('in the admin panel', () => {
   const PASSWORD = 'correct horse battery staple', mails: any[] = [], pending: Promise<unknown>[] = [];
-  const env = { ENCRYPTION_KEY, SETUP_TOKEN: 'setup-xyz', IP_HASH_SALT: 's', ENVIRONMENT: 'production', PUBLIC_SITE_URL: 'https://gracelinktravel.com', OPS_EMAIL: 'team@example.com', EMAIL_FROM: 'bookings@example.com', EMAIL: { send: async (m: any) => { mails.push(m); } } } as unknown as Env;
+  const env = { ENCRYPTION_KEY, SETUP_TOKEN: 'setup-xyz', IP_HASH_SALT: 's', ENVIRONMENT: 'production', PUBLIC_SITE_URL: 'https://trypora.example.invalid', OPS_EMAIL: 'team@example.com', EMAIL_FROM: 'bookings@example.com', EMAIL: { send: async (m: any) => { mails.push(m); } } } as unknown as Env;
   let ctx: AppContext, app: ReturnType<typeof createApp>, ip = 1;
   type Who = { cookie: string; csrf: string };
   let owner: Who, manager: Who;
@@ -194,16 +194,16 @@ describe('in the admin panel', () => {
   }
   const login = async (email: string, password: string): Promise<Who> => { const r = await call('POST', '/api/admin/login', { email, password }, null); return { cookie: (r.headers.get('set-cookie') || '').split(';')[0], csrf: r.json.csrfToken }; };
   const b = (method: string, path: string, body?: unknown, who = owner) => call(method, `/api/admin/backups/${path}`, body, who);
-  const connection = { address: `${R2_ADDRESS}/gracelink-backups`, id: R2.id, secret: R2.secret };
+  const connection = { address: `${R2_ADDRESS}/trypora-backups`, id: R2.id, secret: R2.secret };
   let key = '';
 
   beforeAll(async () => {
-    ctx = { db, cache: new MemoryCache(), env, defer: (p) => { pending.push(p); }, isDev: false, backups: backupEngine({ file, dataDir: dir, encryptionKey: ENCRYPTION_KEY, site: 'https://gracelinktravel.com', guard: false, devBase: r2.base }) };
+    ctx = { db, cache: new MemoryCache(), env, defer: (p) => { pending.push(p); }, isDev: false, backups: backupEngine({ file, dataDir: dir, encryptionKey: ENCRYPTION_KEY, site: 'https://trypora.example.invalid', guard: false, devBase: r2.base }) };
     app = createApp(() => ctx);
-    await call('POST', '/api/admin/setup', { setupToken: 'setup-xyz', email: 'owner@gracelink.example', password: PASSWORD }, null);
-    owner = await login('owner@gracelink.example', PASSWORD);
-    await call('POST', '/api/admin/users', { email: 'manager@gracelink.example', role: 'manager', password: 'manager password 123' });
-    manager = await login('manager@gracelink.example', 'manager password 123');
+    await call('POST', '/api/admin/setup', { setupToken: 'setup-xyz', email: 'owner@trypora.example', password: PASSWORD }, null);
+    owner = await login('owner@trypora.example', PASSWORD);
+    await call('POST', '/api/admin/users', { email: 'manager@trypora.example', role: 'manager', password: 'manager password 123' });
+    manager = await login('manager@trypora.example', 'manager password 123');
   });
 
   it('is for super admins only', async () => {
@@ -233,10 +233,10 @@ describe('in the admin panel', () => {
     expect(mails).toHaveLength(0);
 
     const r = await b('PUT', 'connection', connection); // proven a moment ago, so not asked again
-    expect(r.json).toMatchObject({ connection: { bucket: 'gracelink-backups', address: connection.address } });
+    expect(r.json).toMatchObject({ connection: { bucket: 'trypora-backups', address: connection.address } });
     expect(r.text).not.toContain(R2.secret); expect(r.text).not.toContain(R2.id);
     expect([...r2.files.keys()]).toEqual([]); // the test file is gone again
-    expect(mails.at(-1)).toMatchObject({ to: 'team@example.com' }); expect(mails.at(-1).text).toContain('owner@gracelink.example connected the backups');
+    expect(mails.at(-1)).toMatchObject({ to: 'team@example.com' }); expect(mails.at(-1).text).toContain('owner@trypora.example connected the backups');
     for (const t of ['settings', 'app_secrets', 'audit_log']) expect(JSON.stringify(await db.all(`SELECT * FROM ${t}`)), t).not.toContain(R2.secret);
   });
 
@@ -296,7 +296,7 @@ describe('in the admin panel', () => {
   }, 30_000);
 
   it('asks for the password again after ten minutes and in every other session', async () => {
-    const other = await login('owner@gracelink.example', PASSWORD);
+    const other = await login('owner@trypora.example', PASSWORD);
     expect((await b('GET', 'state', undefined, other)).json.proven).toBe(false);
     expect((await b('POST', 'key', {}, other)).json.error).toBe('The password is wrong');
     expect((await b('PUT', 'connection', connection, other)).json.error).toBe('The password is wrong');

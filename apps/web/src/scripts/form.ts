@@ -6,7 +6,7 @@
  * Every box has an id, and valueOf(id) reads it: the value of an input or select, the chosen one of a group, or, for a
  * date, the hidden input (YYYY-MM-DD) that follows its day, month and year.
  */
-import { PHONE } from '@gracelink/core/passenger';
+import { PHONE } from '@trypora/core/passenger';
 import { dialOf, homeCountry, latinDigits, PHONE_PLANS, readPhone, type Phone } from '../lib/phone';
 import { esc, locale, t } from './common';
 

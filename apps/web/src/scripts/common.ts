@@ -20,7 +20,7 @@ export function getCurrency(): string {
     const c = localStorage.getItem('gl_currency');
     if (c && ['GBP', 'USD', 'EUR', 'SAR'].includes(c)) return c;
   } catch { /* private mode */ }
-  // GraceLink operates from the UK: pounds by default; Arabic visitors start in riyals, US English in dollars
+  // TryPora operates from the UK: pounds by default; Arabic visitors start in riyals, US English in dollars
   return document.documentElement.lang === 'ar' ? 'SAR' : /-US$/.test(navigator.language || '') ? 'USD' : 'GBP';
 }
 export function setCurrency(c: string) {

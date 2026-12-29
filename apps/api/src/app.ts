@@ -15,7 +15,7 @@ import { bookingHousekeeping, retryMail } from './booking';
 import { syncCrm } from './crm';
 import { systemStatus } from './system';
 import { pruneVisits } from './visitor';
-import { VisaSetupSchema } from '@gracelink/core';
+import { VisaSetupSchema } from '@trypora/core';
 import { MAX_PICTURE_BYTES } from './passports';
 import { BuiltinDuffelSchema, BuiltinDuffelStaysSchema, BuiltinLiteApiFlightsSchema, BuiltinLiteApiHotelsSchema, BuiltinViatorSchema, createConnector, getContent, getSettings, listConnectors, now } from './repo';
 

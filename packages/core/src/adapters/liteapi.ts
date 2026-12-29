@@ -1,10 +1,10 @@
 /**
  * LiteAPI (by Nuitee, "Nuitee Connect") as a booking supplier: live flights and hotels that
- * GraceLink sells itself. Two ways to pay:
- * - the traveller pays GraceLink by card; LiteAPI then charges GraceLink's own LiteAPI account (the
+ * TryPora sells itself. Two ways to pay:
+ * - the traveller pays TryPora by card; LiteAPI then charges TryPora's own LiteAPI account (the
  *   card saved there, or a credit line);
- * - the traveller pays LiteAPI on GraceLink's checkout (their Payment SDK keys), and LiteAPI pays
- *   GraceLink a commission. No Stripe account of GraceLink's own is needed for this one.
+ * - the traveller pays LiteAPI on TryPora's checkout (their Payment SDK keys), and LiteAPI pays
+ *   TryPora a commission. No Stripe account of TryPora's own is needed for this one.
  *
  * Endpoints and fields follow the public documentation, https://docs.nuitee.com
  *   Hotels   search   POST {api}/hotels/rates            re-price  POST {book}/rates/prebook
@@ -15,9 +15,9 @@
  *            read     GET  {api}/flights/bookings/{id}   cancel    GET + POST …/{id}/cancellations
  * with {api} = https://api.liteapi.travel/v3.0 and {book} = https://book.liteapi.travel/v3.0.
  *
- * When the traveller pays GraceLink, prices are requested with a 0% LiteAPI margin (net rates) and
- * GraceLink's own pricing rules add the markup. When the traveller pays LiteAPI, the margin sent with
- * the search is GraceLink's commission and the price is final. Test mode: a key starting "sand_" or "sandbox_" uses the sandbox, where nothing is booked or charged.
+ * When the traveller pays TryPora, prices are requested with a 0% LiteAPI margin (net rates) and
+ * TryPora's own pricing rules add the markup. When the traveller pays LiteAPI, the margin sent with
+ * the search is TryPora's commission and the price is final. Test mode: a key starting "sand_" or "sandbox_" uses the sandbox, where nothing is booked or charged.
  * Personal data is sent only when booking and never logged.
  *
  * Search results are shown as they come in: LiteAPI sends them as an event stream (flights with
@@ -51,9 +51,9 @@ interface CommonConfig {
   paymentMethod: LiteApiPayment;
   /** LiteAPI's Stripe publishable key (dashboard → API keys → Payment SDK keys). Public by design; for TRANSACTION_ID only. */
   publishableKey: string;
-  /** TRANSACTION_ID only: GraceLink's commission in percent; null = the margin set in the LiteAPI dashboard */
+  /** TRANSACTION_ID only: TryPora's commission in percent; null = the margin set in the LiteAPI dashboard */
   marginPercent: number | null;
-  /** used when the traveller's display currency cannot be charged by card on GraceLink */
+  /** used when the traveller's display currency cannot be charged by card on TryPora */
   fallbackCurrency: string;
   timeoutMs: number;
   cacheSeconds: number;
@@ -89,14 +89,14 @@ export interface LiteApiHotelsConfig extends CommonConfig {
 }
 
 export const LITEAPI_FLIGHTS_DEFAULTS: LiteApiFlightsConfig = {
-  name: 'LiteAPI flights', sellerName: 'GraceLink Travel', paymentMethod: 'ACC_CREDIT_CARD', publishableKey: '', marginPercent: null, fallbackCurrency: 'GBP',
+  name: 'LiteAPI flights', sellerName: 'TryPora', paymentMethod: 'ACC_CREDIT_CARD', publishableKey: '', marginPercent: null, fallbackCurrency: 'GBP',
   maxStops: 2, offerLimit: 60, pointOfSale: 'GB', childAge: 7, infantAge: 1, prebookMode: 'auto',
   timeoutMs: 25000, // live searches have been seen to take from 1.5 to over 11 seconds
   cacheSeconds: 300, priority: 68, rateLimit: { requests: 300, perSeconds: 60 },
 };
 
 export const LITEAPI_HOTELS_DEFAULTS: LiteApiHotelsConfig = {
-  name: 'LiteAPI hotels', sellerName: 'GraceLink Travel', paymentMethod: 'ACC_CREDIT_CARD', publishableKey: '', marginPercent: null, fallbackCurrency: 'GBP',
+  name: 'LiteAPI hotels', sellerName: 'TryPora', paymentMethod: 'ACC_CREDIT_CARD', publishableKey: '', marginPercent: null, fallbackCurrency: 'GBP',
   hotelLimit: 100, supplierTimeoutSec: 6, guestNationality: 'GB', respectSuggestedPrice: true,
   timeoutMs: 11000, cacheSeconds: 300, priority: 68, rateLimit: { requests: 300, perSeconds: 60 },
 };
@@ -109,7 +109,7 @@ const BOOKING_ID = /^[A-Za-z0-9_-]{1,80}$/;
 const HOTEL_ID = /^[A-Za-z0-9_-]{1,40}$/;
 const TRANSACTION_ID = /^[A-Za-z0-9_-]{4,200}$/;
 export const LITEAPI_PUBLISHABLE_KEY = /^pk_(test|live)_[A-Za-z0-9]{10,300}$/;
-/** currencies GraceLink can charge by card (Admin → Selling narrows this further) */
+/** currencies TryPora can charge by card (Admin → Selling narrows this further) */
 const CARD_CURRENCIES = new Set(['GBP', 'USD', 'EUR', 'SAR']);
 const iata = (s?: string) => (s && /^[A-Z]{3}$/.test(s) ? s : undefined);
 const cur = (s: unknown) => { const c = String(s ?? '').toUpperCase(); return /^[A-Z]{3}$/.test(c) ? c : ''; };
@@ -134,7 +134,7 @@ export function plainText(html: unknown, max = 500): string {
 
 const CC1 = /^(1|7)/;
 const CC2 = /^(20|27|3[0-469]|4[013-9]|5[1-8]|6[0-6]|8[1246]|9[0-58])/;
-/** "+447350490078" → country calling code and national number, as LiteAPI wants them. */
+/** "+447700900011" → country calling code and national number, as LiteAPI wants them. */
 export function splitPhone(e164: string): { code: string; number: string } {
   const d = e164.replace(/\D/g, '');
   const n = CC1.test(d) ? 1 : CC2.test(d) ? 2 : 3;
@@ -187,16 +187,16 @@ abstract class LiteApiBase {
     this.rateLimit = common.rateLimit;
   }
 
-  allowedRedirectHosts(): string[] { return []; } // booked on GraceLink's own checkout, never redirected
+  allowedRedirectHosts(): string[] { return []; } // booked on TryPora's own checkout, never redirected
 
   async buildDeepLink(_offer: NormalizedOffer, _click: ClickContext, _ctx: AdapterContext): Promise<string> {
-    throw new HttpError('LiteAPI offers are booked on GraceLink checkout, not by redirect');
+    throw new HttpError('LiteAPI offers are booked on TryPora checkout, not by redirect');
   }
 
   isSandbox(ctx: AdapterContext) { return this.sandbox(ctx); }
   protected sandbox(ctx: AdapterContext): boolean { return /^sand(box)?_/.test(ctx.secrets.api_key || ''); }
 
-  /** The traveller pays LiteAPI, not GraceLink. */
+  /** The traveller pays LiteAPI, not TryPora. */
   get hosted(): boolean { return this.common.paymentMethod === 'TRANSACTION_ID'; }
 
   /** Credit-line bookings are always real, so test keys use the (simulated) saved card instead. */
@@ -220,7 +220,7 @@ abstract class LiteApiBase {
   /** `payment` of a booking call. */
   protected paymentBody(input: SupplierOrderInput, ctx: AdapterContext) {
     if (!input.paid) {
-      // a booking meant to be paid by the traveller must never fall back to charging GraceLink
+      // a booking meant to be paid by the traveller must never fall back to charging TryPora
       if (this.hosted) throw new SupplierRefusedError('The customer has not paid for this booking', 'not_paid');
       return { method: this.payment(ctx) };
     }
@@ -478,7 +478,7 @@ export class LiteApiFlightsAdapter extends LiteApiBase implements ProviderAdapte
     return { offers, warnings };
   }
 
-  /** A journey with one fare as a directly bookable offer (price = what LiteAPI charges GraceLink). */
+  /** A journey with one fare as a directly bookable offer (price = what LiteAPI charges TryPora). */
   private toOffer(j: any, id: string, sandbox: boolean): NormalizedOffer | null {
     const price = j.pricing?.display;
     const currency = cur(price?.currency);
@@ -684,7 +684,7 @@ export class LiteApiFlightsAdapter extends LiteApiBase implements ProviderAdapte
   }
 }
 
-/** Refunds to the card or credit line GraceLink paid with go back to the supplier account in the books. */
+/** Refunds to the card or credit line TryPora paid with go back to the supplier account in the books. */
 function refundTo(destination: unknown): string {
   const d = String(destination ?? '');
   return d === 'original_payment' || d === 'agency_deposit' || d === 'account' ? 'account' : d || 'unknown';
@@ -709,7 +709,7 @@ function policiesOf(perRoom: any[], currency: string): Policy[] {
   return times.map((at) => ({ at, minor: rooms.reduce((sum, r) => sum + (r.filter((x) => x.at <= at).pop()?.minor ?? 0), 0) }));
 }
 
-/** Cancellation terms for the traveller, as shares of the price (GraceLink's own cost is never shown). */
+/** Cancellation terms for the traveller, as shares of the price (TryPora's own cost is never shown). */
 export function cancellationText(policies: Policy[], nonRefundable: boolean, totalMinor: number, at = Date.now()): string[] {
   if (!policies.length) return [nonRefundable ? 'Non-refundable: no money back if you cancel' : 'Refundable: contact us for the cancellation deadline'];
   const pct = (m: number) => Math.min(100, Math.round((m / Math.max(1, totalMinor)) * 100));
@@ -927,7 +927,7 @@ export class LiteApiHotelsAdapter extends LiteApiBase implements ProviderAdapter
       guests: guests.map((g) => ({ occupancyNumber: Number(g.supplier_passenger_id), ...person(g) })),
       payment,
     };
-    /** No clear answer: look for the booking by GraceLink's reference before calling it unknown. */
+    /** No clear answer: look for the booking by TryPora's reference before calling it unknown. */
     const settle = async (why: string): Promise<SupplierOrder> => {
       let found: SupplierOrder | null = null;
       try { found = await this.findOrder(input.reference, ctx); } catch { /* still unknown */ }

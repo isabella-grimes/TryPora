@@ -9,7 +9,7 @@ import * as z from 'zod';
 import {
   fromMinor, TEAM_PAYMENTS, type TeamPayment, isPrivateAnswer, journalCsv, profitAndLoss, renderInvoiceHtml, SellSetupSchema, SUPPLIER_CATALOG, toMinor, trialBalance, vatReport,
   type Account, type JournalEntry, type LedgerLine,
-} from '@gracelink/core';
+} from '@trypora/core';
 import { report } from './monitor';
 import type { AppContext } from './platform';
 import { deleteAppSecret, setAppSecret } from './app-secrets';
@@ -303,7 +303,7 @@ salesRoutes.get('/bookings/:id/pdf', async (c) => {
   if (!b) return c.json({ error: 'Not found' }, 404);
   if (!hasConfirmation(b)) return c.json({ error: 'There is a confirmation once the booking is confirmed' }, 409);
   const lang = c.req.query('lang') === 'ar' ? 'ar' : 'en';
-  return sendPdf(c, await (await pdfDocs()).bookingPdf(await publicBooking(app, b), (await getSellSetup(app.db)).company, lang), `GraceLink-booking-${b.ref}${lang === 'ar' ? '-ar' : ''}`);
+  return sendPdf(c, await (await pdfDocs()).bookingPdf(await publicBooking(app, b), (await getSellSetup(app.db)).company, lang), `TryPora-booking-${b.ref}${lang === 'ar' ? '-ar' : ''}`);
 });
 
 // ---------------- invoices ----------------
@@ -323,10 +323,10 @@ salesRoutes.get('/invoices', async (c) => {
     const esc = (v: unknown) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
     const csv = ['Number,Type,Issued,Customer,Email,Booking,Currency,Total,VAT,Status', ...rows.map((x: any) => [x.number, x.kind, x.issued_on, x.customer_name, x.customer_email, x.booking_ref, x.currency, fromMinor(x.total_minor, x.currency), fromMinor(x.vat_minor, x.currency), x.voided_at ? 'void' : ''].map(esc).join(','))].join('\r\n') + '\r\n';
     c.header('content-type', 'text/csv; charset=utf-8');
-    c.header('content-disposition', `attachment; filename="gracelink-invoices-${r.from}-to-${r.to}.csv"`);
+    c.header('content-disposition', `attachment; filename="trypora-invoices-${r.from}-to-${r.to}.csv"`);
     return c.body(csv);
   }
-  if (c.req.query('format') === 'pdf') return sendPdf(c, await (await pdfDocs()).invoiceListPdf(rows as unknown as InvoiceRow[], r, (await getSellSetup(app.db)).company, INVOICE_LIMIT), `gracelink-invoices-${r.from}-to-${r.to}`);
+  if (c.req.query('format') === 'pdf') return sendPdf(c, await (await pdfDocs()).invoiceListPdf(rows as unknown as InvoiceRow[], r, (await getSellSetup(app.db)).company, INVOICE_LIMIT), `trypora-invoices-${r.from}-to-${r.to}`);
   return c.json({ invoices: rows, range: { from: r.from, to: r.to } });
 });
 
@@ -390,10 +390,10 @@ salesRoutes.get('/accounting/journal', async (c) => {
   ...[reportMode(c), r.from, r.to, ...(account && /^\d{4}$/.test(account) ? [account] : [])]);
   if (c.req.query('format') === 'csv') {
     c.header('content-type', 'text/csv; charset=utf-8');
-    c.header('content-disposition', `attachment; filename="gracelink-journal-${r.from}-to-${r.to}.csv"`);
+    c.header('content-disposition', `attachment; filename="trypora-journal-${r.from}-to-${r.to}.csv"`);
     return c.body(journalCsv(rows.map((x) => ({ entry_id: x.entry_id, date: x.date, kind: x.kind, memo: x.line_memo ? `${x.memo} – ${x.line_memo}` : x.memo, account: x.account, account_name: x.account_name, debit: x.debit, credit: x.credit, currency: x.currency, reference: x.booking_ref || '' })), fromMinor));
   }
-  if (c.req.query('format') === 'pdf') return sendPdf(c, await (await pdfDocs()).journalPdf(rows.map((x) => ({ ...x, memo: x.line_memo ? `${x.memo} – ${x.line_memo}` : x.memo })), r, (await getSellSetup(app.db)).company, JOURNAL_LIMIT), `gracelink-journal-${r.from}-to-${r.to}`);
+  if (c.req.query('format') === 'pdf') return sendPdf(c, await (await pdfDocs()).journalPdf(rows.map((x) => ({ ...x, memo: x.line_memo ? `${x.memo} – ${x.line_memo}` : x.memo })), r, (await getSellSetup(app.db)).company, JOURNAL_LIMIT), `trypora-journal-${r.from}-to-${r.to}`);
   const entries = new Map<string, any>();
   for (const x of rows) {
     const e = entries.get(x.entry_id) ?? { id: x.entry_id, date: x.date, kind: x.kind, memo: x.memo, booking_id: x.booking_id, booking_ref: x.booking_ref, reverses: x.reverses, created_by: x.created_by, lines: [] };
@@ -456,7 +456,7 @@ salesRoutes.get('/accounting/reports', async (c) => {
   const period = await ledger(app, reportMode(c), r.from, r.to);
   const toDate = await ledger(app, reportMode(c), '0000-01-01', r.to); // balance sheet accounts: everything up to the end date
   const report = { range: { from: r.from, to: r.to }, accounts: accs, profitAndLoss: profitAndLoss(period, accs), trialBalance: trialBalance(toDate), vat: vatReport(period) };
-  if (c.req.query('format') === 'pdf') return sendPdf(c, await (await pdfDocs()).accountingPdf(report, (await getSellSetup(app.db)).company), `gracelink-accounts-${r.from}-to-${r.to}`);
+  if (c.req.query('format') === 'pdf') return sendPdf(c, await (await pdfDocs()).accountingPdf(report, (await getSellSetup(app.db)).company), `trypora-accounts-${r.from}-to-${r.to}`);
   return c.json(report);
 });
 
@@ -487,7 +487,7 @@ salesRoutes.get('/sales/summary', async (c) => {
   const summary = { range: { from: r.from, to: r.to }, totals, statuses, daily, routes, airlines, hotels, suppliers, refunds, checkouts: started?.n ?? 0, conversion: started?.n ? confirmed / started.n : null };
   if (c.req.query('format') === 'pdf') {
     const named = (suppliers as { supplier: string }[]).map((x) => ({ ...x, supplier: SUPPLIER_CATALOG.find((s) => s.id === x.supplier)?.name ?? x.supplier }));
-    return sendPdf(c, await (await pdfDocs()).salesPdf({ ...summary, suppliers: named } as unknown as SalesSummary, (await getSellSetup(app.db)).company), `gracelink-sales-${r.from}-to-${r.to}`);
+    return sendPdf(c, await (await pdfDocs()).salesPdf({ ...summary, suppliers: named } as unknown as SalesSummary, (await getSellSetup(app.db)).company), `trypora-sales-${r.from}-to-${r.to}`);
   }
   return c.json({ ...summary, alerts: await moneyAlerts(app, reportMode(c)) });
 });
