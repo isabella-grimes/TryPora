@@ -30,7 +30,6 @@ body.home .site-footer.shore{--foot-ink:#f7fafc;color:#c5cce0;margin:0;padding-b
 body.home .site-footer.shore .legal{font-size:.82rem;padding-inline:0}
 body.home .site-footer.shore .footer-logo.on-light{display:none}
 body.home .site-footer.shore .footer-logo.on-dark{display:inline-flex}
-body.home #tp-settings{background:none;color:#c5cce0;border:none;text-decoration:underline;cursor:pointer;padding:0;}
 /* The horizontally scrollable service tabs must never set the width of the stage. */
 body.home .festival{isolation:isolate;position:relative;display:grid;grid-template-columns:minmax(0,1fr);min-height:calc(100svh - 2.7rem);color:#fff}
 .festival-backdrop {position:absolute;inset:0;overflow:hidden;z-index:-1;background:#0c1433}

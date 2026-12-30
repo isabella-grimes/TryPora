@@ -1,4 +1,3 @@
-import { track } from './analytics';
 /** Search form: category tabs, visa and general services, autocomplete combobox, travellers popover, multi-city legs, validation. */
 import { exactCountry, findCountries } from '@trypora/core/countries';
 import { addDays, esc, getJson, isoDate, locale, localeHref, t } from './common';
@@ -313,7 +312,6 @@ export function initSearchForm() {
       }
       else if (cat === 'tours') out.set('guests', `${$<HTMLSelectElement>('select[name="pax"]').value}:1`);
     }
-    track('search_submitted', cat);
     const href = form.getAttribute('action') + '?' + out.toString();
     // on the home page the camera takes off while all partners are asked, and then the results open (takeoff.ts)
     if (!form.dispatchEvent(new CustomEvent('gl:search', { cancelable: true, detail: { params: out, href, places } }))) return;

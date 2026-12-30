@@ -1,4 +1,3 @@
-import { track } from './analytics';
 /** The customer's booking page: status (updates while the ticket is issued), tickets, and the confirmation and invoice as PDF. */
 import type { SearchResponse } from '@trypora/core/schema';
 import { api, esc, t, WA_ICON } from './common';
@@ -34,9 +33,7 @@ export function initBooking() {
   let polls = 0;
   let timer: number | undefined;
 
-  let observed=false;
   const render = (b: PublicBooking) => {
-    if(!observed&&b.status==='confirmed'){track('booking_confirmed_viewed',b.category);observed=true}
     const pending = PENDING.has(b.status), open = b.status === 'requested';
     const tone = b.status === 'confirmed' ? 'ok' : b.status === 'failed' || b.status === 'expired' ? 'err' : 'warn';
     const c = b.category;

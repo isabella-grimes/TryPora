@@ -15,7 +15,7 @@ The launch lock is set to `TRYPORA_COMMERCE=closed`. Customer checkout and enabl
 
 ### Managed deployment
 
-Use Node 24 and `npm ci`. Optional visitor analytics settings belong in `apps/web/.env.local` using the public variable names in `apps/web/.env.example`. Use only the TryPora project token and its HTTPS ingestion origin. Run `npm run typecheck`, `npm test`, `npm run test:release` and `npm run test:managed`. The last command builds the managed site, verifies the schema, and tests the finished Worker against a fresh in-memory database without contacting providers.
+Use Node 24 and `npm ci`. Run `npm run typecheck`, `npm test`, `npm run test:release` and `npm run test:managed`. The last command builds the managed site, verifies the schema, and tests the finished Worker against a fresh in-memory database without contacting providers.
 
 Publish the generated `.trypora/managed/dist` and `.trypora/managed/drizzle` directories on the existing private site with the managed D1 binding `DB`. The Worker expects trusted Sites identity headers and must only be used behind that gateway. The managed baseline includes the first 17 API migrations. Never rewrite a deployed migration. Add new numbered migrations for future upgrades. Keep the encryption key safe across releases or previously saved credentials will become unreadable.
 
@@ -54,10 +54,6 @@ The original search, booking, visa, CRM, accounting, admin, and partner integrat
 Configure isolated environment secrets only if you have separate authorized test credentials. The studio supports read-only test searches with TRYPORA_DUFFEL_TEST_TOKEN (test token only) and TRYPORA_LITEAPI_SANDBOX_KEY (sandbox key only). TRYPORA_AVIATIONSTACK_KEY enables read-only real flight movement lookup where included by that feed. These are optional and the fixtures run without them. Provider booking and Stripe payments remain disabled within the studio. Original OTA integrations are available in source for separately configured testing using npm run sandbox:check. See README.md for backend architecture. Never use production credentials or production storage for sandbox testing.
 
 In the separate Wrangler deployment template, the default project names are trypora-web and trypora-api. The placeholder domain is deliberately non-routable. Set a dedicated real domain and fresh secrets before any production deployment.
-
-
-## Analytics
-PostHog is opt-in on the TryPora preview, private travel site, trypora.com and local development hosts. It is disabled on admin pages and when the public configuration is absent. Page, search and checkout events exclude passenger data, payment details and full URLs. No analytics are sent until enabled in Analytics preferences.
 
 
 ## Homepage route explorer

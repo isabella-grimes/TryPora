@@ -37,7 +37,6 @@
   window.fetch=async(input,init={})=>{
     const url=new URL(typeof input==='string'||input instanceof URL?String(input):input.url,location.origin);
     // Allow local static assets only; do not send any API or external requests.
-    if(url.href==='https://us.i.posthog.com/i/v0/e/' && init.method==='POST' && init.credentials==='omit' && localStorage.getItem('trypora.metrics.v1')==='yes')return fetchAsset(input,init);
     if(url.origin!==location.origin)return denied();
     if(url.pathname.startsWith('/api/studio/')&&document.querySelector('[data-studio-link]'))return fetchAsset(input,init);
     if(!url.pathname.startsWith('/api/'))return (init.method&&init.method!=='GET')?denied():fetchAsset(input,init);

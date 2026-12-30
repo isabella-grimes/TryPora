@@ -1,4 +1,3 @@
-import { track } from '../scripts/analytics';
 import { useState,useEffect,useRef } from 'preact/hooks';
 import { Compass,Bell,Tickets,Gift,BriefcaseBusiness,Download,RefreshCw,ShieldCheck } from 'lucide';
 import { type Plan,type Route,type Snapshot,type Quote,routeKey } from '@trypora/core/studio';
@@ -54,7 +53,7 @@ export function Studio(){
     try{const s=await api<Snapshot>('action',op);accept(s);return s}catch(e){fail(problem(e));throw e}finally{operation.current=false;wait(false)}
   };
   function go(p:Page){setPage(p);history.replaceState(null,'','#'+p)}
-  function choose(r:Route){track('search_submitted','flights');setRoute({...r});go('plan');refresh(n=>n+1)}
+  function choose(r:Route){setRoute({...r});go('plan');refresh(n=>n+1)}
   const start=(asAgent=false)=>{setAgent(asAgent);setQuote(undefined);setSelection(undefined);go('plan')};
   const showQuote=(q:Quote)=>{setQuote(q.id);setSelection(undefined)};
   const close=()=>{setQuote(undefined);setSelection(undefined)};
@@ -82,7 +81,7 @@ export function Studio(){
     </nav>
     {(error||planError)&&<div class="tp-error tp-head" role="alert"><span>{error||planError}</span><button class="tp-outline" onClick={()=>{sync();refresh(n=>n+1)}}><Icon icon={RefreshCw}/>{l('Retry','حاول مجدداً')}</button></div>}
     {!snap?<div class="tp-box" role="status">{error?l('Sandbox unavailable.','بيئة الاختبار غير متاحة.'):l('Opening your workspace…','جارٍ فتح مساحة العمل…')}</div>:
-      page==='plan'?plan?<div class="tp-stack"><Comparison key={routeKey(plan.route)+plan.validUntil} plan={plan} snap={snap} choose={choose} openFare={(fare,agent)=>{setQuote(undefined);setSelection({fare,route:plan.route,agent});track('checkout_started','flights')}} watch={()=>setWatch(true)} agent={agent} setAgent={setAgent}/> </div>:<div class="tp-box" role="status">{l('Checking sample fares…','جارٍ البحث عن الأسعار التجريبية…')}</div>:
+      page==='plan'?plan?<div class="tp-stack"><Comparison key={routeKey(plan.route)+plan.validUntil} plan={plan} snap={snap} choose={choose} openFare={(fare,agent)=>{setQuote(undefined);setSelection({fare,route:plan.route,agent})}} watch={()=>setWatch(true)} agent={agent} setAgent={setAgent}/> </div>:<div class="tp-box" role="status">{l('Checking sample fares…','جارٍ البحث عن الأسعار التجريبية…')}</div>:
       page==='alerts'?<Alerts snap={snap} act={act} choose={choose} watch={()=>plan?setWatch(true):go('plan')} back={()=>go('plan')} busy={busy}/>:
       page==='trips'?<Trips snap={snap} showQuote={showQuote} plan={()=>start()}/>:
       page==='rewards'?<Rewards snap={snap} plan={()=>start()}/>:
