@@ -120,7 +120,8 @@ adminRoutes.post('/setup', async (c) => {
   if (!p.success) return c.json({ error: 'Invalid input', issues: issues(p.error) }, 400);
   if (!timingSafeEqual(p.data.setupToken, app.env.SETUP_TOKEN)) return c.json({ error: 'Invalid setup token' }, 403);
   const id = shortId('u');
-  await app.db.run('INSERT INTO users(id,email,name,password_hash,role,created_at) VALUES(?,?,?,?,?,?)', id, p.data.email.toLowerCase(), p.data.name ?? null, await hashPassword(p.data.password), 'super_admin', now());
+  const created = await app.db.run('INSERT INTO users(id,email,name,password_hash,role,created_at) SELECT ?,?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM users)', id, p.data.email.toLowerCase(), p.data.name ?? null, await hashPassword(p.data.password), 'super_admin', now());
+  if (created.changes !== 1) return c.json({ error: 'Setup already completed' }, 409);
   await audit(app.db, { id, email: p.data.email }, 'setup.super_admin_created', 'user', id, null, await hashIp(ip(c), app.env.IP_HASH_SALT));
   return c.json({ ok: true });
 });

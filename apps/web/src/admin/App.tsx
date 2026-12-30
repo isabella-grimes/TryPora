@@ -27,6 +27,7 @@ const BookingDetail = page(() => import('./Bookings').then((m) => m.BookingDetai
 const Invoices = page(() => import('./Sales').then((m) => m.Invoices));
 const Accounting = page(() => import('./Sales').then((m) => m.Accounting));
 const Selling = page(() => import('./Selling').then((m) => m.Selling));
+const Integrations = page(() => import('./Integrations').then((m) => m.default));
 const Payments = page(() => import('./Selling').then((m) => m.Payments));
 const Suppliers = page(() => import('./Selling').then((m) => m.Suppliers));
 const Email = page(() => import('./Email').then((m) => m.default));
@@ -86,6 +87,7 @@ export default function App() {
     case 'invoices': shown = <Invoices />; break;
     case 'accounting': shown = <Accounting key={(id || '') + qs} tab={id} user={user} query={query} />; break;
     case 'selling': shown = <Selling tab={id} user={user} />; break;
+    case 'integrations': shown = <Integrations user={user} />; break;
     case 'payments': shown = <Payments user={user} />; break;
     case 'suppliers': shown = <Suppliers user={user} />; break;
     case 'email': shown = <Email user={user} />; break;

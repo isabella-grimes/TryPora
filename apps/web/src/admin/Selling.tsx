@@ -98,7 +98,7 @@ export function Selling({ tab, user }: { tab?: string; user: User }) {
   return (
     <div>
       <header class="ph">
-        <div><h1>Selling &amp; pricing</h1><p class="muted">Sell flights, hotels and tours directly on trypora.example.invalid: {request ? 'travellers send their booking to your team, who take the payment and book with the supplier.' : 'travellers pay TryPora by card, and TryPora books and pays the supplier.'} Where the supplier takes the card (LiteAPI if you choose so, Viator always), you earn a commission instead.</p></div>
+        <div><h1>Selling &amp; pricing</h1><p class="muted">Sell flights, hotels and tours directly on TryPora. {request ? 'travellers send their booking to your team, who take the payment and book with the supplier.' : 'travellers pay TryPora by card, and TryPora books and pays the supplier.'} Where the supplier takes the card (LiteAPI if you choose so, Viator always), you earn a commission instead.</p></div>
         <div class="row">{s.enabled ? <Badge tone="ok">Online booking on</Badge> : <Badge>Online booking off</Badge>}{d.stripe.mode === 'test' && <Badge tone="warn">Stripe test mode</Badge>}</div>
       </header>
       <nav class="tabs-a">

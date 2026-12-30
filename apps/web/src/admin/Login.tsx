@@ -22,6 +22,7 @@ export function Door({ children }: { children: ComponentChildren }) {
 
 export default function Login({ onLogin }: { onLogin: (u: User, t: TwoStep) => void }) {
   const [needsSetup, setNeedsSetup] = useState<boolean | null>(null);
+  const [ownerEmail, setOwnerEmail] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [setupToken, setSetupToken] = useState('');
@@ -33,7 +34,10 @@ export default function Login({ onLogin }: { onLogin: (u: User, t: TwoStep) => v
   const human: HumanRef = useRef(null);
   const a = useAsync<void>();
   useEffect(() => { loginSiteKey().then(setSiteKey).catch(() => { /* the server asks for it when it is needed */ }); }, []);
-  useEffect(() => { get('/setup').then((r) => setNeedsSetup(r.needsSetup)).catch(() => setNeedsSetup(false)); }, []);
+  useEffect(() => { get('/setup').then((r) => {
+    if (r.needsSetup && r.verifiedSetupEmail) { setOwnerEmail(r.verifiedSetupEmail); setEmail(r.verifiedSetupEmail); }
+    setNeedsSetup(r.needsSetup);
+  }).catch(() => setNeedsSetup(false)); }, []);
   const submit = (e: Event) => {
     e.preventDefault();
     a.run(async () => {
@@ -69,9 +73,10 @@ export default function Login({ onLogin }: { onLogin: (u: User, t: TwoStep) => v
           </div>
         </>)}
         {!step && (<>
-        {needsSetup && <p class="muted">First run. Enter the setup token: on your own server it was printed at the end of the install, and is <code>SETUP_TOKEN</code> in <code>deploy/server/.env</code> (show it with <code>sudo grep SETUP_TOKEN deploy/server/.env</code>). On Cloudflare it is the <code>SETUP_TOKEN</code> secret you set.</p>}
-        {needsSetup && <Field label="Setup token"><Text type="password" value={setupToken} onInput={setSetupToken} /></Field>}
-        <Field label="Email"><Text type="email" value={email} onInput={setEmail} autocomplete="username" /></Field>
+        {needsSetup && ownerEmail && <p class="muted">Your site owner email is verified. Choose a unique admin password, then pair an authenticator app. Store the recovery codes securely.</p>}
+        {needsSetup && !ownerEmail && <p class="muted">First run. Enter the setup token: on your own server it was printed at the end of the install, and is <code>SETUP_TOKEN</code> in <code>deploy/server/.env</code> (show it with <code>sudo grep SETUP_TOKEN deploy/server/.env</code>). On Cloudflare it is the <code>SETUP_TOKEN</code> secret you set.</p>}
+        {needsSetup && !ownerEmail && <Field label="Setup token"><Text type="password" value={setupToken} onInput={setSetupToken} /></Field>}
+        <Field label="Email"><Text type="email" value={email} disabled={!!ownerEmail && !!needsSetup} onInput={setEmail} autocomplete="username" /></Field>
         <Field label="Password" hint={needsSetup ? 'At least 12 characters' : undefined}><Text type="password" value={password} onInput={setPassword} autocomplete={needsSetup ? 'new-password' : 'current-password'} /></Field>
         {siteKey && <HumanBox siteKey={siteKey} action="login" check={human} />}
         <ErrorBox error={a.error} />

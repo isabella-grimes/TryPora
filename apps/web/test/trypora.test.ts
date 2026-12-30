@@ -1,8 +1,10 @@
 import { it, vi, expect, afterEach } from 'vitest';
-import { track } from '../src/scripts/analytics';
-afterEach(()=>vi.unstubAllGlobals());
+afterEach(()=>{vi.unstubAllGlobals();vi.unstubAllEnvs();vi.resetModules()});
 
-it('requires opt-in, redacts URL and category, and excludes production and admin',()=>{
+it('requires opt-in, redacts URL and category, and excludes unknown domains and admin',async()=>{
+  vi.stubEnv('PUBLIC_POSTHOG_PROJECT_TOKEN','phc_example');
+  vi.stubEnv('PUBLIC_POSTHOG_HOST','https://analytics.example');
+  const {track}=await import('../src/scripts/analytics');
   const send = vi.fn().mockResolvedValue({});
   const pref = new Map();
   const location = {hostname:'trypora.frosty-hinny-4806.chatgpt.site',pathname:'/ar/booking/ref-secret',search:'?email=secret'};
@@ -26,8 +28,22 @@ it('requires opt-in, redacts URL and category, and excludes production and admin
   location.hostname='unrelated.example';
   track('$pageview');
   location.hostname='trypora.frosty-hinny-4806.chatgpt.site';
+  for (const [domain,label] of [['trypora.com','production'],['trypora-travel.frosty-hinny-4806.chatgpt.site','private']] as const) {
+    location.hostname=domain;
+    location.pathname='/ar/admin/';
+    const count=send.mock.calls.length;
+    track('$pageview');
+    expect(send).toHaveBeenCalledTimes(count);
+    location.pathname='/search/';
+    track('$pageview');
+    expect(send).toHaveBeenCalledTimes(count+1);
+    const [url,request]=send.mock.calls.at(-1)!;
+    expect(url).toBe('https://analytics.example/i/v0/e/');
+    expect(JSON.parse(request.body).properties.environment).toBe(label);
+    expect(request.body).not.toContain('secret');
+  }
   pref.clear();
   track('$pageview');
-  expect(send).toHaveBeenCalledTimes(1);
+  expect(send).toHaveBeenCalledTimes(3);
 });
 

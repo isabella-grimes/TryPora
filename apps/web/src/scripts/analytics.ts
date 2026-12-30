@@ -1,8 +1,12 @@
 type EventName = '$pageview' | 'search_submitted' | 'results_loaded' | 'no_results' | 'offer_selected' | 'checkout_started' | 'booking_submitted' | 'booking_accepted' | 'booking_failed' | 'booking_confirmed_viewed' | 'currency_changed' | 'language_changed';
+const token = import.meta.env.PUBLIC_POSTHOG_PROJECT_TOKEN;
+const host = import.meta.env.PUBLIC_POSTHOG_HOST;
+const liveHost = 'trypora.com';
+const privateHost = 'trypora-travel.frosty-hinny-4806.chatgpt.site';
 const preference = 'trypora.metrics.v1';
 const session = 'trypora.session';
 function allowed() {
-  return (['localhost','127.0.0.1','terminal.local','trypora.frosty-hinny-4806.chatgpt.site'].includes(location.hostname))
+  return !!token && !!host && ([liveHost,privateHost,'localhost','127.0.0.1','terminal.local','trypora.frosty-hinny-4806.chatgpt.site'].includes(location.hostname))
     && !/^\/(ar\/)?admin(\/|$)/.test(location.pathname)
     && localStorage.getItem(preference) === 'yes';
 }
@@ -16,10 +20,10 @@ export function track(event: EventName, category?: unknown) {
     const product = typeof category === 'string' && ['flights','hotels','tours','transfers','cars'].includes(category) ? category : undefined;
     const properties = {distinct_id:id, $session_id:id, $process_person_profile:false, $geoip_disable:true,
       $pathname:'/'+page, page, product, locale:document.documentElement.lang === 'ar'?'ar':'en',
-      app:'TryPora', environment:document.querySelector('#tp-demo,[data-studio-link]')?'preview':'sandbox'};
-    void fetch('https://us.i.posthog.com/i/v0/e/', {method:'POST', keepalive:true, credentials:'omit',
+      app:'TryPora', environment:location.hostname===liveHost?'production':location.hostname===privateHost?'private':document.querySelector('#tp-demo,[data-studio-link]')?'preview':'sandbox'};
+    void fetch(host+'/i/v0/e/', {method:'POST', keepalive:true, credentials:'omit',
       referrerPolicy:'no-referrer', headers:{'Content-Type':'text/plain;charset=UTF-8'},
-      body:JSON.stringify({api_key:'phc_xCMvQMzaBouVS5EsVpHmzv8c4DknThKJzed7ge8pDB3p',event,properties})}).catch(()=>{});
+      body:JSON.stringify({api_key:token,event,properties})}).catch(()=>{});
   } catch { /* Analytics must never block travel tasks. */ }
 }
 export function initAnalytics() {

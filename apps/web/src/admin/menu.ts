@@ -22,6 +22,7 @@ export const MENU: { group?: string; items: MenuItem[] }[] = [
     { path: '/selling', label: 'Selling & pricing', icon: 'selling', words: 'online booking checkout whatsapp', parts: [['/selling/pricing', 'Pricing rules', 'markup commission'], ['/selling/company', 'Company & VAT', 'address tax number'], ['/selling/invoices', 'Invoices & checkout', 'terms']] },
   ] },
   { group: 'API connections', items: [
+    { path: '/integrations', label: 'API setup', icon: 'settings', min: 'manager', words: 'keys setup readiness connect supplier stripe integrations' },
     { path: '/payments', label: 'Payments', icon: 'payments', words: 'stripe card keys webhook' },
     { path: '/suppliers', label: 'Direct selling', icon: 'suppliers', words: 'duffel liteapi viator stays suppliers keys' },
     { path: '/partners', label: 'Partners', icon: 'partners', words: 'travelpayouts affiliate connectors widgets booking skyscanner referral', parts: [['/connectors/new', 'Add an API', 'wizard rest graphql xml']] },

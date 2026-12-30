@@ -20,6 +20,7 @@ import { rateLimitAllow } from './search';
 import { hashIp } from './security';
 import { getSellSetup } from './selling';
 import { STRIPE_SECRETS } from './stripe';
+import { getPrivateSetting } from './repo';
 import { pageOrigin, startTourCheckout, TourAskInput, TourBookInput, tourAvailability, tourPage } from './tours';
 import { clientIp, logVisit } from './visitor';
 
@@ -231,6 +232,11 @@ checkoutRoutes.post('/payments/stripe/webhook', async (c) => {
   let evt: any;
   try { evt = JSON.parse(raw); } catch { return c.json({ error: 'Invalid JSON' }, 400); }
   if (typeof evt?.id !== 'string' || typeof evt?.type !== 'string') return c.json({ error: 'Invalid event' }, 400);
+  if (app.env.TRYPORA_COMMERCE) {
+    const mode = await getPrivateSetting(app.db, 'stripe_mode');
+    if ((mode !== 'live' && mode !== 'test') || evt.livemode !== (mode === 'live'))
+      return c.json({ error: 'Stripe environment mismatch' }, 400);
+  }
   const first = await app.db.run('INSERT OR IGNORE INTO webhook_events(id,type,received_at) VALUES(?,?,?)', `stripe:${evt.id}`.slice(0, 120), evt.type.slice(0, 80), now());
   if (first.changes === 0) return c.json({ ok: true, duplicate: true });
   const obj = evt.data?.object ?? {};

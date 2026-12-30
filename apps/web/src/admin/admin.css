@@ -42,3 +42,12 @@
   & td.actions { text-align: start; white-space: normal; }
   & td.actions .b { margin: 0 .35rem 0 0; }
 }
+
+.tp-setup {max-width:1100px;}
+.tp-api-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;}
+.tp-setup h2 {margin:24px 0 14px;font-size:1.15rem}
+.tp-setup .card {margin:0;display:flex;flex-direction:column;gap:12px;min-width:0;}
+.tp-setup .card p{margin:0}
+.tp-setup .card .row:last-child{margin-top:auto}
+.tp-setup .card code{background:var(--inset);padding:10px;border-radius:8px}
+.tp-setup .warn-box {margin-block:16px}

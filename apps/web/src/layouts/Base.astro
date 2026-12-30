@@ -193,6 +193,9 @@ const org = {
   </header>
   <main id="main">
     {preview && path!=='/studio/' && <div class="preview-notice"  role="status">{locale === 'ar' ? 'معاينة تجريبية — لا حجوزات أو مدفوعات حقيقية' : 'Interactive design preview · sample results · no real bookings or payments'} · <a href="/admin/">{locale === 'ar' ? 'لوحة الإدارة' : 'Admin preview'}</a></div>}
+    {import.meta.env.PUBLIC_TRYPORA_SETUP === '1' && <div class="preview-notice" role="status">
+      {locale === 'ar' ? 'إعداد خاص · الحجز والدفع متوقفان' : 'Private setup · Bookings and payments are off'} · <a style="text-decoration:underline;color:inherit" href="/admin/#/integrations">{locale === 'ar' ? 'إعداد الربط' : 'Open API setup'}</a>
+    </div>}
     <slot />
   </main>
   <footer class:list={['site-footer', { shore }]} id="contact">

@@ -29,7 +29,13 @@ export async function ensureSeed(app: AppContext) {
   // Duffel and LiteAPI (flights and hotels) and Viator (tours): seeded switched off until a key is saved
   for (const [builtin, id, schema] of [['duffel', 'duffel_main', BuiltinDuffelSchema], ['duffel_stays', 'duffel_stays_main', BuiltinDuffelStaysSchema], ['liteapi_flights', 'liteapi_flights_main', BuiltinLiteApiFlightsSchema], ['liteapi_hotels', 'liteapi_hotels_main', BuiltinLiteApiHotelsSchema], ['viator', 'viator_main', BuiltinViatorSchema]] as const) {
     if (!rows.some((r) => r.kind === 'builtin' && r.builtin === builtin)) {
-      await createConnector(app.db, { id, kind: 'builtin', builtin, definition: schema.parse({}), enabled: false, note: 'seeded built-in adapter' });
+      try {
+        await createConnector(app.db, { id, kind: 'builtin', builtin, definition: schema.parse({}), enabled: false, note: 'seeded built-in adapter' });
+      } catch (error) {
+        // Another Worker can finish the same atomic seed between the read and insert.
+        const inserted = await app.db.first('SELECT id FROM connectors WHERE id=? AND kind=? AND builtin=?', id, 'builtin', builtin);
+        if (!inserted) throw error;
+      }
     }
   }
   seeded = true;

@@ -56,6 +56,8 @@ export interface Env {
   ENCRYPTION_KEY: string;
   /** secret: one-time token required to create the first super admin */
   SETUP_TOKEN?: string;
+  /** Extra release lock for managed hosting. */
+  TRYPORA_COMMERCE?: string;
   /** secret: salt for hashing visitor IPs in click logs */
   IP_HASH_SALT?: string;
   ENVIRONMENT?: string; // production | development

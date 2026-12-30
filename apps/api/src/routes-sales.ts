@@ -21,7 +21,7 @@ import { passportsOf, readPassport } from './passports';
 import { canOrder, checkRequestPrice, closeRequest, completeRequest, orderRequest, travellerDetails } from './requests';
 import { loadOwnBooking } from './search';
 import { bookingDisputes, moneyAlerts } from './disputes';
-import { audit, listConnectors, now, setPrivateSetting } from './repo';
+import { audit, listConnectors, now, getPrivateSetting, setPrivateSetting } from './repo';
 import type { InvoiceRow, SalesSummary } from './pdf/documents';
 import { decryptSecret } from './security';
 import { pdfDocs, sendPdf } from './pdf';
@@ -67,7 +67,15 @@ function webhookUrl(app: AppContext, c: Context) {
 
 salesRoutes.get('/payments', async (c) => {
   const app = c.get('app');
-  return c.json({ stripe: await stripeStatus(app), webhookUrl: webhookUrl(app, c), permissions: STRIPE_PERMISSIONS, events: STRIPE_EVENTS });
+  const [stripe, lastDelivery, keyCheck] = await Promise.all([
+    stripeStatus(app),
+    app.db.first<{at:number|null}>(`SELECT MAX(received_at) AS at FROM webhook_events WHERE id LIKE 'stripe:%'
+      AND received_at >= (SELECT updated_at FROM app_secrets WHERE name=?)`,STRIPE_SECRETS.webhookSecret),
+    getPrivateSetting(app.db,'stripe_key_checked_at'),
+  ]);
+  return c.json({ stripe, webhookUrl: webhookUrl(app, c), permissions: STRIPE_PERMISSIONS, events: STRIPE_EVENTS,
+    commerceLocked: !!app.env.TRYPORA_COMMERCE && app.env.TRYPORA_COMMERCE !== 'open',
+    lastDelivery: lastDelivery?.at ?? null, checkedAt: stripe.secretKey && keyCheck ? Number(keyCheck) : null });
 });
 
 salesRoutes.put('/payments/stripe', role('super_admin'), async (c) => {
@@ -75,16 +83,17 @@ salesRoutes.put('/payments/stripe', role('super_admin'), async (c) => {
   const p = z.object({ secretKey: z.string().trim().max(300).optional(), webhookSecret: z.string().trim().max(300).optional() }).safeParse(await body(c));
   if (!p.success) return c.json({ error: 'Invalid input' }, 400);
   const user = c.get('user');
+  if (p.data.webhookSecret && !/^whsec_[A-Za-z0-9+/=_-]{10,}$/.test(p.data.webhookSecret)) return c.json({ error: 'Invalid Stripe webhook signing secret' }, 400);
   if (p.data.secretKey) {
     const mode = stripeKeyMode(p.data.secretKey);
     if (!mode) return c.json({ error: 'That does not look like a Stripe secret key (rk_test_… or rk_live_…, or a full-access sk_… key)' }, 400);
+    await setPrivateSetting(app.db, 'stripe_key_checked_at', null);
     await setAppSecret(app, STRIPE_SECRETS.secretKey, p.data.secretKey, user.id);
     await setPrivateSetting(app.db, 'stripe_mode', mode);
     await setPrivateSetting(app.db, 'stripe_key_kind', p.data.secretKey.startsWith('sk_') ? 'full' : 'limited');
     await audit(app.db, user, 'payments.stripe_key_set', 'payments', 'stripe', { mode }, null);
   }
   if (p.data.webhookSecret) {
-    if (!/^whsec_[A-Za-z0-9+/=_-]{10,}$/.test(p.data.webhookSecret)) return c.json({ error: 'The webhook signing secret starts with whsec_' }, 400);
     await setAppSecret(app, STRIPE_SECRETS.webhookSecret, p.data.webhookSecret, user.id);
     await audit(app.db, user, 'payments.stripe_webhook_secret_set', 'payments', 'stripe', null, null);
   }
@@ -103,7 +112,9 @@ salesRoutes.delete('/payments/stripe/:name', role('super_admin'), async (c) => {
 salesRoutes.post('/payments/stripe/test', role('manager'), async (c) => {
   const app = c.get('app');
   try {
+    await setPrivateSetting(app.db, 'stripe_key_checked_at', null);
     const t = await testStripeKey(app);
+    if (!t.missing.length) await setPrivateSetting(app.db, 'stripe_key_checked_at', String(now()));
     return c.json({ ok: !t.missing.length, ...t, ...(t.missing.length ? { error: `The key works, but it is missing these permissions: ${t.missing.join(', ')}. Edit the key in Stripe, then test again.` } : {}) });
   } catch (e) { return c.json({ ok: false, error: (e as Error).message }); }
 });
@@ -124,6 +135,9 @@ salesRoutes.put('/selling', role('manager'), async (c) => {
   const app = c.get('app');
   const p = SellSetupSchema.safeParse(await body(c));
   if (!p.success) return c.json({ error: 'Invalid selling setup', issues: issues(p.error) }, 400);
+  if (p.data.enabled && app.env.TRYPORA_COMMERCE && app.env.TRYPORA_COMMERCE !== 'open') {
+    return c.json({ error: 'Sales are locked during setup. Save your settings with online booking switched off.' }, 409);
+  }
   const ids = p.data.markupRules.map((r) => r.id);
   if (new Set(ids).size !== ids.length) return c.json({ error: 'Pricing rule ids must be unique' }, 400);
   if (p.data.vat.treatment !== 'none' && p.data.vat.showOnInvoice && !p.data.company.vatNumber.trim()) return c.json({ error: 'Add the company VAT registration number before showing VAT on invoices' }, 400);
