@@ -177,6 +177,7 @@ export function initFestival() {
     if(!reduced.matches && i!==index)get('.fest-caption').animate(
       [{opacity:.25,transform:'translateY(7px)'},{opacity:1,transform:'translateY(0)'}],{duration:540,easing:'ease-out'});
     elapsed=0; index=i;
+    if(manual) last=0;
     syncLanguage();
     stop.style.setProperty('--progress','0');
     show?.scene(i,!paused);
@@ -186,7 +187,9 @@ export function initFestival() {
     frame=0;
     if(document.hidden||!visible||(paused&&extra<=0)){last=0;return}
     if(last&&now-last<1000/32){ frame=requestAnimationFrame(loop);return }
-    const dt=last?Math.min(.12,(now-last)*.001):0;last=now;
+    // Count all visible time even in battery saver mode, where frames can be a second apart.
+    const dt=last ? (now-last)/1000 : 0;
+    last=now;
     const hovering=canHover.matches && (fly.matches(':hover') || controls.matches(':hover'));
     if(!paused && !hovering && !form.contains(document.activeElement) && !fly.matches(':focus-visible') && !controls.querySelector('.fest-stop:focus-visible')){
       elapsed+=dt;
@@ -200,6 +203,7 @@ export function initFestival() {
   function wake(){ if(!frame)frame=requestAnimationFrame(loop) }
   function changeMotion(value:boolean){
     paused=value;
+    last=0;
     extra=0;
     const name=(paused?play.dataset.play:play.dataset.pause)!;
     play.setAttribute('aria-label',name); play.title=name;
@@ -272,8 +276,16 @@ export function initFestival() {
     get('[data-announce]').textContent=input.value;
   });
   reduced.addEventListener('change',e=>changeMotion(e.matches));
-  document.addEventListener('visibilitychange',wake);
-  new IntersectionObserver(([e])=>{visible=e.isIntersecting;wake()}).observe(root);
+  document.addEventListener('visibilitychange',()=>{
+    last=0;
+    if(!document.hidden) wake();
+  });
+  new IntersectionObserver(([e])=>{
+    if(visible===e.isIntersecting) return;
+    visible=e.isIntersecting;
+    last=0;
+    if(visible) wake();
+  }).observe(root);
   // Language switches and direct scene links start on the requested view, without selecting a flight.
   const language=document.querySelector<HTMLAnchorElement>('[data-lang-switch]');
   function syncLanguage(){
