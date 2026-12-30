@@ -7,7 +7,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "deploy": "astro build && wrangler pages deploy dist --project-name trypora-web",
+    "deploy": "node ../../tools/production-check.mjs && astro build && wrangler pages deploy dist --project-name trypora-web",
     "typecheck": "astro sync && tsc --noEmit -p . && tsc -p functions"
   },
   "dependencies": {

@@ -37,3 +37,12 @@ The default deployment names are trypora-web and trypora-api. The placeholder do
 
 ## Analytics
 PostHog remains opt-in and limited to the TryPora preview/localhost. Page, search and checkout events exclude passenger data, payment details and full URLs. No analytics are sent until enabled in Analytics preferences.
+
+
+## Homepage route explorer
+The English and Arabic homepages use the local 2K Earth maps in public/space/v2. The routes from Jeddah are illustrations. Selecting a city fills the search form. Availability is determined by the search engine. The canvas pauses offscreen and honors reduced motion.
+
+## Cloudflare release checks
+Run `npm run test:release` and `npm run check:production` before a Cloudflare release. Both workspace deploy scripts call the latter command before deployment. The local sandbox and preview builds are unchanged.
+
+Set the TryPora D1 ID in apps/api/wrangler.jsonc, PUBLIC_SITE_URL and EMAIL_FROM for the verified TryPora domain, and SITE_URL for the matching web build. Check the API service binding and remove preview flags. The offline checks validate configuration only. Verify domain ownership, secret provisioning, database migrations and backups, mail delivery, supplier eligibility, payment webhooks and end-to-end cancellation and refund tests before opening live sales.

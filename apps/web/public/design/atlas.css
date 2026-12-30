@@ -1,0 +1,51 @@
+/* TryPora route explorer. Keep the flight form usable without canvas or JS. */
+.gl-home .hero#search{isolation:isolate;background:#061729;color:white;padding:0 0 48px;scroll-margin-top:76px}
+.gl-home .hero#search:before{background:radial-gradient(ellipse at 76% 23%,#124e62 0,transparent 43%),linear-gradient(145deg,#081b30,#041120 75%);opacity:1}
+[dir=rtl] .gl-home .hero#search:before{transform:scaleX(-1)}
+.gl-home .hero#search:after{inset:0;background-image:radial-gradient(#c9ffff73 .65px,transparent .9px),radial-gradient(#9bd4ff63 .65px,transparent .9px);background-position:0 0,7px 24px;background-size:73px 63px,97px 83px;mask-image:linear-gradient(105deg,transparent 5%,black 65%,transparent);height:auto}
+.gl-home .site-header{background-color:#081b30}
+.gl-home .preview-notice{font-size:.8rem}
+.gl-home .hero-intro{position:relative;display:flex;justify-content:center;flex-direction:column;min-height:clamp(370px,32vw,465px);max-width:none;padding-block:32px;margin:0}
+.gl-home .hero-intro>p,.gl-home .hero-intro>h1{width:49%}
+.gl-home .hero-intro .eyebrow{color:#8fe8e0;letter-spacing:.16em;font-size:.72rem;gap:12px;margin:0}
+.gl-home .hero-intro .eyebrow:before{content:"";height:1px;background:#70dbcd;width:35px}
+.gl-home .hero-intro h1{font-size:clamp(2.8rem,5.2vw,4.85rem);line-height:1.03;font-weight:650;letter-spacing:-.055em;margin:16px 0}
+.gl-home .hero-intro h1 span{color:#85eee1;display:block}
+.gl-home .hero-intro p:not(.eyebrow){max-width:430px;font-size:1.07rem;color:#bfd2df;line-height:1.5}
+.gl-home .hero-search .search-card{box-shadow:0 18px 56px #0003;border:1px solid #ffffff30}
+.gl-home .hero-search{scroll-margin-top:100px}
+.tp-atlas{position:absolute;inset-block:0;inset-inline-end:-1%;width:52%;direction:ltr;isolation:isolate;display:grid;justify-items:center;align-items:end}
+.tp-atlas canvas{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none}
+.tp-atlas .tp-controls{position:relative;display:flex;gap:6px;align-items:center;margin-bottom:22px;color:white;border-radius:30px;background:#081c30eb;border:1px solid #69bed866;padding:4px;box-shadow:0 8px 24px #03142370}
+.tp-controls button,.tp-controls a{color:white;display:flex;align-items:center;justify-content:center;cursor:pointer;border:0;min-width:40px;min-height:40px;padding:0;border-radius:32px;background:transparent;font:inherit;text-decoration:none}
+.tp-controls svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tp-controls a{gap:12px;padding-inline:14px;font-weight:650;background:#9cefe3;color:#062437;font-size:15px}
+.tp-controls button:hover,.tp-controls button:focus-visible{background:#24475f}
+.tp-controls a:hover{background:#cffbf4;color:#081c30}
+.tp-controls :focus-visible{outline:3px solid #ffd993;outline-offset:2px}
+.tp-controls [hidden]{display:none}
+.tp-controls [data-pause]{color:#94ece3;background:#1a354b}
+[dir=rtl] .hero-intro :is(h1,.eyebrow){letter-spacing:0;line-height:1.35}
+.gl-home .destination{transition:transform .22s,border-color .22s}
+@media(max-width:850px){
+.gl-home .hero-intro h1{font-size:clamp(2.45rem,5vw,3rem)}
+.gl-home .hero-intro p:not(.eyebrow){font-size:.97rem}
+.tp-atlas{width:51%;inset-inline-end:0}
+.tp-atlas .tp-controls{gap:1px}
+}
+@media(max-width:690px){
+.gl-home .hero-intro{display:block;text-align:center;padding:24px 0 0;min-height:0}
+.gl-home .hero-intro .eyebrow{justify-content:center;font-size:.65rem}
+.gl-home .hero-intro .eyebrow:after{content:'';width:35px;height:1px;background:#70dbcd}
+.gl-home .hero-intro>h1,.gl-home .hero-intro>p{width:100%;margin-inline:auto}
+.gl-home .hero-intro h1{font-size:clamp(2.05rem,8vw,2.85rem);margin-block:10px 6px}
+.gl-home .hero-intro h1 span{display:inline}
+.gl-home .hero-intro p:not(.eyebrow){margin:auto;font-size:.92rem;max-width:360px}
+.tp-atlas{position:relative;width:100%;height:clamp(222px,61vw,295px);margin-top:3px}
+.tp-atlas .tp-controls{margin-bottom:13px;gap:0}
+.tp-controls a{padding-inline:11px;gap:7px;font-size:14px}
+.tp-controls button{min-width:38px}
+.gl-home .hero#search{padding-bottom:25px}
+}
+[dir=rtl] .tp-atlas{left:0;right:auto}
+.tp-controls a[dir=rtl] svg{transform:scaleX(-1)}

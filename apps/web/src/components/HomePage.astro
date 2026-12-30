@@ -26,14 +26,17 @@ const services = [
 ];
 ---
 <Base locale={locale} path="/" premiumHome solidHeader>
+  <link rel="stylesheet" href="/design/atlas.css" />
+  <script is:inline defer src="/design/atlas.js"></script>
   <section class="hero" id="search">
     <div class="container">
       <div class="hero-intro">
-        <p class="eyebrow"><span class="gl-badge gl-badge-sm">{l('TryPora','TryPora')}</span></p>
-        <h1>{l('The world is yours.','العالم بين يديك.')} <span>{l('Go further.','سافر أبعد.')}</span></h1>
-        <p>{customSubtitle || l('Discover flights, exceptional stays and experiences, all in one place. Your next journey begins with TryPora.','اكتشف الرحلات الجوية والإقامات المميزة والتجارب في مكان واحد. رحلتك القادمة تبدأ مع TryPora.')}</p>
+        <p class="eyebrow">{l('Departing from Jeddah','انطلاقًا من جدة')}</p>
+        <h1>{l('Find your flight.','اختر رحلتك.')} <span>{l('Go further.','سافر أبعد.')}</span></h1>
+        <p>{customSubtitle || l('Compare flights, find a stay and plan your next trip.','قارن الرحلات واختر إقامتك وخطّط لسفرك.')}</p>
+        <div class="tp-atlas" role="group" aria-label={l('Featured routes from Jeddah','وجهات مختارة من جدة')}></div>
       </div>
-      <div class="hero-search"><SearchForm locale={locale} origin="JED" /></div>
+      <div id="flight-form" class="hero-search"><SearchForm locale={locale} origin="JED" /></div>
       {import.meta.env.PUBLIC_TRYPORA_STUDIO === '1' && <a href={url('/studio/')} class="studio-cta"><i data-lucide="calendar-days"></i>{l('Explore flexible dates, price alerts and test checkout','استكشف التواريخ المرنة وتنبيهات الأسعار والدفع التجريبي')}</a>}
       <div class="hero-benefits">
         <span><i data-lucide="shield-check"></i>{l('Secure booking options','خيارات حجز آمنة')}</span>

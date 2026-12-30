@@ -9,6 +9,8 @@
   ],
   "scripts": {
     "test": "vitest run",
+    "check:production": "node tools/production-check.mjs",
+    "test:release": "node --test tools/check-release.mjs",
     "sandbox:check": "node --experimental-sqlite --import tsx apps/api/dev/sandbox-check.ts",
     "typecheck": "tsc -p packages/core && tsc -p apps/api && npm run typecheck --workspace apps/web",
     "dev:api": "npm run dev --workspace apps/api",
