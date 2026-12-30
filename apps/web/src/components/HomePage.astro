@@ -34,6 +34,10 @@ const services = [
         <p class="eyebrow">{l('Departing from Jeddah','انطلاقًا من جدة')}</p>
         <h1>{l('Find your flight.','اختر رحلتك.')} <span>{l('Go further.','سافر أبعد.')}</span></h1>
         <p>{customSubtitle || l('Compare flights, find a stay and plan your next trip.','قارن الرحلات واختر إقامتك وخطّط لسفرك.')}</p>
+        <a class="festival-launch" href={url('/sky/')}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.5v7l5.5-3.5Z" stroke-linejoin="round" fill="currentColor"/></svg>
+          {l('Watch Festival Nights','شاهد ليالي الاحتفال')}
+        </a>
         <div class="tp-atlas" role="group" aria-label={l('Featured routes from Jeddah','وجهات مختارة من جدة')}></div>
       </div>
       <div id="flight-form" class="hero-search"><SearchForm locale={locale} origin="JED" /></div>
@@ -62,10 +66,14 @@ const services = [
       <div class="service-grid">{services.map(([icon,title,body,cta,href]) => <article class="service-tile"><span class="tile-icon"><i data-lucide={icon}></i></span><div><h3>{title}</h3><p>{body}</p><a href={href}>{cta}</a></div></article>)}</div>
     </div>
   </section>
-  <section class="discover"><div class="container section-title"><div><h2>{l('Experience the skies','استمتع بتجربة السماء')}</h2><p>{l('Explore TryPora’s original cinematic search experience.','استكشف تجربة البحث السينمائية الأصلية من TryPora.')}</p></div><a class="btn btn-ghost" href={url('/sky/')} >{l('Open cinematic view','افتح العرض السينمائي')}</a></div></section>
+  <section class="discover"><div class="container section-title"><div><h2>{l('Festival Nights','ليالي الاحتفال')}</h2><p>{l('Explore Cappadocia, Hội An and Dubai by night.','اكتشف سحر الليل في كابادوكيا وهوي آن ودبي.')}</p></div><a class="btn btn-ghost" href={url('/sky/')} >{l('Open cinematic view','افتح العرض السينمائي')}</a></div></section>
   <PartnersTrain items={content.widgets || []} t={t} />
   <script>
     import { createIcons, PlaneTakeoff, ShieldCheck, Headphones, Globe, Hotel, Bookmark, CalendarDays } from 'lucide';
     createIcons({ icons: { PlaneTakeoff, ShieldCheck, Headphones, Globe, Hotel, Bookmark, CalendarDays } });
   </script>
 </Base>
+<style>
+  .festival-launch{display:inline-flex;align-items:center;gap:.5rem;width:fit-content;min-height:44px;margin-top:.5rem;color:#ffcf88;text-decoration:none;font-size:1rem;font-weight:600}
+  .festival-launch:hover,.festival-launch:focus-visible{color:#ffe3b2;text-underline-offset:.25em;text-decoration:underline}
+</style>

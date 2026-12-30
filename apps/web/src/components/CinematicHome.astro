@@ -1,42 +1,94 @@
 ---
 import Base from '../layouts/Base.astro';
 import SearchForm from './SearchForm.astro';
-import Sky from './Sky.astro';
-import Coast from './Coast.astro';
 import PartnersTrain from './PartnersTrain.astro';
-import FlashTitles from './FlashTitles.astro';
 import { makeT, type Locale } from '../lib/i18n';
 import { getContent } from '../lib/build-data';
-import { DEFAULT_CONTENT } from '@trypora/core/content-defaults';
-import { firstPicture, LIGHT, lightOf } from '../lib/light';
-import { airOf } from '../scripts/sky';
-import wide from '../assets/sea-wide.avif?url';
-import tall from '../assets/sea-tall.avif?url';
+import cappadocia from '../assets/festival/cappadocia.webp?url';
+import hoian from '../assets/festival/hoi-an.webp?url';
+import dubai from '../assets/festival/dubai.webp?url';
+import '../styles/festival.css';
 
-interface Props { locale: Locale }
-const { locale } = Astro.props;
+const { locale } = Astro.props as { locale: Locale };
 const content = await getContent();
 const t = makeT(locale, content.translations?.[locale] || {});
-const banner = (content.banners || []).find((b: any) => b.active !== false);
-// one title to a line; a banner without any gets the built-in ones
-const titles = (banner?.flash?.[locale]?.trim() || DEFAULT_CONTENT.banners[0].flash[locale]).split('\n').map((x: string) => x.trim()).filter(Boolean);
+const say = (en: string, ar: string) => locale === 'ar' ? ar : en;
+const scenes = [
+  {
+    image: cappadocia, slug:'cappadocia', name: say('Cappadocia','كابادوكيا'), country: say('Türkiye','تركيا'),
+    line: say('Watch the balloons glow over the valleys of Göreme.', 'شاهد المناطيد المضيئة فوق وديان غوريمه.'),
+    fly: say('Fly to Kayseri','سافر إلى قيصرية'), airport: say('Kayseri','قيصرية'), code:'ASR',
+    alt: say('Glowing hot air balloons above the fairy chimneys at dusk.', 'مناطيد ملونة تضيء سماء كابادوكيا عند الغسق.'),
+  },
+  {
+    image: hoian, slug:'hoi-an', name: say('Hội An','هوي آن'), country: say('Vietnam','فيتنام'),
+    line: say('Follow the lanterns along the river in the Old Town.', 'تتبّع أضواء الفوانيس على ضفاف النهر في البلدة القديمة.'),
+    fly: say('Fly to Da Nang','سافر إلى دا نانج'), airport: say('Da Nang','دا نانج'), code:'DAD',
+    alt: say('Silk lanterns and candlelit boats on the river in Hội An.', 'فوانيس حريرية وقوارب على ضوء الشموع في هوي آن.'),
+  },
+  {
+    image: dubai, slug:'dubai', name: say('Dubai','دبي'), country: say('United Arab Emirates','الإمارات العربية المتحدة'),
+    line: say('See the Burj Khalifa framed by midnight fireworks.', 'استمتع بالألعاب النارية حول برج خليفة عند منتصف الليل.'),
+    fly: say('Fly to Dubai','سافر إلى دبي'), airport: say('Dubai','دبي'), code:'DXB',
+    alt: say('The Burj Khalifa, golden fireworks and fountains after dark.', 'برج خليفة والنوافير والألعاب النارية الذهبية ليلاً.'),
+  },
+];
+const title = say('Festival Nights','ليالي الاحتفال');
+const pause = say('Pause the show','إيقاف العرض مؤقتًا');
+const play = say('Play the show','تشغيل العرض');
+const celebrate = say('Launch fireworks','أطلق الألعاب النارية');
 ---
-<Base locale={locale} path="/sky/" shore>
-  {/* the sky and the sea in the light of now, before the first paint (lib/light.ts) */}
-  <script is:inline slot="head" set:html={`(${firstPicture})(${JSON.stringify(LIGHT)},${JSON.stringify({ wide, tall })},${airOf},${lightOf})`} />
-  {/* the search box stands in the middle of the screen, in the sea under the visitor's own sky; pressing Search takes off into space */}
-  <Sky />
-  <div class="container home-top" id="search">
-    <div class="home-title">
-      <p class="kicker">{t('hero.kicker')}</p>
-      <FlashTitles titles={titles} />
-      <p class="lead">{banner?.subtitle?.[locale] || t('hero.subtitle')}</p>
+<Base locale={locale} path="/sky/" shore title={title} description={say('Discover three festive escapes and plan your flight with TryPora.', 'اكتشف ثلاث وجهات احتفالية وخطّط لرحلتك مع TryPora.')}>
+  <link slot="head" rel="preload" as="image" href={scenes[0].image} fetchpriority="high" />
+  <section class="festival" aria-label={title} data-festival>
+    <div class="festival-backdrop">
+      {scenes.map((s,i) => (
+        <img class="fest-view" src={s.image} alt={s.alt} aria-hidden={i!==0 ? 'true':'false'}
+             width="1672" height="941" fetchpriority={i ? 'low':'high'} decoding={i ? 'async':'sync'} />
+      ))}
+      <canvas data-pyro aria-hidden="true"></canvas>
     </div>
-    <SearchForm locale={locale} />
-  </div>
-
-  {/* the sea; the footer is its shore */}
-  <Coast>
-    <PartnersTrain items={content.widgets || []} t={t} />
-  </Coast>
+    <div class="fest-frame container">
+      <div class="fest-scene">
+        <div class="fest-caption">
+          <div class="fest-country">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5.3-8 12-8 12S4 15.3 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.9"/></svg>
+            <span>{scenes[0].country}</span>
+          </div>
+          <h1>{scenes[0].name}</h1>
+          <p>{scenes[0].line}</p>
+          <button type="button" class="fest-fly" aria-controls="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 1 0-3 0V9l-8 5v2l8-2.5V19l-2.5 2v1l4-1 4 1v-1L13 19v-5.5Z"/></svg>
+            <span>{scenes[0].fly}</span>
+          </button>
+        </div>
+        <div class="fest-control" role="group" aria-label={say('Choose a scene', 'اختر مشهدًا')}>
+          <div class="fest-reel">
+            {scenes.map((s,i)=>(
+              <button type="button" class="fest-stop" aria-pressed={i===0?'true':'false'} aria-label={s.name} title={s.name}
+                data-scene={s.slug} data-country={s.country} data-line={s.line} data-fly={s.fly} data-code={s.code} data-airport={s.airport}>
+                <img src={s.image} alt="" width="88" height="54" fetchpriority="low" />
+                <span aria-hidden="true"></span>
+              </button>
+            ))}
+          </div>
+          <button type="button" class="fest-round fest-play" data-play={play} data-pause={pause} aria-label={pause} title={pause}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause-icon" d="M7 6v12m10-12v12"/><path class="play-icon" d="M7 4.5v15L19 12Z"/></svg>
+          </button>
+          <button type="button" class="fest-round fest-celebrate" aria-label={celebrate} title={celebrate}>
+            <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M14 25v-9m0-5V6M9 14H4m15 0h5M16.8 11l4-4M11 11 7 7m4 10-4 4m10-4 4 4M14 2v1M2 14h.4M25.6 14h.4M5 5l-.5-.5M23 5l.5-.5M23 23l.5.5M5 23l-.5.5"/><circle cx="14" cy="14" r="1.35"/></svg>
+          </button>
+        </div>
+        <span class="sr-only" aria-live="polite" data-announce></span>
+      </div>
+      <div class="fest-panel" id="search">
+        <SearchForm locale={locale} origin="JED" />
+      </div>
+    </div>
+  </section>
+  <PartnersTrain items={content.widgets || []} t={t} />
+  <script>
+    import { initFestival } from '../scripts/festival';
+    initFestival();
+  </script>
 </Base>

@@ -11,9 +11,11 @@
     "typecheck": "astro sync && tsc --noEmit -p . && tsc -p functions"
   },
   "dependencies": {
+    "@fontsource-variable/fraunces": "^6.0.2",
     "@fontsource-variable/hanken-grotesk": "^6.0.1",
-    "@trypora/core": "*",
+    "@fontsource-variable/noto-naskh-arabic": "^6.0.0",
     "@tailwindcss/vite": "^4.3.5",
+    "@trypora/core": "*",
     "astro": "^7.5.2",
     "daisyui": "^5.8.3",
     "lucide": "^1.96.0",
