@@ -10,7 +10,12 @@ const assets={},headers=[];
 for(const text of readFileSync(input+'/_headers','utf8').split('\n')) {
  const s=text.trim();
  if(!s||s.startsWith('#'))continue;
- if(s.startsWith('/')) {headers.push([s.replace(/\*$/,''),[]]);continue}
+ if(s.startsWith('/')) {
+   // The Worker serves directory URLs through their index asset. Match exact page rules
+   // against that asset so a rule for / cannot grant permissions on other pages.
+   const prefix=s.endsWith('*')?s.slice(0,-1):s.endsWith('/')?s+'index.html':s;
+   headers.push([prefix,[]]);continue;
+ }
  const i=s.indexOf(':');
  headers.at(-1)[1].push(s.startsWith('! ')?[s.slice(2),null]:[s.slice(0,i),s.slice(i+1).trim()]);
 }

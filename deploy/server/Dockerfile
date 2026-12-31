@@ -1,6 +1,6 @@
 # TryPora API + site builder for a Linux server (see deploy/server/README.md).
 # Build context: the repository root.
-FROM node:22-bookworm-slim
+FROM node:24-bookworm-slim
 
 ENV ASTRO_TELEMETRY_DISABLED=1 NPM_CONFIG_UPDATE_NOTIFIER=false NPM_CONFIG_FUND=false
 RUN mkdir -p /app /data /site && chown node:node /app /data /site

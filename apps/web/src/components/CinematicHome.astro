@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import VoiceAsk from './VoiceAsk.astro';
 import SearchForm from './SearchForm.astro';
 import PartnersTrain from './PartnersTrain.astro';
 import { makeT, type Locale } from '../lib/i18n';
@@ -57,10 +58,13 @@ const celebrate = say('Launch fireworks','أطلق الألعاب النارية
           </div>
           <h1>{scenes[0].name}</h1>
           <p>{scenes[0].line}</p>
+          <div class="fest-actions">
           <button type="button" class="fest-fly" aria-controls="search">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 1 0-3 0V9l-8 5v2l8-2.5V19l-2.5 2v1l4-1 4 1v-1L13 19v-5.5Z"/></svg>
             <span>{scenes[0].fly}</span>
           </button>
+          <VoiceAsk locale={locale} />
+          </div>
         </div>
         <div class="fest-control" role="group" aria-label={say('Choose a scene', 'اختر مشهدًا')}>
           <div class="fest-reel">
@@ -92,3 +96,7 @@ const celebrate = say('Launch fireworks','أطلق الألعاب النارية
     initFestival();
   </script>
 </Base>
+
+<style>
+  .fest-actions{display:flex;flex-wrap:wrap;column-gap:.75rem;align-items:center}
+</style>

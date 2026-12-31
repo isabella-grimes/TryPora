@@ -1,0 +1,42 @@
+---
+import type { Locale } from '../lib/i18n';
+const {locale} = Astro.props as {locale:Locale};
+---
+<button type="button" class="tp-ask-open" data-voice-ask aria-haspopup="dialog">
+  <svg viewBox="0 0 24 24" width="21" height="21" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" fill="none" aria-hidden="true">
+    <path d="M2 10v4m5-8v12M12 2v20m5-15v10m5-7v4"/>
+  </svg>
+  {locale==='ar'?'اسأل الذكاء الاصطناعي':'Ask AI'}
+</button>
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-voice-ask]')) {
+    button.addEventListener('click', async () => {
+      if(button.hasAttribute('aria-busy'))return;
+      button.setAttribute('aria-busy','true');
+      try {
+        const { openAssistant } = await import('../ask/Assistant');
+        openAssistant(button);
+      } catch {
+        const problem=document.createElement('span');
+        problem.role='alert';
+        problem.textContent=document.documentElement.lang==='ar'?'تعذّر فتح المساعد. أعد المحاولة.':'Could not open Ask AI. Try again.';
+        button.after(problem);
+        setTimeout(()=>problem.remove(),5000);
+      } finally {button.removeAttribute('aria-busy')}
+    });
+  }
+</script>
+<style>
+  button.tp-ask-open{font:inherit;font-size:1.02rem;font-weight:720;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+    gap:.58rem;min-height:46px;padding:.58rem 1.2rem;color:#062942;background:linear-gradient(105deg,#a1f8e7,#64e2e0);
+    border:1px solid #adfcf0;border-radius:40px;box-shadow:0 6px 24px #2bd0cc24;transition:box-shadow .2s,filter .2s;vertical-align:middle}
+  button.tp-ask-open:hover{filter:brightness(1.09);box-shadow:0 6px 22px #2bd0cc44}
+  button.tp-ask-open:focus-visible{outline:3px solid white;outline-offset:4px}
+  button.tp-ask-open[aria-busy]{opacity:.8;cursor:progress}
+  :global(.fest-caption) button.tp-ask-open{margin-top:1.55rem;min-height:3rem;background:#ffda98;border-color:#ffe6bc;color:#201937}
+  :global(.summary-bar) button.tp-ask-open{margin-inline-end:7.6rem;font-size:.95rem;padding:.5rem 1rem;min-height:44px}
+  @media(max-width:740px){
+    :global(.fest-caption) button.tp-ask-open{margin-top:.9rem;min-height:44px;font-size:.94rem;padding:.5rem .9rem}
+    :global(.summary-bar) button.tp-ask-open{margin-inline-end:0}
+  }
+</style>

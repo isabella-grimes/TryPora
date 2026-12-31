@@ -39,3 +39,23 @@
   ! Content-Security-Policy
   X-Robots-Tag: noindex, nofollow
   Content-Security-Policy: sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox allow-forms; default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'unsafe-inline' https:; font-src data: https:; img-src data: blob: https:; media-src https:; connect-src https:; frame-src https:; form-action https:; base-uri 'none'; frame-ancestors 'self'
+
+# The voice assistant is only loaded on these exact pages.
+/
+  ! Permissions-Policy
+  Permissions-Policy: geolocation=(), camera=(), microphone=(self)
+/ar/
+  ! Permissions-Policy
+  Permissions-Policy: geolocation=(), camera=(), microphone=(self)
+/sky/
+  ! Permissions-Policy
+  Permissions-Policy: geolocation=(), camera=(), microphone=(self)
+/ar/sky/
+  ! Permissions-Policy
+  Permissions-Policy: geolocation=(), camera=(), microphone=(self)
+/search/
+  ! Permissions-Policy
+  Permissions-Policy: geolocation=(), camera=(), microphone=(self)
+/ar/search/
+  ! Permissions-Policy
+  Permissions-Policy: geolocation=(), camera=(), microphone=(self)

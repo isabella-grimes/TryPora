@@ -29,10 +29,13 @@
 		header {
 			X-Content-Type-Options nosniff
 			Referrer-Policy strict-origin-when-cross-origin
-			Permissions-Policy "geolocation=(), camera=(), microphone=()"
 			Strict-Transport-Security "max-age=31536000; includeSubDomains"
 			-Server
 		}
+		@voice path / /ar/ /sky/ /ar/sky/ /search/ /ar/search/
+		@silent not path / /ar/ /sky/ /ar/sky/ /search/ /ar/search/
+		header @voice Permissions-Policy "geolocation=(), camera=(), microphone=(self)"
+		header @silent Permissions-Policy "geolocation=(), camera=(), microphone=()"
 		@admin path /admin /admin/*
 		header @admin {
 			X-Robots-Tag "noindex, nofollow"

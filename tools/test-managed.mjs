@@ -31,6 +31,12 @@ const send=async(path,method,data,status=200,headers=auth)=>{
  assert.equal(res.status,status,method+' '+path+' returned '+res.status);
  return res.json();
 };
+// Node does not provide the edge Cache API used by the search engine.
+const cache=new Map();
+globalThis.caches={default:{
+ async match(key){return cache.get(key)?.clone()},
+ async put(key,response){cache.set(key,response.clone())}
+}};
 let outbound=0;
 globalThis.fetch=()=>{outbound++;throw Error('No network')};
 assert.equal((await call('/admin/','GET',undefined,{})).status,403);
@@ -40,10 +46,32 @@ for(const path of ['/','/ar/','/search/','/admin/']){
  assert.ok(r.headers.has('content-security-policy'));assert.equal(r.status,200);
  assert.doesNotMatch(await r.text(),/preview-api.js|trypora.example.invalid|data-studio-link/);
 }
+for(const path of ['/','/sky/','/search/','/ar/','/ar/sky/','/ar/search/']){
+ const page=await call(path);
+ assert.equal(page.status,200);
+ assert.match(page.headers.get('permissions-policy'),/microphone=\(self\)/);
+ assert.match(await page.text(),/data-voice-ask/);
+}
+for(const path of ['/admin/','/booking/','/checkout/','/ar/checkout/','/partner-widget/']){
+ const page=await call(path);
+ assert.match(page.headers.get('permissions-policy'),/microphone=\(\)/);
+ assert.doesNotMatch(await page.text(),/data-voice-ask/);
+}
 assert.equal((await call('/design/preview-api.js')).status,404);
 assert.equal((await call('/api/checkout/book','POST',{})).status,503);
 assert.equal((await call('/api/payments/stripe/webhook','POST',{})).status,503);
 assert.equal((await send('setup','GET')).verifiedSetupEmail,email);
+const tomorrow=new Date(Date.now()+86400000).toISOString().slice(0,10);
+const after=new Date(Date.now()+4*86400000).toISOString().slice(0,10);
+for(const query of [
+ {category:'flights',origin:'JED',destination:'DAC',tripType:'oneway',cabin:'economy',adults:2},
+ {category:'hotels',location:'Dubai',destination:'DXB',returnDate:after,adults:2,rooms:1,roomGuests:[{adults:2,children:[]}]},
+]){
+ const search=await call('/api/search','POST',{...query,locale:'en',currency:'SAR',departDate:tomorrow});
+ assert.equal(search.status,200);
+ const result=await search.json();
+ assert.deepEqual(result.offers,[],'No invented availability when the suppliers are off');
+}
 assert.equal(sql.prepare('select count(*) as n from accounts').get().n,15);
 assert.equal(sql.prepare('select count(*) as n from connectors where enabled=0').get().n,5);
 await send('setup','POST',{email,password},403,{...auth,origin:'https://elsewhere.example'});

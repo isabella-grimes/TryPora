@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import VoiceAsk from './VoiceAsk.astro';
 import SearchForm from './SearchForm.astro';
 import { makeT, localePath, type Locale } from '../lib/i18n';
 import { getContent } from '../lib/build-data';
@@ -21,7 +22,7 @@ const t = makeT(locale, content.translations?.[locale] || {});
     <div class="summary-bar">
       <div class="container">
         <div><h1 data-summary></h1><div class="meta" data-summary-meta></div></div>
-        <span class="powered on-dark">✈ <strong>{t('results.poweredBy')}</strong></span>
+        <VoiceAsk locale={locale} />
       </div>
     </div>
     {/* its button stands in the bar above */}
