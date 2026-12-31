@@ -31,12 +31,10 @@ const send=async(path,method,data,status=200,headers=auth)=>{
  assert.equal(res.status,status,method+' '+path+' returned '+res.status);
  return res.json();
 };
-// Node does not provide the edge Cache API used by the search engine.
-const cache=new Map();
-globalThis.caches={default:{
- async match(key){return cache.get(key)?.clone()},
- async put(key,response){cache.set(key,response.clone())}
-}};
+// Reproduce the managed host's cache restriction. A search must still work.
+Object.defineProperty(globalThis, 'caches', {
+  configurable:true, get(){ throw Error('Managed edge cache unavailable'); }
+});
 let outbound=0;
 globalThis.fetch=()=>{outbound++;throw Error('No network')};
 assert.equal((await call('/admin/','GET',undefined,{})).status,403);

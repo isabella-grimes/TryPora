@@ -1,7 +1,12 @@
 // Entry point for the managed TryPora deployment only. The trusted Sites gateway
 // supplies signed-in identity. Do not use this entry point behind an arbitrary proxy.
-import api from '../../apps/api/src/index.ts';
+import { createWorker } from '../../apps/api/src/worker.ts';
+import { MemoryCache } from '../../apps/api/src/platform.ts';
 import accounts from './accounts.json';
+
+// Managed Workers cannot access the default edge cache. Keep temporary provider
+// data inside the request. Persistent search IDs and checkout offers use D1.
+const api = createWorker(() => new MemoryCache());
 
 const error = (message,status=403) => Response.json({error:message},{status,headers:{'Cache-Control':'no-store'}});
 const setup = '/api/admin/setup';
