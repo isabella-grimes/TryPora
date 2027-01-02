@@ -5,6 +5,7 @@ import SearchForm from './SearchForm.astro';
 import { makeT, localePath, type Locale } from '../lib/i18n';
 import { getContent } from '../lib/build-data';
 import { tabIcon } from '../lib/tab-icons';
+import { loadingLogo } from '../lib/logo-mark';
 import '../styles/pass.css';
 
 interface Props { locale: Locale }
@@ -53,7 +54,10 @@ const t = makeT(locale, content.translations?.[locale] || {});
       {import.meta.env.PUBLIC_TRYPORA_STUDIO==='1' && <a class="studio-result" data-open-studio href={localePath(locale,'/studio/')}>{locale==='ar'?'قارن أسعار الموردين واختبر الحجز':'Compare suppliers and try sandbox checkout'}</a>}
       <div class="trip-tools" data-trip-actions></div>
       <div class="active-filters" data-active-filters hidden></div>
-      <div data-list tabindex="-1"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+      <div data-list tabindex="-1">
+        <Fragment set:html={loadingLogo} />
+        <div class="skeleton"></div><div class="skeleton"></div>
+      </div>
       <div class="providers" data-providers></div>
       <p class="powered" data-redirect-note>{t('results.redirectNote')}</p>
     </div>

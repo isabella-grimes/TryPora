@@ -11,7 +11,7 @@ export function Door({ children }: { children: ComponentChildren }) {
   return (
     <div class="login">
       <div class="login-art">
-        <a class="brand-admin" href="/"><img class="brand-admin-symbol" src="/brand/trypora-mark.webp" alt="" width="44" height="38" />TryPora</a>
+        <a class="brand-admin" href="/"><img class="tp-logo" src="/brand/trypora-still.webp" alt="TryPora" width="384" height="216" /></a>
         <div class="login-title">Travel operations</div>
       </div>
       <main>{children}</main>

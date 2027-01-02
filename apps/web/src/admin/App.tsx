@@ -58,7 +58,7 @@ export default function App() {
     window.addEventListener('gl:two-step', must);
     return () => { window.removeEventListener('gl:logout', out); window.removeEventListener('gl:two-step', must); };
   }, []);
-  if (!checked) return <div class="login" role="status" aria-label="Loading"></div>;
+  if (!checked) return null; // Keep the initial page loader visible until the session check finishes.
   if (!user) return <Login onLogin={(u, t) => { setTwoStep(t); setUser(u); }} />;
   const signOut = async () => { await post('/logout').catch(() => {}); setUser(null); };
   if (twoStep.required && !twoStep.on) {

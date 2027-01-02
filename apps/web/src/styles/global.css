@@ -100,20 +100,15 @@ button, input, select { font: inherit; color: inherit; }
 .site-header { position: fixed; inset-inline: 0; top: 0; z-index: 40; color: #fff; transition: background-color .3s ease, box-shadow .3s ease;
   background-image: linear-gradient(180deg, rgba(7,11,26,.62), rgba(7,11,26,.36) 60%, rgba(7,11,26,0)); }
 /* readable over white clouds too */
-.site-header:not(.solid, .scrolled) .brand-word { filter: drop-shadow(0 0 4px rgba(7,11,26,.8)); }
 .site-header:not(.solid, .scrolled) .nav { text-shadow: 0 0 8px rgba(7,11,26,.75), 0 1px 2px rgba(7,11,26,.6); }
 .site-header.solid { position: sticky; background: var(--navy); }
 /* the header stays at the top of the screen; once the picture under it has scrolled away it gets a background (Base.astro) */
 .site-header.scrolled { background: rgba(14,23,53,.9); background-image: none; box-shadow: 0 8px 24px -14px rgba(0,0,0,.6); }
 @supports (backdrop-filter: blur(8px)) { .site-header.scrolled { background: rgba(14,23,53,.78); backdrop-filter: blur(12px); } }
 .site-header .bar { display: flex; align-items: center; gap: 1rem; min-height: var(--bar); }
-.brand { display: flex; align-items: center; gap: .3rem; text-decoration: none; flex: none; direction: ltr; }
-.brand .glm { width: 3.875rem; }
-.brand-word { width: 8.5rem; height: auto; }
-@media (min-width: 600px) { .brand .glm { width: 5rem; } .brand-word { width: 10.75rem; } }
-.footer-logo { display: inline-flex; align-items: center; gap: .7rem; margin: 0; }
-.footer-logo .glm { width: 4.5rem; }
-.footer-logo img { width: 9.375rem; height: auto; }
+.brand { display: flex; align-items: center; text-decoration: none; flex: none; }
+.brand .tp-logo { width: 7.75rem; }
+.foot-brand .tp-logo { width: 10rem; }
 .nav { margin-inline-start: auto; display: flex; align-items: center; gap: .25rem; }
 .nav a, .nav button, .nav select { text-decoration: none; background: transparent; border: 0; color: inherit; padding: .5rem .6rem; border-radius: 999px; font-size: .92rem; cursor: pointer; }
 .nav a:hover, .nav button:hover { background: rgba(255,255,255,.12); }
@@ -124,11 +119,8 @@ button, input, select { font: inherit; color: inherit; }
 @media (min-width: 640px) { .nav .hide-sm { display: inline-block; } }
 @media (max-width: 389px) { /* small phones: the logo, the currency and the language side by side */
   .site-header .bar { gap: .4rem; }
-  .brand .glm { width: 3.125rem; }
-  .brand-word { width: 7rem; }
   .nav { gap: 0; }
   .nav a { padding-inline: .4rem; } }
-@media (max-width: 343px) { .brand-word { width: 6.375rem; } }
 
 /* ---------- page kicker (route and destination pages) ---------- */
 .kicker { text-transform: uppercase; letter-spacing: .28em; font-size: .72rem; color: var(--amber); margin: 0 0 1rem; }
@@ -290,8 +282,6 @@ button, input, select { font: inherit; color: inherit; }
 }
 /* phones held sideways: everything lower, so that the box, the sea and the footer fit on the screen together on the home page */
 @media (min-width: 560px) and (max-height: 480px) {
-  .brand .glm { width: 3.5rem; }
-  .brand-word { width: 7.75rem; }
   .nav a, .nav select { padding-block: .3rem; }
   .search-card { padding: .5rem .6rem .3rem; }
   .search-card :is(.tab-row, .trip-types) { margin-bottom: .3rem; }
@@ -504,8 +494,6 @@ section.block { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
 @media (max-width: 599px) {
   .site-footer { padding-block: 1rem .8rem; }
   .site-footer .cols { gap: .5rem 1rem; }
-  .site-footer .footer-logo .glm { width: 2.875rem; }
-  .site-footer .footer-logo img { width: 6.75rem; }
   .site-footer h3 { font-size: .95rem; line-height: 1.3; }
   .site-footer .company { font-size: .72rem; line-height: 1.3; margin-bottom: .15rem; }
   .site-footer .phone { font-size: .8rem; line-height: 1.4; }
@@ -516,9 +504,6 @@ section.block { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
   .site-footer > .container { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 1.25rem; }
   .site-footer .cols { grid-column: 1 / -1; grid-template-columns: auto 1fr 1.35fr; gap: .3rem 1.4rem; padding-inline-end: 3.75rem; }
   .site-footer .foot-brand { grid-column: auto; align-self: start; flex-direction: column; align-items: flex-start; gap: .3rem; }
-  .site-footer .footer-logo { gap: .4rem; }
-  .site-footer .footer-logo .glm { width: 2.75rem; }
-  .site-footer .footer-logo img { width: 6rem; }
   .site-footer h3 { font-size: .92rem; line-height: 1.25; }
   .site-footer .company { font-size: .7rem; line-height: 1.25; margin-bottom: .1rem; }
   .site-footer ul { gap: 0 .9rem; }
@@ -532,18 +517,12 @@ section.block { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
   .site-footer .cols { grid-template-columns: 1fr 1.4fr; } }
 @media (max-width: 343px) {
   .site-footer .foot-brand { gap: .3rem .6rem; }
-  .site-footer .footer-logo { gap: .4rem; }
-  .site-footer .footer-logo .glm { width: 2.5rem; }
-  .site-footer .footer-logo img { width: 5.75rem; }
   .site-footer h3 { font-size: .88rem; }
   .site-footer .foot-pay { gap: .3rem .55rem; font-size: .72rem; } }
 /* home page: the footer is the shore, a narrow strip of sand. The sand is the end of the sea picture (scripts/coast.ts): this plain one goes once that is there. */
 .site-footer.shore { position: relative; top: auto; margin-top: 0; border-top: 0; padding-block: .3rem .5rem; background: rgb(var(--sand)); color: #2b2118; --foot-ink: #1a130c; }
 [data-theme="dark"] .site-footer.shore { color: #dcdeea; --foot-ink: #fff; }
 .coast-on .site-footer.shore { background-color: transparent; transition: background-color .4s .6s; }
-.footer-logo.on-light { display: none; }
-[data-theme="light"] .shore .footer-logo.on-light { display: inline-flex; }
-[data-theme="light"] .shore .footer-logo.on-dark { display: none; }
 /* two rows on wide screens, the offices and everything else; an office is one line with its name and one with its numbers */
 .site-footer.shore > .container { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1.4rem; }
 .site-footer.shore .cols { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .1rem 2.5rem; padding: 0; }
@@ -563,10 +542,7 @@ section.block { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
   .site-footer.shore .legal { padding-inline: 0; }
   .site-footer.shore .foot-pay[hidden] + .legal { padding-inline-end: 3.4rem; } }
 @media (min-width: 1100px) {
-  .site-footer.shore .foot-brand { display: block; }
-  .site-footer.shore .footer-logo { gap: .5rem; vertical-align: middle; }
-  .site-footer.shore .footer-logo .glm { width: 3.75rem; }
-  .site-footer.shore .footer-logo img { width: 8rem; } }
+  .site-footer.shore .foot-brand { display: block; } }
 @media (min-width: 1330px) { /* the WhatsApp button stands beside the text */
   .site-footer.shore .cols { justify-content: space-between; }
   .site-footer.shore :is(.foot-pay, .foot-pay[hidden] + .legal) { padding-inline-end: 0; } }
@@ -771,6 +747,8 @@ html { --sky-0: 88 127 189; --sky-1: 57 98 164; --sky-2: 39 81 146; --sky-3: 29 
 .ascent.on { opacity: 1; transition: opacity .5s ease .5s; } /* once the search box has faded */
 .ascent::backdrop { background: none; }
 .ascent > .container { display: grid; justify-items: start; gap: .5rem; padding-top: calc(var(--bar) + clamp(.75rem, 5vh, 3.25rem)); text-shadow: 0 1px 10px rgba(5,9,22,.6); }
+.ascent .tp-loading { width: min(13rem, 100%); }
+@media (max-height: 540px) { .ascent .tp-loading { width: 7rem; } }
 .ascent :is(h2, p) { margin: 0; }
 .ascent h2 { font-family: var(--font-display); font-weight: 500; font-size: clamp(1.75rem, 1.1rem + 2.9vw, 3.6rem); line-height: 1.1; text-wrap: balance; outline: 0; overflow-wrap: anywhere; }
 .ascent-when { font-size: 1.05rem; opacity: .92; }

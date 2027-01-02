@@ -174,8 +174,7 @@ const org = {
   <header class:list={['site-header', { solid: solidHeader }]}>
     <div class="container bar">
       <a class="brand" href={localePath(locale, '/')} aria-label={contacts.brand}>
-        <Fragment set:html={logoMark('gold')} />
-        <img class="brand-word" src="/brand/wordmark-gold.webp" width="480" height="90" alt="" />
+        <Fragment set:html={logoMark(path === '/' || path === '/sky/' ? 'reveal' : 'still')} />
       </a>
       <nav class="nav" aria-label="Main">
         {studio && <a class="studio-link" data-studio-link href={localePath(locale, '/studio/')}>{locale==='ar'?'خطط لرحلتك':'Trip studio'}</a>}
@@ -202,9 +201,8 @@ const org = {
     <div class="container">
       <div class="cols">
         <div class="foot-brand">
-          <p class="footer-logo on-dark"><Fragment set:html={logoMark('gold')} /><img src="/brand/wordmark-gold-tag.webp" width="480" height="124" alt={contacts.brand} loading="lazy" decoding="async" /></p>
-          {shore ? <p class="footer-logo on-light"><Fragment set:html={logoMark('blue')} /><img src="/brand/wordmark-blue-tag.webp" width="480" height="123" alt={contacts.brand} loading="lazy" decoding="async" /></p>
-            : <a href={localePath(locale, '/visa/')}>{t('nav.visa')} →</a>}
+          <Fragment set:html={logoMark('still')} />
+          {!shore && <a href={localePath(locale, '/visa/')}>{t('nav.visa')} →</a>}
         </div>
         {contacts.offices.map((o: any) => (
           <div class="office">

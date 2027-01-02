@@ -1,11 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
+import { loadingLogo } from '../lib/logo-mark';
 import '../studio/studio.css';
 const {locale}=Astro.props as { locale:'en'|'ar' };
 const enabled=import.meta.env.PUBLIC_TRYPORA_PREVIEW==='1'&&import.meta.env.PUBLIC_TRYPORA_STUDIO==='1';
 ---
 <Base locale={locale} path="/studio/" title={locale==='ar'?'خطط لرحلتك':'Trip studio'} noindex solidHeader>
-  {enabled ? <div id="trip-studio" class="tp"><p role="status" class="container">{locale==='ar'?'جارٍ تحميل الرحلات…':'Loading trips…'}</p></div> :
+  {enabled ? <div id="trip-studio" class="tp">
+    <Fragment set:html={loadingLogo} />
+    <p role="status" class="container">{locale==='ar'?'جارٍ تحميل الرحلات…':'Loading trips…'}</p>
+  </div> :
     <p class="container">{locale==='ar'?'متاح في بيئة التجربة فقط':'Trip studio is available in the dedicated sandbox build.'}</p>}
   <script>
     import { h, render } from 'preact';

@@ -4,6 +4,7 @@
  * the side. Everything is filled in by scripts/checkout.ts from /api/checkout/quote.
  */
 import Base from '../layouts/Base.astro';
+import { loadingLogo } from '../lib/logo-mark';
 import '../styles/pass.css';
 import '../styles/booking.css';
 import '../styles/form.css';
@@ -25,7 +26,8 @@ const t = makeT(locale, content.translations?.[locale] || {});
     {import.meta.env.PUBLIC_TRYPORA_PREVIEW === "1" && <p class="notice warn">{locale==="ar"?"معاينة نموذج الحجز. لا تدخل أي بيانات حقيقية.":"Sample checkout only. Do not enter real traveller, passport or card details. Submission is disabled."}</p>}
     <p class="notice" data-message hidden role="status"></p>
     <div data-loading>
-      <p class="muted" role="status"><span class="spinner" aria-hidden="true"></span> {t('co.loading')}</p>
+      <Fragment set:html={loadingLogo} />
+      <p class="muted text-center" role="status">{t('co.loading')}</p>
       <div class="co-layout mt-6" aria-hidden="true">
         <div class="grid gap-4"><div class="skeleton mb-0 h-[26rem]"></div><div class="skeleton mb-0 h-40"></div></div>
         <div class="co-side"><div class="skeleton mb-0 h-16 lg:h-80"></div></div>

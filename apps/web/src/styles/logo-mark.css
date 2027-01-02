@@ -1,1 +1,14 @@
-.glm { display:block; flex:none; aspect-ratio:1.25; background:url(/brand/trypora-mark.webp) center / contain no-repeat; }
+/* The clear margins let the plane enter from the edge without moving adjacent controls. */
+.tp-logo { display: block; aspect-ratio: 16 / 9; }
+.tp-logo img { display: block; width: 100%; height: auto; }
+.brand .tp-logo, .brand-admin .tp-logo, .foot-brand .tp-logo { margin-inline: -0.5rem; }
+.brand .tp-logo, .brand-admin .tp-logo { margin-block: -0.5rem; }
+.tp-loading { display: grid; justify-items: center; }
+.tp-loading .tp-logo { width: min(100%, 14rem); filter: drop-shadow(0 1px 1px #062d6555); }
+.tp-loading + [role=status] { margin-top: 0; text-align: center; }
+
+/* Separate the deep-blue lettering from navy without adding a solid badge. */
+.brand .tp-logo, .foot-brand .tp-logo, .ascent .tp-logo,
+.login-art .tp-logo, [data-theme="dark"] .tp-logo {
+  filter: drop-shadow(0 0 0.65px white) drop-shadow(0 0 1.5px #b0dcff99);
+}

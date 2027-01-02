@@ -15,8 +15,7 @@ body.home :focus-visible { outline:3px solid #ffe09d; outline-offset:4px }
 body.home .site-header:not(.scrolled) { background:none }
 body.home .site-header.scrolled{background:rgba(7,13,30,.9);backdrop-filter:blur(20px)}
 body.home .site-header .bar{height:var(--bar)}
-body.home .brand .glm {width:3.2rem}
-body.home .brand-word{width:8rem}
+body.home .brand .tp-logo{width:min(10.5rem, calc(var(--bar) * 2))}
 body.home .site-header .nav{gap:clamp(.3rem,1.6vw,1.75rem);text-shadow:none}
 body.home .nav :is(a,select) {font-weight:550; font-size:1rem; padding:.48rem .4rem}
 body.home .nav select {appearance:none; background:rgba(8,14,36,.3) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='white' stroke-width='1.6'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E") right .58rem center / 1rem no-repeat; padding:.42rem 2rem .42rem .95rem;direction:ltr;border-color:#ffffff55;font-size:.9rem}
@@ -28,8 +27,6 @@ body.home .preview-notice{order:2;text-align:center;font-size:.86rem;font-weight
 body.home .preview-notice a{ text-underline-offset:.18em }
 body.home .site-footer.shore{--foot-ink:#f7fafc;color:#c5cce0;margin:0;padding-block:1rem;position:relative;inset:auto;background:var(--paper);border-top:1px solid #ffffff1c;z-index:0}
 body.home .site-footer.shore .legal{font-size:.82rem;padding-inline:0}
-body.home .site-footer.shore .footer-logo.on-light{display:none}
-body.home .site-footer.shore .footer-logo.on-dark{display:inline-flex}
 /* The horizontally scrollable service tabs must never set the width of the stage. */
 body.home .festival{isolation:isolate;position:relative;display:grid;grid-template-columns:minmax(0,1fr);min-height:calc(100svh - 2.7rem);color:#fff}
 .festival-backdrop {position:absolute;inset:0;overflow:hidden;z-index:-1;background:#0c1433}
@@ -166,8 +163,6 @@ body.home .fest-frame{display:flex;flex-direction:column;min-width:0;padding-blo
 }
 @media(max-width:759px){
   body.home{--edge:4vw;--bar:4.25rem}
-  body.home .brand .glm{width:2.4rem}
-  body.home .brand-word{width:6.45rem}
   body.home .nav :is(a,select){font-size:.9rem}
   body.home .nav select{padding:.35rem 1.7rem .35rem .72rem;background-position:right .4rem center}
   body.home .nav .hide-sm{display:none}
@@ -228,8 +223,7 @@ body.home .fest-frame{display:flex;flex-direction:column;min-width:0;padding-blo
   .fest-caption p{max-width:18rem}
 }
 @media(max-width:380px){
-  body.home .brand .glm{width:2.04rem}
-  body.home .brand-word{width:5.32rem}
+  body.home .brand .tp-logo{width:6.75rem}
   body.home .site-header .nav{gap:.62rem}
   .fest-panel .search-card .trip-types{gap:.65rem}
   .fest-panel .search-card .chip{font-size:.84rem;gap:.22rem}

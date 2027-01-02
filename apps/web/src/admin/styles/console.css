@@ -37,7 +37,7 @@ h3 {font-weight:650;letter-spacing:-.014em}
 :is(input,select,textarea):not(:disabled):hover {border-color:var(--muted)}
 .login {display:grid;grid-template-columns:minmax(0,1fr) minmax(31rem,45%);min-height:100vh;min-height:100dvh;background:var(--card)}
 .login-art {position:relative;background:linear-gradient(180deg,#081d3580,transparent 50%,#051527ae),url('/design/hero.webp') 60% center/cover;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:clamp(2rem,4vw,5rem);color:white}
-.login-art .brand-admin {color:inherit;font-size:2.1rem}
+.login-art .brand-admin .tp-logo {width:clamp(8rem,18vw,14rem)}
 .login-title {font-size:clamp(2.1rem,4vw,4.2rem);letter-spacing:-.055em;font-weight:680;line-height:1.04}
 .login main {display:grid;align-content:center;justify-items:center;padding:2.5rem;min-width:0}
 .login .card {display:flex;flex-direction:column;gap:1.05rem;margin:0;max-width:24rem;width:100%;padding:0;border:0;box-shadow:none}

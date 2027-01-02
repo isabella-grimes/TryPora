@@ -1,5 +1,6 @@
 /** Results page: run the search, then sort / filter / render client-side. */
 import { initShortlist } from './shortlist';
+import { loadingLogo } from '../lib/logo-mark';
 import { sortOffers, type SortKey } from '@trypora/core/merge';
 import type { NormalizedOffer, SearchResponse } from '@trypora/core/schema';
 import { api, dateLabel, duration, esc, locale, money, searchStream, t, WA_ICON } from './common';
@@ -200,13 +201,23 @@ function renderList(arriving = false) {
   const noPartner = !state.resp!.providers.length;
   $('.results-layout').classList.toggle('no-partner', noPartner);
   if (noPartner) { box.innerHTML = askTeam(); return; }
-  if (!all.length) { box.innerHTML = state.searching ? skeleton(state.resp!.query.category === 'flights') : askTeam('results.empty'); return; } // nothing found, so no filter to loosen
+  if (!all.length) {
+    if (state.searching) showPlaceholders(box, cat === 'flights');
+    else box.innerHTML = askTeam('results.empty');
+    return;
+  }
   if (!list.length) { box.innerHTML = `<p class="notice">${esc(t('results.none'))}</p>`; return; }
   listed = list.slice(0, 150);
   drawCards(box, arriving ? 'arriving' : 'chosen');
 }
 
-const skeleton = (flights: boolean) => `<div class="skeleton${flights ? ' pass-skeleton' : ''}"></div>`.repeat(3);
+/** Keep the same reveal while providers stream empty updates. The first result replaces it. */
+function showPlaceholders(box: HTMLElement, flights: boolean) {
+  if (!box.querySelector('.tp-loading')) {
+    box.innerHTML = loadingLogo + '<div class="skeleton"></div>'.repeat(2);
+  }
+  for (const card of box.querySelectorAll('.skeleton')) card.classList.toggle('pass-skeleton', flights);
+}
 const drawn = new WeakMap<Element, string>();
 
 /** What the list shows, and how much of it is drawn: all of it at once would keep a phone busy. */
@@ -390,7 +401,7 @@ export async function initResults() {
     state.resp = undefined;
     drawnTo = PORTION;
     filtersHtml = '';
-    $('[data-list]').innerHTML = skeleton(query.category === 'flights');
+    showPlaceholders($('[data-list]'), query.category === 'flights');
     busy(true, t('results.searching'));
     if (found?.result) show(found.result, found.done);
     if (found?.done) return;
