@@ -28,8 +28,8 @@ body.gl-premium {font-family:'Hanken Grotesk', system-ui, sans-serif; font-size:
 .gl-premium .site-header .nav a,.gl-premium .site-header .nav select{color:#fff}
 .gl-premium .site-header .nav select{background:#183248;border-color:#ffffff30}
 .gl-premium .site-header .nav a:hover{color:#e8c68f}
-.gl-premium .site-header .brand-word{width:clamp(100px,13vw,156px)}
-.gl-premium .brand .glm{width:48px}
+.gl-premium .brand .tp-logo{width:146px}
+@media(max-width:900px){.gl-premium .brand .tp-logo{width:124px}}
 .gl-premium .btn{border-radius:12px;min-height:48px;font-weight:700;transition:background .18s var(--ease-2),transform .18s var(--ease-2);letter-spacing:0}
 .gl-premium .btn:hover{transform:translateY(-1px)}
 .gl-premium .btn-gold{background:#55d4d0;color:#0b263b;border:1px solid #55d4d0;box-shadow:0 5px 15px #0b20341a}
@@ -99,7 +99,7 @@ body.gl-premium {font-family:'Hanken Grotesk', system-ui, sans-serif; font-size:
 .gl-premium .preview-notice a{color:inherit}
 .gl-home .gl-badge{border-color:#ffffff40;color:#fff;background:#ffffff12;font-weight:600}
 @media(max-width: 900px){.gl-home .destination-grid{grid-template-columns:repeat(2,1fr)}.gl-home .service-grid{grid-template-columns:1fr}.gl-premium .site-header .bar{height:64px}.gl-home .hero{padding:92px 0 50px}.gl-premium .search-card .tabs{gap:5px}.gl-premium .search-card .tabs button{font-size:.88rem;padding:.48rem .62rem;min-height:40px}.hero-benefits{gap:14px!important}}
-@media(max-width:520px){.gl-premium .site-header .nav{gap:7px}.gl-premium .site-header .nav a,.gl-premium .site-header .nav select{font-size:.8rem}.gl-premium .site-header .brand-word{width:88px}.gl-premium .brand .glm{width:34px}.gl-home .hero-intro h1{font-size:2.6rem}.gl-home .destination{padding:15px;min-height:145px}.gl-home .destination .airport{font-size:2.1rem}.gl-home .destination .route-icon{width:18px;top:15px;inset-inline-end:12px}.gl-home .destination .city{font-size:1.02rem}.gl-home .section-title{align-items:start;flex-direction:column}.gl-home section.discover{padding:35px 0}.gl-premium .search-card{padding:14px}.hero-intro p:not(.eyebrow){font-size:1rem}.gl-premium .site-footer .cols{gap:20px}}
+@media(max-width:520px){.gl-premium .site-header .nav{gap:7px}.gl-premium .site-header .nav a,.gl-premium .site-header .nav select{font-size:.8rem}.gl-premium .brand .tp-logo{width:114px}.gl-home .hero-intro h1{font-size:2.6rem}.gl-home .destination{padding:15px;min-height:145px}.gl-home .destination .airport{font-size:2.1rem}.gl-home .destination .route-icon{width:18px;top:15px;inset-inline-end:12px}.gl-home .destination .city{font-size:1.02rem}.gl-home .section-title{align-items:start;flex-direction:column}.gl-home section.discover{padding:35px 0}.gl-premium .search-card{padding:14px}.hero-intro p:not(.eyebrow){font-size:1rem}.gl-premium .site-footer .cols{gap:20px}}
 @media(prefers-reduced-motion:reduce){.gl-premium *, .gl-premium *::before,.gl-premium *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 .gl-home .hero{padding-top:clamp(60px,8vw,105px);padding-bottom:64px}
 .gl-premium .search-card .btn-gold{background:#55d4d0;color:#0b263b;border:1px solid #55d4d0}
@@ -115,5 +115,5 @@ body.gl-premium {font-family:'Hanken Grotesk', system-ui, sans-serif; font-size:
 .studio-cta,.studio-result{display:inline-flex;align-items:center;gap:9px;font-weight:650;text-decoration:underline;text-underline-offset:4px}
 .studio-cta{margin-top:18px;color:#ffdfa5}.studio-cta svg{width:20px;flex:none}
 .studio-result:not([hidden]){color:var(--accent);margin-top:14px}.studio-result[hidden]{display:none}
-@media(max-width:570px){.site-header .bar:has(.studio-link){gap:4px}.gl-premium .nav:has(.studio-link){gap:1px}.gl-premium .nav .studio-link{padding-inline:4px}.gl-premium .nav:has(.studio-link) a{padding-inline:5px}.gl-premium .nav:has(.studio-link) select{padding-inline:3px}.gl-premium .site-header:has(.studio-link) .container{padding-inline:10px}.gl-premium .site-header:has(.studio-link) .brand-word{width:76px}}
-@media(max-width:360px){.site-header:has(.studio-link) .brand-word{display:none}}
+@media(max-width:570px){.site-header .bar:has(.studio-link){gap:4px}.gl-premium .nav:has(.studio-link){gap:1px}.gl-premium .nav .studio-link{padding-inline:4px}.gl-premium .nav:has(.studio-link) a{padding-inline:5px}.gl-premium .nav:has(.studio-link) select{padding-inline:3px}.gl-premium .site-header:has(.studio-link) .container{padding-inline:10px}.site-header:has(.studio-link) .brand .tp-logo{width:99px}}
+@media(max-width:360px){.site-header:has(.studio-link) .brand .tp-logo{width:82px}}

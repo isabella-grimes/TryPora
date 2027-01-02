@@ -4,6 +4,7 @@
  * the tour partner's card form. Everything is filled in by scripts/tour.ts from /api/checkout/tour.
  */
 import Base from '../layouts/Base.astro';
+import { loadingLogo } from '../lib/logo-mark';
 import '../styles/booking.css';
 import '../styles/form.css';
 import { makeT, type Locale } from '../lib/i18n';
@@ -22,7 +23,8 @@ const home = locale === 'ar' ? '/ar/' : '/';
   <AskEarly slot="head" path="/checkout/tour" />
   <section class="block container checkout tour" data-tour>
     <div data-loading>
-      <p class="muted" role="status"><span class="spinner" aria-hidden="true"></span> {t('tp.loading')}</p>
+      <Fragment set:html={loadingLogo} />
+      <p class="muted text-center" role="status">{t('tp.loading')}</p>
       <div class="skeleton mt-6 mb-0 h-[26rem]" aria-hidden="true"></div>
     </div>
     <div class="notice err" data-gone hidden>

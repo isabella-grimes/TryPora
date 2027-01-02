@@ -9,8 +9,10 @@
 .side { background:var(--card); border-inline-end:1px solid var(--line); display:flex; flex-direction:column; min-width:0; }
 .side-top,.bar { height:var(--mast); display:flex; align-items:center; flex:none; }
 .side-top { justify-content:space-between; padding:0 1.45rem; }
-.brand-admin { display:inline-flex; align-items:center; gap:.5rem; color:var(--ink); text-decoration:none; line-height:1; font-weight:810; font-size:1.78rem; letter-spacing:-.057em }
-.brand-admin-symbol { width:2.65rem; height:auto; }
+.brand-admin { display:inline-flex; align-items:center; text-decoration:none }
+.brand-admin .tp-logo { width:8.5rem; height:auto; }
+.admin-loading { display:grid; min-height:100dvh; place-items:center; }
+#admin:not(:empty) + .admin-loading { display:none; }
 .side nav { display:flex; flex-direction:column; gap:1.35rem; padding:1.03rem .92rem; overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--line-strong) transparent; min-height:0; }
 .nav-group { display:flex; flex-direction:column; gap:.18rem; }
 .nav-h { font-size:.75rem; font-weight:660; letter-spacing:.105em; text-transform:uppercase; color:var(--subtle); padding:0 .8rem .39rem }
@@ -84,7 +86,8 @@ kbd { font:inherit; font-size:.78rem; font-weight:550; background:var(--card); p
   .rail-switch { margin-left:-.44rem; }
   .compact-nav { --rail:4.85rem; }
   .compact-nav .side-top { justify-content:center; padding:0; }
-  .compact-nav .side :is(.brand-admin span,.nav-label,.nav-sub,.nav-h,.nav-folder button .ico:last-child,.side-art,.health-shortcut span){display:none}
+  .compact-nav .side .brand-admin .tp-logo {width:6rem}
+  .compact-nav .side :is(.nav-label,.nav-sub,.nav-h,.nav-folder button .ico:last-child,.side-art,.health-shortcut span){display:none}
   .compact-nav .side nav :is(a,button),.compact-nav .health-shortcut { position:relative; justify-content:center; padding:.65rem 0; }
   .compact-nav .side .count { position:absolute; top:0; right:0; min-width:1rem; height:1rem; font-size:.76rem; }
   .compact-nav .nav-group+.nav-group {padding-top:1rem;border-top:1px solid var(--line)}
@@ -108,8 +111,7 @@ kbd { font:inherit; font-size:.78rem; font-weight:550; background:var(--card); p
 @media(max-width:1023px) {
   .shell {--mast:4rem;--gutter:1.15rem;}
   .bar {gap:.5rem}
-  .brand-admin {font-size:1.52rem}
-  .brand-admin-symbol {width:2.2rem}
+  .brand-admin .tp-logo {width:7rem}
   .bar .find-open,.rail-switch {display:none}
   .page { padding:1.3rem var(--gutter) calc(6rem + env(safe-area-inset-bottom,0px)) }
   .tabbar { position:fixed; inset:auto 0 0; z-index:40; display:grid; grid-template-columns:repeat(5,1fr); border-top:1px solid var(--line); background:var(--card); padding-bottom:env(safe-area-inset-bottom,0px); }
@@ -135,8 +137,7 @@ kbd { font:inherit; font-size:.78rem; font-weight:550; background:var(--card); p
   .profile:before {display:none}
   .bar-end {gap:.05rem}
   .avatar {width:2.08rem;height:2.08rem;font-size:.8rem}
-  .brand-admin {font-size:1.39rem;gap:.3rem}
-  .brand-admin-symbol {width:1.9rem}
+  .brand-admin .tp-logo {width:6rem}
   .sandbox-tag {font-size:.76rem;margin-right:.22rem}
   .account-box {right:.75rem}
 }
@@ -146,7 +147,7 @@ kbd { font:inherit; font-size:.78rem; font-weight:550; background:var(--card); p
   .side nav :is(a,button) {font-size:.875rem;padding-inline:.48rem;gap:.42rem}
   .tabbar>* {font-size:.75rem}
 }
-@media(max-width:340px){.sandbox-tag svg {display:none}.bar .brand-admin-symbol{width:1.65rem}.bar .brand-admin{font-size:1.15rem}}
+@media(max-width:340px){.sandbox-tag svg {display:none}.bar .brand-admin .tp-logo{width:5.5rem}}
 @media print {
  .side,.bar,.tabbar,.filters-row,.seg-tabs,.savebar,.no-print {display:none!important}
  .shell {display:block;height:auto}.window{margin:0;overflow:visible;background:none}.page{padding:0}

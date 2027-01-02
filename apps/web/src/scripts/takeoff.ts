@@ -9,6 +9,7 @@
  */
 import type { SearchResponse } from '@trypora/core';
 import { sortOffers } from '@trypora/core/merge';
+import { loadingLogo } from '../lib/logo-mark';
 import { dateLabel, locale, logoUrl, searchStream, t } from './common';
 import { pace } from './pace';
 import { buildQuery, handOver } from './search-query';
@@ -164,6 +165,7 @@ function overlay(trip: Trip, edit: () => void) {
   const back = () => { if (open) edit(); };
   dialog.addEventListener('cancel', (e) => { e.preventDefault(); back(); });
   dialog.addEventListener('close', back);
+  inner.innerHTML = loadingLogo;
   inner.append(route, when, state, bar);
   dialog.append(inner);
   document.body.append(dialog);

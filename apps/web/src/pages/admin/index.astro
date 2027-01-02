@@ -2,6 +2,7 @@
 import '../../admin/admin.css';
 import font from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
 import Oops from '../../components/Oops.astro';
+import { loadingLogo } from '../../lib/logo-mark';
 ---
 <!doctype html>
 <html lang="en">
@@ -26,6 +27,9 @@ import Oops from '../../components/Oops.astro';
 </head>
 <body>
   <div id="admin"></div>
+  <div class="admin-loading" role="status" aria-label="Loading TryPora">
+    <Fragment set:html={loadingLogo} />
+  </div>
   <script>
     import { h, render } from 'preact';
     import App from '../../admin/App';

@@ -138,8 +138,7 @@ export function Shell({ user, current, at, onSignOut, children }: { user: User; 
   const tab=(path:string,label:string,icon:string)=><a href={'#'+path} class={current===path?'on':''}
     aria-current={current===path?'page':undefined} onClick={()=>setMenu(false)}><span class="relative"><Icon name={icon} size={21}/>{badge(path)}</span>{label}</a>;
   const brand=<a href="#/dashboard" class="brand-admin" aria-label="TryPora dashboard" onClick={()=>setMenu(false)}>
-    <img class="brand-admin-symbol" src="/brand/trypora-mark.webp" alt="" width="42" height="34"/>
-    <span>TryPora</span>
+    <img class="tp-logo" src="/brand/trypora-still.webp" alt="" width="384" height="216"/>
   </a>;
   const health=light?.parts.length?light.state:light?.errors?'warn':light?'ok':'off';
   useEffect(()=>{
